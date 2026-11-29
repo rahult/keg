@@ -3,33 +3,33 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.3</title>
-            <pubDate>Sun, 29 Nov 2026 14:13:28 +0000</pubDate>
+            <title>0.15.4</title>
+            <pubDate>Sun, 29 Nov 2026 21:20:43 +0000</pubDate>
             <link>https://keg.rahultrikha.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>37</sparkle:version>
-            <sparkle:shortVersionString>0.15.3</sparkle:shortVersionString>
+            <sparkle:version>38</sparkle:version>
+            <sparkle:shortVersionString>0.15.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.3 makes two of the new timelines of 0.15.2 more useful on a node that has gone quiet, and reads more of the times log lines write. Nothing new is experimental in this release.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.4 makes moving a Mac's VM disk to another drive safe from a start in the middle, and makes the Builds list and a build's steps agree. Nothing new is experimental in this release.
 
 ## Fixed
 
-- **An app's threads chart and the Events page's strip fill their width once things are quiet.** They used to run from the oldest thread or event to now, so work done a day ago was squeezed into a sliver at the left. While a thread is still going the chart still runs to now; otherwise both end at the last thing that happened, and say when that was.
-- **Log lines dated with slashes are placed on the timeline.** Go's standard log, nginx and NATS write their dates as `2026/11/27 09:29:39`; a container's output, in the console and the Mac app, now reads that as the line's time instead of counting it as "Earlier".
+- **A Mac VM is never started while its disk is being moved.** `keg vm disk --path <folder>` moves the VM's disk while the VM is stopped. A `keg vm start`, or Start Keg in the app, during the copy used to boot the VM on the old disk, and what it wrote would have been lost once the move let the old disk go. Now a start waits for the move and boots on the moved disk, and a move refuses while a start is going.
+- **The Builds list and a build's steps count alike.** The list counted only the steps that add files to the image (RUN, COPY, ADD), a build's own steps every step, so they disagreed. Both now say what the steps that add files came to, such as "1 ran, 3 from the cache"; FROM, ENV, WORKDIR, CMD and the like are shown as settings that add no files. In the console and the Mac app.
 
 ## Experimental
 
 Nothing new is experimental in this release. The switches of 0.15.0 and 0.15.1 are as they were. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.2
+## Upgrading from 0.15.3
 
 - `keg update`, then restart the node (`sudo systemctl restart kegd`). On a Mac the app updates itself; then Stop Keg and Start Keg.
 - No capability files are new; nothing changes in an app's database.
 
 See [keg.rahultrikha.com](https://keg.rahultrikha.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.3/Keg-0.15.3.zip" length="45439822" type="application/octet-stream" sparkle:edSignature="PnaoJbldn+egGRsGJ8KzUU7osjNxL9Hrc95pFigH7/QbmRiWwhlb4lOGk7So0diDhuaejncDwTe1L41PZsimBQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.4/Keg-0.15.4.zip" length="45446286" type="application/octet-stream" sparkle:edSignature="lkJzMNR/rx3/q12H+tBdkzLh/ZYtBfN36yLB7001ezDZ8Tbsxrmz6RApF+FICHeYryZ1gJqmTNlLA/gi7wfSAQ=="/>
         </item>
     </channel>
 </rss>
