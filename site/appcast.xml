@@ -3,48 +3,33 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.2</title>
-            <pubDate>Sun, 29 Nov 2026 07:38:41 +0000</pubDate>
+            <title>0.15.3</title>
+            <pubDate>Sun, 29 Nov 2026 14:13:28 +0000</pubDate>
             <link>https://keg.rahultrikha.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>36</sparkle:version>
-            <sparkle:shortVersionString>0.15.2</sparkle:shortVersionString>
+            <sparkle:version>37</sparkle:version>
+            <sparkle:shortVersionString>0.15.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.2 redraws six pages of the console and the Mac app so you can see how things connect and when they happened: a map of your services beside their list, timelines in a container's output, a change's progress, a build's steps, how events flow, and an app's agents' threads. A build's log now says how long each step took. Nothing new is experimental in this release.
-
-## New
-
-- **Services: a map beside the list.** For each environment: where each service is reached, the service with its state and release, and what it uses — its database, then sign-in, agents, mail and the rest. A stopped service shows no address. Click a service to go to its container.
-- **A container's output over time.** A strip of bars above the lines shows when they were written, errors and warnings on top. It follows the find box and the level you pick. Click a bar to jump to its first line.
-- **Where a change got to.** A change shows its steps — proposed, checks, approval, deployed — with the one that failed or waits marked, and every release of that service in that environment, each one click away.
-- **A build's steps, by time.** Each step is as wide as the time it took and coloured by what happened: ran, reused from the cache, failed, or not reached. The longest is named. Click a step to see its part of the log. Builds made before 0.15.2 show their steps at equal width.
-- **How events flow.** The Events page opens with who wrote the latest events, what kinds they were, and which of Keg's services each is told to, with failed and waiting deliveries marked; and the latest events over time.
-- **An app at a glance.** An app's service map in each environment, and its agents' newest threads over time: each thread a bar from when it began to when it ended, coloured by state.
-- **Build logs say how long each step took**, as ` ---> took 1.2 s` after the step.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.3 makes two of the new timelines of 0.15.2 more useful on a node that has gone quiet, and reads more of the times log lines write. Nothing new is experimental in this release.
 
 ## Fixed
 
-- A page or a log cut inside a character is no longer garbled: a reply's chunks are put back together as bytes.
-- The Mac app's Members… button says whose members it opens.
+- **An app's threads chart and the Events page's strip fill their width once things are quiet.** They used to run from the oldest thread or event to now, so work done a day ago was squeezed into a sliver at the left. While a thread is still going the chart still runs to now; otherwise both end at the last thing that happened, and say when that was.
+- **Log lines dated with slashes are placed on the timeline.** Go's standard log, nginx and NATS write their dates as `2026/11/27 09:29:39`; a container's output, in the console and the Mac app, now reads that as the line's time instead of counting it as "Earlier".
 
 ## Experimental
 
 Nothing new is experimental in this release. The switches of 0.15.0 and 0.15.1 are as they were. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Known in this release
-
-- A log line's time is read from the line itself where it writes one; a line that writes none shows when it reached the page, and lines from before the page opened without a time are counted as "Earlier".
-- The new sentences in the Mac app were translated by machine and checked for completeness and their blanks only.
-
-## Upgrading from 0.15.1
+## Upgrading from 0.15.2
 
 - `keg update`, then restart the node (`sudo systemctl restart kegd`). On a Mac the app updates itself; then Stop Keg and Start Keg.
 - No capability files are new; nothing changes in an app's database.
 
 See [keg.rahultrikha.com](https://keg.rahultrikha.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.2/Keg-0.15.2.zip" length="45438514" type="application/octet-stream" sparkle:edSignature="KtXBTMsbrMD0GDh8pKRoSVJ3zET9OT4ZsKFGiSrOQOs0+JWyCLo25drZ2xj8jTvMJfQHlzY3B8wiblZRUMyeAA=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.3/Keg-0.15.3.zip" length="45439822" type="application/octet-stream" sparkle:edSignature="PnaoJbldn+egGRsGJ8KzUU7osjNxL9Hrc95pFigH7/QbmRiWwhlb4lOGk7So0diDhuaejncDwTe1L41PZsimBQ=="/>
         </item>
     </channel>
 </rss>
