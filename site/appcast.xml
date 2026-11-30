@@ -3,48 +3,44 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.5</title>
-            <pubDate>Mon, 30 Nov 2026 08:17:32 +0000</pubDate>
+            <title>0.15.6</title>
+            <pubDate>Mon, 30 Nov 2026 10:59:18 +0000</pubDate>
             <link>https://keg.rahultrikha.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>39</sparkle:version>
-            <sparkle:shortVersionString>0.15.5</sparkle:shortVersionString>
+            <sparkle:version>40</sparkle:version>
+            <sparkle:shortVersionString>0.15.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.5 makes Keg on a Mac faster and lighter: containers start in half the time through `docker`, the VM starts in a third of it, and memory the VM is not using goes back to macOS. One feature is new and experimental: the VM sleeping while its containers are quiet.
-
-## Changed
-
-- **Faster on a Mac.** Measured on one Mac with the `docker` command: `docker run --rm alpine true` takes about 21 ms (47 before), a container's whole life through the Docker API about 4 ms (61 before), and the VM answers 0.27 s after `keg vm start` (0.6 to 0.8 s before). `--network none` is now a network of its own with only loopback.
-- **A kernel of Keg's own in the Mac's VM.** Linux 6.18.35 with Kata Containers' configuration and patch, one patch of Keg's, and the hardware a Mac's VM never has taken out: 16 MB where the kernel before was 30. Its source, patches and configuration are in this release's GPL source (`keg-0.15.5-gpl-source-kernel.tar.xz`).
-- **Memory the VM is not using goes back to macOS.** The VM used to keep every page it had touched. `keg vm start --memory-return off` keeps the old way.
-- **Clean Up is the first section of Storage** in the Mac app, and says what it did: what was freed, or why nothing was. The Overview has Clean Up beside its disk meter.
-
-## Added
-
-- **Every experimental feature at once**: `keg settings experimental on all`, All Experimental Features in the Mac app's Settings, Turn all on… in the console.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.6 fixes a fault in 0.15.5 on a Mac: a command run in a container (`keg exec`, `docker exec`, a health check, a command in a machine) ran in the Linux machine's own files, not the container's. If you have 0.15.5, update.
 
 ## Fixed
 
-- **Clean Up in the Mac app could do nothing**: in an app that had run for a while, the button opened nothing.
-- **The Mac's VM could stay awake for minutes with nothing running.**
+- **On a Mac, a command run in a container ran in the VM's own files (0.15.5 only).** A program only the image has was "not found", a health check that ran one failed and its container was unhealthy, and what such a command wrote did not reach the container. Containers started with `run` were not affected, nor was any Linux node. After updating, Stop Keg and Start Keg: the fix is in how the Linux machine starts.
+- **The memory meter read an idle VM as nearly full (0.15.5 only).** Memory the VM had handed back to macOS was counted as in use, in the Mac app and the console.
+- **A container cannot open the VM's own kind of socket** (AF_VSOCK), the door between Keg's VM and the Mac. One could reach what the Mac listens on for the VM, such as an SSH agent shared with `keg vm start --ssh-agent`. A privileged container, which is root on the node by design, still can.
+
+## Changed
+
+- **The Mac's VM answers in about a quarter of a second**, and a request to the node takes a third of the time: kegd listens on the Mac's virtio sockets itself.
+- **A smaller kernel in the Mac's VM**, 15.2 MB.
+- **The VM keeps less memory it is not using**, and is given more at once when it says it is short.
 
 ## Experimental
 
-Off until you turn it on (`keg settings experimental on quiet-sleep`, or Settings › Experimental):
+Off until you turn it on (`keg settings experimental on deep-sleep`, or Settings › Experimental):
 
-- **`quiet-sleep`**: the Mac's VM sleeps after its idle minute even with containers running, when none has used the processor or the network in that minute. A connection to any of them wakes it in a few milliseconds. Rough: a container that does something on a timer of its own, without being asked, does it late, when something next wakes the VM.
+- **`deep-sleep`**: the Mac's VM is powered off after its idle minute when no container, machine or service runs at all, and holds none of the Mac's memory. The next command starts it again in about a quarter of a second. Rough: what was only in the VM's memory is gone at the next start, as after `keg vm stop`.
 
-Nothing graduated in this release. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
+`quiet-sleep`, from 0.15.5, is as it was. Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.4
+## Upgrading from 0.15.5
 
-- `keg update`, then restart the node (`sudo systemctl restart kegd`). On a Mac the app updates itself; then Stop Keg and Start Keg, which starts the VM on the new kernel.
+- `keg update`. On a Mac the app updates itself; then **Stop Keg and Start Keg**, which starts the Linux machine anew: until then the fault of 0.15.5 stays.
 - No capability files are new; nothing changes in an app's database.
 
 See [keg.rahultrikha.com](https://keg.rahultrikha.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.5/Keg-0.15.5.zip" length="40997910" type="application/octet-stream" sparkle:edSignature="8xGBrwNKTkxraiJOF9WDDxQK565kKPpNs381RXEZN65UV3PzN4m4dq/uwB3qW6EI7q/CSPDKv7m9Sk1ASg9ZAw=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.6/Keg-0.15.6.zip" length="40473953" type="application/octet-stream" sparkle:edSignature="kZVuEoJd4iA9seA+E0oSy5j0oikLKyz+PVBJG+M2H8bdaN6G7poKl6v3JkBpUWq4Bzrw6gKyjLoWVfQh/L9EBw=="/>
         </item>
     </channel>
 </rss>
