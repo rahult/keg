@@ -22,12 +22,12 @@ The Linux machine Keg runs on a Mac holds a Linux kernel and programs and
 libraries under the GNU General Public License or the GNU Lesser General
 Public License. The complete corresponding source for the GPL and LGPL
 parts of this release is published with it, at
-https://github.com/rahult/keg/releases/tag/v0.15.4, in the files:
+https://github.com/rahult/keg/releases/tag/v0.15.5, in the files:
 
-- `keg-0.15.4-gpl-source-kernel.tar.xz`: the Linux kernel's source release,
+- `keg-0.15.5-gpl-source-kernel.tar.xz`: the Linux kernel's source release,
   the patches and the configuration it was built with, and the scripts that
   built it;
-- `keg-0.15.4-gpl-source-packages.tar` (with `-2.tar` and on, if there are
+- `keg-0.15.5-gpl-source-packages.tar` (with `-2.tar` and on, if there are
   more): each Alpine package with a GPL or LGPL part, as its build recipe at
   the commit it was built from, with every source archive that recipe names.
 
@@ -425,15 +425,16 @@ the app (`Contents/SharedSupport/vm`) and in the macOS archive (`vm/`).
 
 ### The Linux kernel
 
-- File: `vmlinux`, `vmlinux-6.18.35-197-debug` as published by Kata Containers, sha256 `fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d`.
-- Version: Linux 6.18.35, built with gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38.
-- Where the binary comes from: https://github.com/kata-containers/kata-containers/releases/download/3.32.0/kata-static-3.32.0-arm64.tar.zst (the file `opt/kata/share/kata-containers/vmlinux-6.18.35-197-debug`).
+- File: `vmlinux`, Linux 6.18.35 built by Keg (`vm/kernel/build.sh`) with gcc (Debian 12.2.0-14+deb12u1) 12.2.0, GNU ld (GNU Binutils for Debian) 2.40.
 - Licence: GPL-2.0-only, with the Linux syscall note.
-- Source: Linux 6.18.35, https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.35.tar.xz,
-  built by Kata Containers' recipe at release 3.32.0: the configuration fragments,
-  patches and build script in https://github.com/kata-containers/kata-containers/tree/3.32.0/tools/packaging/kernel.
-- Configuration: the exact configuration is inside the kernel file itself (CONFIG_IKCONFIG);
-  Linux's `scripts/extract-ikconfig vmlinux` prints it.
+- Source: Linux 6.18.35 as kernel.org publishes it, https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.35.tar.xz,
+  with two patches: Kata Containers' one for this Linux (their release 3.32.0), and one of Keg's
+  that polls a virtio device's reset in microseconds.
+- Configuration: Kata Containers' for this Linux, with the hardware a Mac's VM never has taken out.
+  The exact one is inside the kernel file itself (CONFIG_IKCONFIG; Linux's `scripts/extract-ikconfig vmlinux`
+  prints it).
+- The source, the patches, the configuration and the script that builds it are in the release's
+  source of the GPL software (keg-<version>-gpl-source-kernel.tar.xz).
 
 ### Alpine Linux 3.24.4
 

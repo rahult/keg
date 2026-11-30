@@ -3,33 +3,48 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.4</title>
-            <pubDate>Sun, 29 Nov 2026 21:20:43 +0000</pubDate>
+            <title>0.15.5</title>
+            <pubDate>Mon, 30 Nov 2026 08:17:32 +0000</pubDate>
             <link>https://keg.rahultrikha.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>38</sparkle:version>
-            <sparkle:shortVersionString>0.15.4</sparkle:shortVersionString>
+            <sparkle:version>39</sparkle:version>
+            <sparkle:shortVersionString>0.15.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.4 makes moving a Mac's VM disk to another drive safe from a start in the middle, and makes the Builds list and a build's steps agree. Nothing new is experimental in this release.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.5 makes Keg on a Mac faster and lighter: containers start in half the time through `docker`, the VM starts in a third of it, and memory the VM is not using goes back to macOS. One feature is new and experimental: the VM sleeping while its containers are quiet.
+
+## Changed
+
+- **Faster on a Mac.** Measured on one Mac with the `docker` command: `docker run --rm alpine true` takes about 21 ms (47 before), a container's whole life through the Docker API about 4 ms (61 before), and the VM answers 0.27 s after `keg vm start` (0.6 to 0.8 s before). `--network none` is now a network of its own with only loopback.
+- **A kernel of Keg's own in the Mac's VM.** Linux 6.18.35 with Kata Containers' configuration and patch, one patch of Keg's, and the hardware a Mac's VM never has taken out: 16 MB where the kernel before was 30. Its source, patches and configuration are in this release's GPL source (`keg-0.15.5-gpl-source-kernel.tar.xz`).
+- **Memory the VM is not using goes back to macOS.** The VM used to keep every page it had touched. `keg vm start --memory-return off` keeps the old way.
+- **Clean Up is the first section of Storage** in the Mac app, and says what it did: what was freed, or why nothing was. The Overview has Clean Up beside its disk meter.
+
+## Added
+
+- **Every experimental feature at once**: `keg settings experimental on all`, All Experimental Features in the Mac app's Settings, Turn all on… in the console.
 
 ## Fixed
 
-- **A Mac VM is never started while its disk is being moved.** `keg vm disk --path <folder>` moves the VM's disk while the VM is stopped. A `keg vm start`, or Start Keg in the app, during the copy used to boot the VM on the old disk, and what it wrote would have been lost once the move let the old disk go. Now a start waits for the move and boots on the moved disk, and a move refuses while a start is going.
-- **The Builds list and a build's steps count alike.** The list counted only the steps that add files to the image (RUN, COPY, ADD), a build's own steps every step, so they disagreed. Both now say what the steps that add files came to, such as "1 ran, 3 from the cache"; FROM, ENV, WORKDIR, CMD and the like are shown as settings that add no files. In the console and the Mac app.
+- **Clean Up in the Mac app could do nothing**: in an app that had run for a while, the button opened nothing.
+- **The Mac's VM could stay awake for minutes with nothing running.**
 
 ## Experimental
 
-Nothing new is experimental in this release. The switches of 0.15.0 and 0.15.1 are as they were. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
+Off until you turn it on (`keg settings experimental on quiet-sleep`, or Settings › Experimental):
 
-## Upgrading from 0.15.3
+- **`quiet-sleep`**: the Mac's VM sleeps after its idle minute even with containers running, when none has used the processor or the network in that minute. A connection to any of them wakes it in a few milliseconds. Rough: a container that does something on a timer of its own, without being asked, does it late, when something next wakes the VM.
 
-- `keg update`, then restart the node (`sudo systemctl restart kegd`). On a Mac the app updates itself; then Stop Keg and Start Keg.
+Nothing graduated in this release. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
+
+## Upgrading from 0.15.4
+
+- `keg update`, then restart the node (`sudo systemctl restart kegd`). On a Mac the app updates itself; then Stop Keg and Start Keg, which starts the VM on the new kernel.
 - No capability files are new; nothing changes in an app's database.
 
 See [keg.rahultrikha.com](https://keg.rahultrikha.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.4/Keg-0.15.4.zip" length="45446286" type="application/octet-stream" sparkle:edSignature="lkJzMNR/rx3/q12H+tBdkzLh/ZYtBfN36yLB7001ezDZ8Tbsxrmz6RApF+FICHeYryZ1gJqmTNlLA/gi7wfSAQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.5/Keg-0.15.5.zip" length="40997910" type="application/octet-stream" sparkle:edSignature="8xGBrwNKTkxraiJOF9WDDxQK565kKPpNs381RXEZN65UV3PzN4m4dq/uwB3qW6EI7q/CSPDKv7m9Sk1ASg9ZAw=="/>
         </item>
     </channel>
 </rss>
