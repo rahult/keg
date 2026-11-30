@@ -3,44 +3,42 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.6</title>
-            <pubDate>Mon, 30 Nov 2026 10:59:18 +0000</pubDate>
+            <title>0.15.7</title>
+            <pubDate>Mon, 30 Nov 2026 20:37:52 +0000</pubDate>
             <link>https://keg.rahultrikha.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>40</sparkle:version>
-            <sparkle:shortVersionString>0.15.6</sparkle:shortVersionString>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>0.15.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.6 fixes a fault in 0.15.5 on a Mac: a command run in a container (`keg exec`, `docker exec`, a health check, a command in a machine) ran in the Linux machine's own files, not the container's. If you have 0.15.5, update.
-
-## Fixed
-
-- **On a Mac, a command run in a container ran in the VM's own files (0.15.5 only).** A program only the image has was "not found", a health check that ran one failed and its container was unhealthy, and what such a command wrote did not reach the container. Containers started with `run` were not affected, nor was any Linux node. After updating, Stop Keg and Start Keg: the fix is in how the Linux machine starts.
-- **The memory meter read an idle VM as nearly full (0.15.5 only).** Memory the VM had handed back to macOS was counted as in use, in the Mac app and the console.
-- **A container cannot open the VM's own kind of socket** (AF_VSOCK), the door between Keg's VM and the Mac. One could reach what the Mac listens on for the VM, such as an SSH agent shared with `keg vm start --ssh-agent`. A privileged container, which is root on the node by design, still can.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.7 makes the Mac's Linux machine start sooner and smaller. Nothing in how you use Keg changes.
 
 ## Changed
 
-- **The Mac's VM answers in about a quarter of a second**, and a request to the node takes a third of the time: kegd listens on the Mac's virtio sockets itself.
-- **A smaller kernel in the Mac's VM**, 15.2 MB.
-- **The VM keeps less memory it is not using**, and is given more at once when it says it is short.
+- **The Mac's VM starts in about 0.22 s**, from a quarter of a second. A stop now closes the data disk properly, and a disk closed cleanly is not checked again at the next start; that check was 40 ms of every start. After a crash it is checked as before.
+- **A smaller VM**: a kernel of 14.6 MB (15.2 before), and Keg's own programs in it a seventh smaller, which is memory the VM no longer holds.
+
+## Fixed
+
+- **The console wrote a small rate with every digit**: a container's network read "70.07007007007007 bytes/s". Sizes under a thousand bytes are written whole.
+- **A stop of the Mac's VM could leave the data disk's journal open**, when a container was starting as the stop was asked. Nothing was lost; the next start replayed it, and took longer for it.
 
 ## Experimental
 
-Off until you turn it on (`keg settings experimental on deep-sleep`, or Settings › Experimental):
+Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`deep-sleep`**: the Mac's VM is powered off after its idle minute when no container, machine or service runs at all, and holds none of the Mac's memory. The next command starts it again in about a quarter of a second. Rough: what was only in the VM's memory is gone at the next start, as after `keg vm stop`.
+- **`deep-sleep`** (from 0.15.6) and **`quiet-sleep`** (from 0.15.5) are as they were. `deep-sleep` was tried 25 times over, every third time woken the moment it slept: each wake ran its container, in 0.3 s at the median and 0.57 s at worst, and the VM held none of the Mac's memory asleep. A node with a service deployed never sleeps this way; `quiet-sleep` is for it.
 
-`quiet-sleep`, from 0.15.5, is as it was. Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
+Nothing graduated, and nothing is new. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.5
+## Upgrading from 0.15.6
 
-- `keg update`. On a Mac the app updates itself; then **Stop Keg and Start Keg**, which starts the Linux machine anew: until then the fault of 0.15.5 stays.
+- `keg update`. On a Mac the app updates itself; then **Stop Keg and Start Keg**, which starts the Linux machine anew with the smaller kernel. The first start after that checks the disk once more, the last stop having been the old kind.
 - No capability files are new; nothing changes in an app's database.
 
 See [keg.rahultrikha.com](https://keg.rahultrikha.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.6/Keg-0.15.6.zip" length="40473953" type="application/octet-stream" sparkle:edSignature="kZVuEoJd4iA9seA+E0oSy5j0oikLKyz+PVBJG+M2H8bdaN6G7poKl6v3JkBpUWq4Bzrw6gKyjLoWVfQh/L9EBw=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.7/Keg-0.15.7.zip" length="39531503" type="application/octet-stream" sparkle:edSignature="S8euIfskIetSGgw7+jJg98ApYnmih/66T2pwpAP8eZj0/5jJ5EIy4BH0HTxw2kbsuJvZZcI3XytO3nq5/QfFDg=="/>
         </item>
     </channel>
 </rss>
