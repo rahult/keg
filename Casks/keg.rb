@@ -6,10 +6,10 @@ cask "keg" do
       verified: "github.com/rahult/keg/"
   name "Keg"
   desc "Containers, Compose and Docker's API on a Mac, and deploys to your own servers"
-  homepage "https://keg.rahultrikha.com/"
+  homepage "https://runkeg.com/"
 
   livecheck do
-    url "https://keg.rahultrikha.com/appcast.xml"
+    url "https://runkeg.com/appcast.xml"
     strategy :sparkle
   end
 
