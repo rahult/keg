@@ -3,42 +3,38 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.7</title>
-            <pubDate>Mon, 30 Nov 2026 20:37:52 +0000</pubDate>
+            <title>0.15.8</title>
+            <pubDate>Tue, 01 Dec 2026 07:02:25 +0000</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>41</sparkle:version>
-            <sparkle:shortVersionString>0.15.7</sparkle:shortVersionString>
+            <sparkle:version>42</sparkle:version>
+            <sparkle:shortVersionString>0.15.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.7 makes the Mac's Linux machine start sooner and smaller. Nothing in how you use Keg changes.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.8 moves Keg to its own address, runkeg.com, and adds two things to try: a list of open source apps to run on your own node, and signing in to a Keg account. Both are off until you turn them on.
 
 ## Changed
 
-- **The Mac's VM starts in about 0.22 s**, from a quarter of a second. A stop now closes the data disk properly, and a disk closed cleanly is not checked again at the next start; that check was 40 ms of every start. After a crash it is checked as before.
-- **A smaller VM**: a kernel of 14.6 MB (15.2 before), and Keg's own programs in it a seventh smaller, which is memory the VM no longer holds.
-
-## Fixed
-
-- **The console wrote a small rate with every digit**: a container's network read "70.07007007007007 bytes/s". Sizes under a thousand bytes are written whole.
-- **A stop of the Mac's VM could leave the data disk's journal open**, when a container was starting as the stop was asked. Nothing was lost; the next start replayed it, and took longer for it.
+- **Keg's site is [runkeg.com](https://runkeg.com).** From this release the app asks runkeg.com for its updates, and the app, the `keg` command and the Homebrew cask name it. Copies before this one keep asking the old address, which answers as before; nothing needs doing.
 
 ## Experimental
 
 Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`deep-sleep`** (from 0.15.6) and **`quiet-sleep`** (from 0.15.5) are as they were. `deep-sleep` was tried 25 times over, every third time woken the moment it slept: each wake ran its container, in 0.3 s at the median and 0.57 s at worst, and the VM held none of the Mac's memory asleep. A node with a service deployed never sleeps this way; `quiet-sleep` is for it.
+- **`self-host`**, new: open source apps to run on your own node, from a list. Seven to begin with: Vaultwarden, AFFiNE, Super Productivity, Memos, Uptime Kuma, Excalidraw and Actual Budget. Each is installed with one press, in the Mac app, in the console or with `keg selfhost install`, and opens at a name of its own (`memos.keg.localhost`). What you put in an app stays in its volumes until you delete them, through updates and through removing it. A registry (`keg selfhost registry add https://…`) adds a list someone else keeps, and a recipe of your own, a Compose file with a short block saying what the app is, is installed the same way. Rough: on this node only. Nothing backs an app's data up yet, or reaches it from another device.
+- **`accounts`**, new: `keg account login` signs the command line in to a Keg account in your browser, `keg account whoami` says who is signed in, and `keg account logout` signs out. An account is optional and unlocks nothing yet: Keg runs as before without one. Accounts and teams are made at [cloud.runkeg.com](https://cloud.runkeg.com). The sign-in is kept in `~/.keg/account.json`, readable by you alone; Keg never sees a password.
+- **`deep-sleep`** and **`quiet-sleep`** are as they were.
 
-Nothing graduated, and nothing is new. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
+Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.6
+## Upgrading from 0.15.7
 
-- `keg update`. On a Mac the app updates itself; then **Stop Keg and Start Keg**, which starts the Linux machine anew with the smaller kernel. The first start after that checks the disk once more, the last stop having been the old kind.
+- `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
 - No capability files are new; nothing changes in an app's database.
 
-See [keg.rahultrikha.com](https://keg.rahultrikha.com) for more.
+See [runkeg.com](https://runkeg.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.7/Keg-0.15.7.zip" length="39531503" type="application/octet-stream" sparkle:edSignature="S8euIfskIetSGgw7+jJg98ApYnmih/66T2pwpAP8eZj0/5jJ5EIy4BH0HTxw2kbsuJvZZcI3XytO3nq5/QfFDg=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.8/Keg-0.15.8.zip" length="39942139" type="application/octet-stream" sparkle:edSignature="FHMB+H7dIZsFetlYLzYQzcnF1wNX/3nhRPUKxcH8itGDCd1eb2hsEtUBU2NU/Cs7K+YLehdWXUyG1Uny4DCjAQ=="/>
         </item>
     </channel>
 </rss>

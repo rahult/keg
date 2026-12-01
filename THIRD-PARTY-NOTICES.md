@@ -22,12 +22,12 @@ The Linux machine Keg runs on a Mac holds a Linux kernel and programs and
 libraries under the GNU General Public License or the GNU Lesser General
 Public License. The complete corresponding source for the GPL and LGPL
 parts of this release is published with it, at
-https://github.com/rahult/keg/releases/tag/v0.15.7, in the files:
+https://github.com/rahult/keg/releases/tag/v0.15.8, in the files:
 
-- `keg-0.15.7-gpl-source-kernel.tar.xz`: the Linux kernel's source release,
+- `keg-0.15.8-gpl-source-kernel.tar.xz`: the Linux kernel's source release,
   the patches and the configuration it was built with, and the scripts that
   built it;
-- `keg-0.15.7-gpl-source-packages.tar` (with `-2.tar` and on, if there are
+- `keg-0.15.8-gpl-source-packages.tar` (with `-2.tar` and on, if there are
   more): each Alpine package with a GPL or LGPL part, as its build recipe at
   the commit it was built from, with every source archive that recipe names.
 
@@ -464,7 +464,7 @@ Scripts/build-vm.sh says who needs each. Nothing Keg is built with is in it.
 | libblkid | 2.42.3-r1 | LGPL-2.1-or-later | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
 | libcap2 | 2.78-r0 | BSD-3-Clause OR GPL-2.0-only | `libcap` at [0c35848136c4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0c35848136c4c16a1b1672cb812efa88fffef1c2) |
 | libcom_err | 1.47.4-r0 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT | `e2fsprogs` at [8683a6972cb2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8683a6972cb245fbbdb535dad6435a9930bb9374) |
-| libcrypto3 | 3.5.9-r1 | Apache-2.0 | `openssl` at [0f4c7e8d0f5f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0f4c7e8d0f5f7cebbdc2156eca4391080b732bf2) |
+| libcrypto3 | 3.5.9-r2 | Apache-2.0 | `openssl` at [451182c954b0](https://gitlab.alpinelinux.org/alpine/aports/-/tree/451182c954b0df3bb2cfa3072612dddd3563dbe1) |
 | libeconf | 0.8.3-r0 | MIT | `libeconf` at [62db33049768](https://gitlab.alpinelinux.org/alpine/aports/-/tree/62db33049768522f381410614d59c7d732f72c3a) |
 | libelf | 0.195-r0 | GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later ) | `elfutils` at [8f1329420688](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f13294206888f3dd44ed74a8eb3dd9934499e81) |
 | libfdisk | 2.42.3-r1 | LGPL-2.1-or-later | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
@@ -473,7 +473,7 @@ Scripts/build-vm.sh says who needs each. Nothing Keg is built with is in it.
 | libncursesw | 6.6_p20260516-r0 | X11 | `ncurses` at [2cee8a7328d0](https://gitlab.alpinelinux.org/alpine/aports/-/tree/2cee8a7328d061418336ad327b512d96bcd7bc5e) |
 | libnftnl | 1.3.1-r0 | GPL-2.0-or-later | `libnftnl` at [80fae26950fd](https://gitlab.alpinelinux.org/alpine/aports/-/tree/80fae26950fd406b1645cfa15aa6eba0b850ecef) |
 | libsmartcols | 2.42.3-r1 | LGPL-2.1-or-later | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
-| libssl3 | 3.5.9-r1 | Apache-2.0 | `openssl` at [0f4c7e8d0f5f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0f4c7e8d0f5f7cebbdc2156eca4391080b732bf2) |
+| libssl3 | 3.5.9-r2 | Apache-2.0 | `openssl` at [451182c954b0](https://gitlab.alpinelinux.org/alpine/aports/-/tree/451182c954b0df3bb2cfa3072612dddd3563dbe1) |
 | libuuid | 2.42.3-r1 | BSD-3-Clause | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
 | libxtables | 1.8.13-r0 | GPL-2.0-or-later | `iptables` at [8848fb97f5ec](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8848fb97f5ec1aa887b836cf412d88eaabe312b6) |
 | musl | 1.2.6-r3 | MIT | `musl` at [8f79d39391b4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f79d39391b46d6dbf1800fb68b8212a21d5ee2e) |
