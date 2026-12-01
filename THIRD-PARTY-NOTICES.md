@@ -22,12 +22,12 @@ The Linux machine Keg runs on a Mac holds a Linux kernel and programs and
 libraries under the GNU General Public License or the GNU Lesser General
 Public License. The complete corresponding source for the GPL and LGPL
 parts of this release is published with it, at
-https://github.com/rahult/keg/releases/tag/v0.15.9, in the files:
+https://github.com/rahult/keg/releases/tag/v0.15.10, in the files:
 
-- `keg-0.15.9-gpl-source-kernel.tar.xz`: the Linux kernel's source release,
+- `keg-0.15.10-gpl-source-kernel.tar.xz`: the Linux kernel's source release,
   the patches and the configuration it was built with, and the scripts that
   built it;
-- `keg-0.15.9-gpl-source-packages.tar` (with `-2.tar` and on, if there are
+- `keg-0.15.10-gpl-source-packages.tar` (with `-2.tar` and on, if there are
   more): each Alpine package with a GPL or LGPL part, as its build recipe at
   the commit it was built from, with every source archive that recipe names.
 
@@ -455,8 +455,8 @@ Scripts/build-vm.sh says who needs each. Nothing Keg is built with is in it.
 | alpine-baselayout-data | 3.7.2-r1 | GPL-2.0-only | `alpine-baselayout` at [60a7585bbab2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/60a7585bbab2fa0f762504eb617dbca90216e31f) |
 | alpine-keys | 2.6-r0 | MIT | `alpine-keys` at [b9f23becced4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b9f23becced4d7b3ccc0fa0f28530243ccd314a0) |
 | alpine-release | 3.24.4-r0 | MIT | `alpine-base` at [105b835acd99](https://gitlab.alpinelinux.org/alpine/aports/-/tree/105b835acd9971b9770fb61f5a1ddcc133c180dc) |
-| busybox | 1.37.0-r31 | GPL-2.0-only | `busybox` at [c3ef5d10e6ef](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c3ef5d10e6ef6528852c51f0564963e2f8c1be19) |
-| busybox-binsh | 1.37.0-r31 | GPL-2.0-only | `busybox` at [c3ef5d10e6ef](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c3ef5d10e6ef6528852c51f0564963e2f8c1be19) |
+| busybox | 1.37.0-r32 | GPL-2.0-only | `busybox` at [b52cea3aa820](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b52cea3aa8201f39769a614bd1a3d422eafc8a1c) |
+| busybox-binsh | 1.37.0-r32 | GPL-2.0-only | `busybox` at [b52cea3aa820](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b52cea3aa8201f39769a614bd1a3d422eafc8a1c) |
 | e2fsprogs | 1.47.4-r0 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT | `e2fsprogs` at [8683a6972cb2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8683a6972cb245fbbdb535dad6435a9930bb9374) |
 | e2fsprogs-libs | 1.47.4-r0 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT | `e2fsprogs` at [8683a6972cb2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8683a6972cb245fbbdb535dad6435a9930bb9374) |
 | iproute2-minimal | 7.0.0-r0 | GPL-2.0-or-later | `iproute2` at [3ee752ad0c84](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3ee752ad0c8445c8105177cd5cebdd730789bcd8) |
@@ -464,7 +464,7 @@ Scripts/build-vm.sh says who needs each. Nothing Keg is built with is in it.
 | libblkid | 2.42.3-r1 | LGPL-2.1-or-later | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
 | libcap2 | 2.78-r0 | BSD-3-Clause OR GPL-2.0-only | `libcap` at [0c35848136c4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0c35848136c4c16a1b1672cb812efa88fffef1c2) |
 | libcom_err | 1.47.4-r0 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT | `e2fsprogs` at [8683a6972cb2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8683a6972cb245fbbdb535dad6435a9930bb9374) |
-| libcrypto3 | 3.5.9-r2 | Apache-2.0 | `openssl` at [451182c954b0](https://gitlab.alpinelinux.org/alpine/aports/-/tree/451182c954b0df3bb2cfa3072612dddd3563dbe1) |
+| libcrypto3 | 3.5.10-r0 | Apache-2.0 | `openssl` at [cfb6d6707229](https://gitlab.alpinelinux.org/alpine/aports/-/tree/cfb6d6707229d0229667025f983ba271d3c02bec) |
 | libeconf | 0.8.3-r0 | MIT | `libeconf` at [62db33049768](https://gitlab.alpinelinux.org/alpine/aports/-/tree/62db33049768522f381410614d59c7d732f72c3a) |
 | libelf | 0.195-r0 | GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later ) | `elfutils` at [8f1329420688](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f13294206888f3dd44ed74a8eb3dd9934499e81) |
 | libfdisk | 2.42.3-r1 | LGPL-2.1-or-later | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
@@ -473,7 +473,7 @@ Scripts/build-vm.sh says who needs each. Nothing Keg is built with is in it.
 | libncursesw | 6.6_p20260516-r0 | X11 | `ncurses` at [2cee8a7328d0](https://gitlab.alpinelinux.org/alpine/aports/-/tree/2cee8a7328d061418336ad327b512d96bcd7bc5e) |
 | libnftnl | 1.3.1-r0 | GPL-2.0-or-later | `libnftnl` at [80fae26950fd](https://gitlab.alpinelinux.org/alpine/aports/-/tree/80fae26950fd406b1645cfa15aa6eba0b850ecef) |
 | libsmartcols | 2.42.3-r1 | LGPL-2.1-or-later | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
-| libssl3 | 3.5.9-r2 | Apache-2.0 | `openssl` at [451182c954b0](https://gitlab.alpinelinux.org/alpine/aports/-/tree/451182c954b0df3bb2cfa3072612dddd3563dbe1) |
+| libssl3 | 3.5.10-r0 | Apache-2.0 | `openssl` at [cfb6d6707229](https://gitlab.alpinelinux.org/alpine/aports/-/tree/cfb6d6707229d0229667025f983ba271d3c02bec) |
 | libuuid | 2.42.3-r1 | BSD-3-Clause | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
 | libxtables | 1.8.13-r0 | GPL-2.0-or-later | `iptables` at [8848fb97f5ec](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8848fb97f5ec1aa887b836cf412d88eaabe312b6) |
 | musl | 1.2.6-r3 | MIT | `musl` at [8f79d39391b4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f79d39391b46d6dbf1800fb68b8212a21d5ee2e) |
@@ -482,7 +482,7 @@ Scripts/build-vm.sh says who needs each. Nothing Keg is built with is in it.
 | setarch | 2.42.3-r1 | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
 | skalibs-libs | 2.15.0.0-r0 | ISC | `skalibs` at [f148233038fa](https://gitlab.alpinelinux.org/alpine/aports/-/tree/f148233038fa9b35932a7996df29f110b32c2160) |
 | socat | 1.8.1.3-r0 | GPL-2.0-only WITH OpenSSL-Exception | `socat` at [a41b6056e253](https://gitlab.alpinelinux.org/alpine/aports/-/tree/a41b6056e253c1268f63d0b134e8a23e9c875c50) |
-| ssl_client | 1.37.0-r31 | GPL-2.0-only | `busybox` at [c3ef5d10e6ef](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c3ef5d10e6ef6528852c51f0564963e2f8c1be19) |
+| ssl_client | 1.37.0-r32 | GPL-2.0-only | `busybox` at [b52cea3aa820](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b52cea3aa8201f39769a614bd1a3d422eafc8a1c) |
 | util-linux-misc | 2.42.3-r1 | GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND Public-Domain | `util-linux` at [d98c55af5905](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965) |
 | utmps-libs | 0.1.3.3-r0 | ISC | `utmps` at [900a4ecef77a](https://gitlab.alpinelinux.org/alpine/aports/-/tree/900a4ecef77ae677eab8243b99f2c40cbf8ea35b) |
 | zlib | 1.4-r0 | Zlib | `zlib` at [bdf501c870a9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bdf501c870a92a05c097857401f69c48c4810384) |

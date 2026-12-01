@@ -3,37 +3,37 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.9</title>
-            <pubDate>Tue, 01 Dec 2026 09:22:42 +0000</pubDate>
+            <title>0.15.10</title>
+            <pubDate>Tue, 01 Dec 2026 21:56:12 +0000</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>43</sparkle:version>
-            <sparkle:shortVersionString>0.15.9</sparkle:shortVersionString>
+            <sparkle:version>44</sparkle:version>
+            <sparkle:shortVersionString>0.15.10</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.9 makes a Keg account one command. It is optional and off until you use it: Keg runs on your own machines without one, and tells no one anything.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.10 adds the commands for an instance that Keg Cloud runs for your account. They are experimental, and Keg Cloud makes instances for no one but its owner yet, so for nearly everyone this release changes nothing.
 
 ## Experimental
 
 Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`accounts`**: `keg account login` is now the whole of signing up. It opens your browser, makes your account if you have none, turns this feature on for the node, and puts the node on your account's list at [cloud.runkeg.com](https://cloud.runkeg.com), where it appears by itself.
-  - **The node checks the sign-in itself**, against the keys Keg's sign-in publishes, and keeps who its owner is, never the sign-in. The console (Keg services) and the Mac app (Settings › General, with Sign In and Sign Out) show who is signed in.
-  - **Keg Cloud has an interface of its own**: an overview, your nodes (name, Mac or Linux, version, containers, when each was last there) and your team (people, roles, invitations).
-  - **What a node on the list tells Keg Cloud**, every five minutes: what the computer is called, Mac or Linux, Keg's version, and how many containers it has and how many run. Nothing of what they are. `keg account logout` takes the node off the list, and so does Forget on the Nodes page. A node whose owner has not signed in tells Keg Cloud nothing.
-  - Rough: nothing is allowed or refused by an account yet, and there are no roles on a node. A node that reaches the internet only through a proxy cannot check a sign-in.
+- **`accounts`** gains `keg cloud`:
+  - **`keg cloud ls`** lists the instances Keg Cloud runs for your account: name, size, region, state and address.
+  - **`keg cloud connect NAME`** makes one a node and an environment on this computer, to deploy to with `keg up --env NAME`. The way in is collected from Keg Cloud once and is never written down here.
+  - **`keg cloud adopt`** is for a node made for an account, where there is no browser to sign in with: whoever installs it gives it its owner and its place on their list, once. A node that has an owner refuses.
+  - Rough: instances are not offered to anyone yet. Signed in with none, `keg cloud ls` says you have no instances.
 - **`self-host`**, **`deep-sleep`** and **`quiet-sleep`** are as they were.
 
 Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.8
+## Upgrading from 0.15.9
 
 - `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
 - No capability files are new; nothing changes in an app's database.
 
 See [runkeg.com](https://runkeg.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.9/Keg-0.15.9.zip" length="39997537" type="application/octet-stream" sparkle:edSignature="lY2i2wamwqb4rDiROAF55BNdikDwndGMEjCBkfslw8bzjHU6XTcb6+SeUAR2pIf5B88qkq+voVepkYoWwjnkDQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.10/Keg-0.15.10.zip" length="40023079" type="application/octet-stream" sparkle:edSignature="U8TmUQvGBtPuTVOUF3WXxFWfOeOlHQtXksSbZLvqgvahzkaY+UL2eNT2LELgKMsPUPPOQw8nzEz+6FoQtJTBBQ=="/>
         </item>
     </channel>
 </rss>
