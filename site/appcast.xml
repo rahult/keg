@@ -3,38 +3,37 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.8</title>
-            <pubDate>Tue, 01 Dec 2026 07:02:25 +0000</pubDate>
+            <title>0.15.9</title>
+            <pubDate>Tue, 01 Dec 2026 09:22:42 +0000</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>42</sparkle:version>
-            <sparkle:shortVersionString>0.15.8</sparkle:shortVersionString>
+            <sparkle:version>43</sparkle:version>
+            <sparkle:shortVersionString>0.15.9</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.8 moves Keg to its own address, runkeg.com, and adds two things to try: a list of open source apps to run on your own node, and signing in to a Keg account. Both are off until you turn them on.
-
-## Changed
-
-- **Keg's site is [runkeg.com](https://runkeg.com).** From this release the app asks runkeg.com for its updates, and the app, the `keg` command and the Homebrew cask name it. Copies before this one keep asking the old address, which answers as before; nothing needs doing.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.9 makes a Keg account one command. It is optional and off until you use it: Keg runs on your own machines without one, and tells no one anything.
 
 ## Experimental
 
 Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`self-host`**, new: open source apps to run on your own node, from a list. Seven to begin with: Vaultwarden, AFFiNE, Super Productivity, Memos, Uptime Kuma, Excalidraw and Actual Budget. Each is installed with one press, in the Mac app, in the console or with `keg selfhost install`, and opens at a name of its own (`memos.keg.localhost`). What you put in an app stays in its volumes until you delete them, through updates and through removing it. A registry (`keg selfhost registry add https://…`) adds a list someone else keeps, and a recipe of your own, a Compose file with a short block saying what the app is, is installed the same way. Rough: on this node only. Nothing backs an app's data up yet, or reaches it from another device.
-- **`accounts`**, new: `keg account login` signs the command line in to a Keg account in your browser, `keg account whoami` says who is signed in, and `keg account logout` signs out. An account is optional and unlocks nothing yet: Keg runs as before without one. Accounts and teams are made at [cloud.runkeg.com](https://cloud.runkeg.com). The sign-in is kept in `~/.keg/account.json`, readable by you alone; Keg never sees a password.
-- **`deep-sleep`** and **`quiet-sleep`** are as they were.
+- **`accounts`**: `keg account login` is now the whole of signing up. It opens your browser, makes your account if you have none, turns this feature on for the node, and puts the node on your account's list at [cloud.runkeg.com](https://cloud.runkeg.com), where it appears by itself.
+  - **The node checks the sign-in itself**, against the keys Keg's sign-in publishes, and keeps who its owner is, never the sign-in. The console (Keg services) and the Mac app (Settings › General, with Sign In and Sign Out) show who is signed in.
+  - **Keg Cloud has an interface of its own**: an overview, your nodes (name, Mac or Linux, version, containers, when each was last there) and your team (people, roles, invitations).
+  - **What a node on the list tells Keg Cloud**, every five minutes: what the computer is called, Mac or Linux, Keg's version, and how many containers it has and how many run. Nothing of what they are. `keg account logout` takes the node off the list, and so does Forget on the Nodes page. A node whose owner has not signed in tells Keg Cloud nothing.
+  - Rough: nothing is allowed or refused by an account yet, and there are no roles on a node. A node that reaches the internet only through a proxy cannot check a sign-in.
+- **`self-host`**, **`deep-sleep`** and **`quiet-sleep`** are as they were.
 
 Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.7
+## Upgrading from 0.15.8
 
 - `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
 - No capability files are new; nothing changes in an app's database.
 
 See [runkeg.com](https://runkeg.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.8/Keg-0.15.8.zip" length="39942139" type="application/octet-stream" sparkle:edSignature="FHMB+H7dIZsFetlYLzYQzcnF1wNX/3nhRPUKxcH8itGDCd1eb2hsEtUBU2NU/Cs7K+YLehdWXUyG1Uny4DCjAQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.9/Keg-0.15.9.zip" length="39997537" type="application/octet-stream" sparkle:edSignature="lY2i2wamwqb4rDiROAF55BNdikDwndGMEjCBkfslw8bzjHU6XTcb6+SeUAR2pIf5B88qkq+voVepkYoWwjnkDQ=="/>
         </item>
     </channel>
 </rss>
