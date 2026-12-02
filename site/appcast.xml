@@ -3,37 +3,45 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.10</title>
-            <pubDate>Tue, 01 Dec 2026 21:56:12 +0000</pubDate>
+            <title>0.15.11</title>
+            <pubDate>Wed, 02 Dec 2026 11:16:18 +0000</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>44</sparkle:version>
-            <sparkle:shortVersionString>0.15.10</sparkle:shortVersionString>
+            <sparkle:version>45</sparkle:version>
+            <sparkle:shortVersionString>0.15.11</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.10 adds the commands for an instance that Keg Cloud runs for your account. They are experimental, and Keg Cloud makes instances for no one but its owner yet, so for nearly everyone this release changes nothing.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.11 lets a deployed service say that it is public, and adds an invitation for someone who uses a node without deciding who else may.
+
+## Added
+
+- **A member's invitation.** `keg node invite NAME --member` issues an invitation for a person who uses the node and does not decide who else is let in: it cannot issue, list or withdraw invitations, or change whose node it is. Everything else a person does on a node, a member does. `keg node invitations` says which invitations are a member's. It is not a wall: a member runs containers as a person does, and Keg's containers are not a sandbox, so give one only to someone you would let run a container on the node.
+
+## Changed
+
+- **A node keeps at most 200 invitations.** Past that, `keg node invite` is refused until one is withdrawn (`keg node invitations`, `keg node revoke NAME`).
 
 ## Experimental
 
 Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`accounts`** gains `keg cloud`:
-  - **`keg cloud ls`** lists the instances Keg Cloud runs for your account: name, size, region, state and address.
-  - **`keg cloud connect NAME`** makes one a node and an environment on this computer, to deploy to with `keg up --env NAME`. The way in is collected from Keg Cloud once and is never written down here.
-  - **`keg cloud adopt`** is for a node made for an account, where there is no browser to sign in with: whoever installs it gives it its owner and its place on their list, once. A node that has an owner refuses.
-  - Rough: instances are not offered to anyone yet. Signed in with none, `keg cloud ls` says you have no instances.
-- **`self-host`**, **`deep-sleep`** and **`quiet-sleep`** are as they were.
+- **`public-services`** (new): a service whose `keg.yaml` says `public: true` under `run` is answered to the world over HTTPS at `https://SERVICE.<node's name>`, from the moment it is deployed there until a deploy that no longer says so.
+  - Only on a node started with a public name (`--public-domain`). The certificate is got the way a share's is.
+  - Nothing is public that does not say so, and nothing is while the feature is off.
+  - Rough: if another environment's service has the name, the environment's is added to it (`SERVICE-ENV`), and only the node's log says which it was. There is no sign-in in front of a public service: whoever can deploy to the node can make one public.
+- **`accounts`**, **`self-host`**, **`deep-sleep`** and **`quiet-sleep`** are as they were.
 
 Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.9
+## Upgrading from 0.15.10
 
 - `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
+- A `keg.yaml` that says `public: true` is refused by a node older than this release.
 - No capability files are new; nothing changes in an app's database.
 
 See [runkeg.com](https://runkeg.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.10/Keg-0.15.10.zip" length="40023079" type="application/octet-stream" sparkle:edSignature="U8TmUQvGBtPuTVOUF3WXxFWfOeOlHQtXksSbZLvqgvahzkaY+UL2eNT2LELgKMsPUPPOQw8nzEz+6FoQtJTBBQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.11/Keg-0.15.11.zip" length="40036366" type="application/octet-stream" sparkle:edSignature="zoPOqN1UiS2jfXsXp4aEw4oSy3d/aN3aKCWlvTFnuyNPaFgGMHGdMmmbe+Qmpv9FWJiSFdo1qU3v7FAyWbMUCA=="/>
         </item>
     </channel>
 </rss>
