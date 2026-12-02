@@ -3,45 +3,49 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.11</title>
-            <pubDate>Wed, 02 Dec 2026 11:16:18 +0000</pubDate>
+            <title>0.15.12</title>
+            <pubDate>Wed, 02 Dec 2026 22:24:30 +0000</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>45</sparkle:version>
-            <sparkle:shortVersionString>0.15.11</sparkle:shortVersionString>
+            <sparkle:version>47</sparkle:version>
+            <sparkle:shortVersionString>0.15.12</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.11 lets a deployed service say that it is public, and adds an invitation for someone who uses a node without deciding who else may.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.12 lets you make an instance at Keg Cloud from the command line, and makes the way in to one run out and renew itself.
 
 ## Added
 
-- **A member's invitation.** `keg node invite NAME --member` issues an invitation for a person who uses the node and does not decide who else is let in: it cannot issue, list or withdraw invitations, or change whose node it is. Everything else a person does on a node, a member does. `keg node invitations` says which invitations are a member's. It is not a wall: a member runs containers as a person does, and Keg's containers are not a sandbox, so give one only to someone you would let run a container on the node.
+- **An invitation good for a number of days.** `keg node invite NAME --days N` issues one good for N days (1 to 365; a year if not said). One that has run out is refused by the node, and whoever issued it issues another.
+
+## Fixed
+
+- **A program that is not root can open its own output again by name**, as it can on Docker. An image like `nginxinc/nginx-unprivileged`, whose logs are links to `/dev/stderr`, was refused ("Permission denied") and ended as it started.
 
 ## Changed
 
-- **A node keeps at most 200 invitations.** Past that, `keg node invite` is refused until one is withdrawn (`keg node invitations`, `keg node revoke NAME`).
+- **An image mirror on the node's own machine is reached without TLS**: `KEG_DOCKER_MIRROR=127.0.0.1:5000` names a cache kept beside the node. Any other mirror is reached over TLS as before.
 
 ## Experimental
 
 Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`public-services`** (new): a service whose `keg.yaml` says `public: true` under `run` is answered to the world over HTTPS at `https://SERVICE.<node's name>`, from the moment it is deployed there until a deploy that no longer says so.
-  - Only on a node started with a public name (`--public-domain`). The certificate is got the way a share's is.
-  - Nothing is public that does not say so, and nothing is while the feature is off.
-  - Rough: if another environment's service has the name, the environment's is added to it (`SERVICE-ENV`), and only the node's log says which it was. There is no sign-in in front of a public service: whoever can deploy to the node can make one public.
-- **`accounts`**, **`self-host`**, **`deep-sleep`** and **`quiet-sleep`** are as they were.
+- **`accounts`** gains two commands and a renewal:
+  - **`keg cloud new [NAME]`** makes an instance of your own at Keg Cloud, waits until it runs and connects it, so that `keg up --env NAME` is the next command. `--size`, `--region` and `--team` say which and whose; `--no-wait` returns at once.
+  - **`keg cloud rm NAME`** removes one, and all that is on it, for good.
+  - **A way in runs out and is renewed.** On an instance made with this release the way in `keg cloud connect` gives is good for a week. `keg up` asks Keg Cloud for a new one when less than two days are left, for as long as you may use the instance.
+  - Rough: Keg Cloud makes instances only for accounts it has turned that on for. Anyone else is told so.
+- **`public-services`**, **`self-host`**, **`deep-sleep`** and **`quiet-sleep`** are as they were.
 
 Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.10
+## Upgrading from 0.15.11
 
 - `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
-- A `keg.yaml` that says `public: true` is refused by a node older than this release.
 - No capability files are new; nothing changes in an app's database.
 
 See [runkeg.com](https://runkeg.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.11/Keg-0.15.11.zip" length="40036366" type="application/octet-stream" sparkle:edSignature="zoPOqN1UiS2jfXsXp4aEw4oSy3d/aN3aKCWlvTFnuyNPaFgGMHGdMmmbe+Qmpv9FWJiSFdo1qU3v7FAyWbMUCA=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.12/Keg-0.15.12.zip" length="40076129" type="application/octet-stream" sparkle:edSignature="2qpCKDOwC88IlGdq67XvvhzuSZ+nVAPdL7AFoY7hgyZNRz321VdBUrowSRROiWZDTAM/hDwFxknshtp5/ZSaDg=="/>
         </item>
     </channel>
 </rss>
