@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The vault · Keg docs</title>
+<meta name="description" content="The vault: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>The vault</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault" aria-current="page">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="the-vault">The vault</h1>
+<p>The vault's uses for what you run by hand (<code>keg run --secret</code>, a Compose file's external secrets, a build's secrets, <code>keg login</code>, and <code>keg vault show</code>, <code>export</code>, <code>import</code>, <code>stale</code> and <code>restart</code>) are experimental: off until a person turns them on with <code>keg settings experimental on vault</code>. The vault itself, its entries and grants to services, is not. See <a href="experimental">EXPERIMENTAL.md</a>.</p>
+<p>The vault is one place on a node for passwords and keys: one named entry for each, set once by a person, and given only where a person granted it. An app's service, an installed service and Keg's own model gateway all take what they use from it.</p>
+<h2 id="the-commands">The commands</h2>
+<pre class="sh"><code>keg vault set shop/stripe --note &quot;the Stripe test key&quot;   # asks for the value, not shown
+printf %s &quot;$KEY&quot; | keg vault set shop/stripe              # or from standard input
+keg vault set shop/stripe --from-env STRIPE_KEY           # or from your own variable, for scripts
+keg vault ls                                               # names, notes, grants and times
+keg vault grant shop/stripe --service web --env prod --as STRIPE_KEY
+keg vault grant shop/stripe --service web --env staging --as STRIPE_KEY  # once for each
+keg vault revoke shop/stripe --service web --env prod --as STRIPE_KEY
+keg vault rm shop/stripe                                   # says what uses it, then asks</code></pre>
+<p>A value is never an argument of a command, which every user of the machine can read. It is at most 64 KiB, and may be any bytes. A name is letters, digits, <code>_</code>, <code>-</code> and <code>.</code>, in parts joined by <code>/</code>, at most 128 characters. <code>--env E</code> on any of these goes to the node of that environment, as <code>keg secret set</code> does.</p>
+<p>A grant to an app's service names its one environment: <code>keg vault grant NAME --service S</code> without <code>--env</code> is refused, saying to name one. To give an entry in several environments, grant it once for each. There is no grant to every environment of a service: one would reach <code>local</code>, where a piece of work's build is deployed, and every environment made later.</p>
+<p>The console's Vault page (in Containers and in Builder) does the same: Set an entry, Replace, Grant, Revoke and Remove. A value is typed into a password field, sent once and emptied; the page is never sent one.</p>
+<h2 id="what-a-grant-is">What a grant is</h2>
+<p>A grant names an entry, one use, and the variable the use is given it as. The uses in this version:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Written</th>
+<th>Given as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A service of an app in one environment</td>
+<td><code>keg vault grant NAME --service S --env E [--as VAR]</code></td>
+<td>a variable, when it next starts</td>
+</tr>
+<tr>
+<td>A service installed on the node</td>
+<td><code>keg system secret S NAME</code>, which writes <code>service/S/NAME</code></td>
+<td>its <code>secret:NAME</code> binding</td>
+</tr>
+<tr>
+<td>Keg's model gateway</td>
+<td><code>keg assistant setup</code> or <code>keg assistant provider add</code>, which write <code>keg/model/&lt;provider&gt;</code></td>
+<td>the gateway's key, asked for each call it claimed</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--as</code> is the name's last part when not said. A use is given what was granted to it and nothing else: <code>needs.secrets: [STRIPE_KEY]</code> in a <code>keg.yaml</code> is met by a grant to that service in that environment giving <code>STRIPE_KEY</code>, whatever its entry is called. A file never grants: a release that needs a name with no grant is refused, saying the command that grants it.</p>
+<p>A new value reaches a use the next time it starts. <code>keg vault ls</code> says when each use last started with its entry.</p>
+<pre><code>keg vault stale            # what holds a value from before its entry was last set
+keg vault restart NAME     # restarts the containers that hold NAME&#39;s old value</code></pre>
+<p><code>keg vault stale</code> lists each container that started with an older value (a container run with <code>--secret</code>, a Compose service's) while it runs, and each service and installed service whose grant last started with one, with how it takes the new value (its next release; <code>keg system restart</code>). <code>keg vault restart NAME</code> restarts the containers, each handed the value set now, and says what else holds it. Restarting is a person's, at a terminal, the console or the app; the assistant may read the list (<code>keg.vault.stale</code>), never a value.</p>
+<p>What waits for a grant is a Needs-you item, with the command that makes it: a release refused a secret it needs (none granted, or one an agent's or a work's release may not be handed until a person grants it again), or a build refused an entry its <code>keg.yaml</code> asks for. It goes once a person makes the grant. Each container holding an old value is one too, with <code>keg vault restart NAME</code>.</p>
+<p>The Mac app's Vault page (in Containers and in Builder) lists the entries with their notes, when each was last set and what each is granted to, and what holds an old value, with Restart. Set and Grant are there too: a value is typed into a password field, sent once and emptied, and the app is never sent one.</p>
+<h2 id="what-an-agents-code-is-handed">What an agent's code is handed</h2>
+<p>A release an agent proposed, or one a piece of work built (whose code and <code>keg.yaml</code> an agent wrote), is handed an entry where no person approved it only when a person granted that entry to exactly that service in exactly that environment, and did so after the entry was last set. Approving the release, or granting the entry again (<code>keg vault grant</code> once more), lets it through; replacing a value means granting it again before a work's release in <code>local</code> is handed the new one. The node checks this each time such a release starts, a restart after the node's own included, and a release that would be refused it waits for a person instead of applying (an agent's that needs secrets or a database always waits, as before). An image a work built stays the work's when a person proposes it elsewhere.</p>
+<h2 id="keg-secret-and-keg-system-secret"><code>keg secret</code> and <code>keg system secret</code></h2>
+<p><code>keg secret set NAME --service S --env E</code> is short for setting the entry <code>S/E/NAME</code> and granting it to S in E as NAME (a person's grant, made with the value); <code>keg secret ls</code> lists the names granted to S in E; <code>keg secret rm</code> takes that grant away and the entry with it. Each says on standard error the vault commands it stands for. <code>keg system secret S NAME</code> writes <code>service/S/NAME</code>, granted to the installed service S alone.</p>
+<p>Both read the value as <code>keg vault set</code> does: from the terminal, not shown, or from standard input (<code>printf %s "$KEY" | keg secret set NAME --service S</code>). A value given as an argument, as scripts written before this version do, is still taken, with a line on standard error saying that it can be seen by other programs and how to pass it on standard input instead; the line never says the value.</p>
+<h2 id="kegs-own-entries">Keg's own entries</h2>
+<p>Entries under <code>keg/</code> are Keg's. In this version they are the model gateway's keys: <code>keg/model/openai</code> and <code>keg/model/anthropic</code>, which <code>keg assistant setup</code> writes from a <code>.env</code> read once or typed at the terminal, and <code>keg/model/&lt;name&gt;</code> of each provider a person added with <code>keg assistant provider add</code> (with <code>keg/model-headers/&lt;name&gt;</code>, the values of the headers it is sent, if it has any). Each is given to Keg's own gateway and nothing else, which asks the node for it for each call it has claimed. A person may set, replace or remove them (<code>keg vault set keg/model/&lt;name&gt;</code> replaces a provider's key); no one may grant them, and an entry under <code>keg/model/</code> for a provider that was never added is refused. Removing a provider removes its entries. See <code>docs/ASSISTANT.md</code>.</p>
+<h2 id="a-container-you-run-by-hand">A container you run by hand</h2>
+<pre><code>keg run --name web --secret shop/stripe alpine:3.20 cat /run/secrets/stripe
+keg run --name web --secret shop/stripe,env=STRIPE myimage
+keg run --name web --secret shop/stripe,file=key.txt myimage</code></pre>
+<p>Running a container with <code>--secret</code> is the grant of that entry to that container, by its name, kept while the container is there: started again, it is given the entry again; removed, the grant goes. A file is put in <code>/run/secrets</code>, in a folder of the container's own on the node's filesystem in memory (<code>/dev/shm</code> on Linux), 0400 and owned by the container's user, mounted read only. A variable is seen by every program in the container and by anything that reads its environment, so a file is the better form where a program can read one. <code>--secret</code> needs <code>--name</code>, and is a person's at a terminal on the node's own socket: the console, a request from another machine, the Docker API, an agent, an app and a service cannot ask for it.</p>
+<h2 id="a-compose-project">A Compose project</h2>
+<p>In Keg's own Compose path (<code>keg compose up</code>), a top-level secret marked <code>external: true</code> names an entry of the vault (its <code>name:</code>, or its own name), given as a file in <code>/run/secrets</code> to the services that list it:</p>
+<pre class="yaml"><code>services:
+  api:
+    image: myapi
+    secrets: [stripe]
+secrets:
+  stripe: { external: true, name: shop/stripe }</code></pre>
+<p>The file only ASKS for it. A person grants it to the project, or to one service of it, for the folder the project is brought up from, in that folder:</p>
+<pre><code>keg vault grant shop/stripe --compose shop [--service api]</code></pre>
+<p>The node keeps the folder's real path: a Compose file elsewhere that names itself the same project is given nothing. A service given entries keeps the container name Keg gives it (<code>shop-api</code>). The project is brought up by a person at the node's own socket; an agent's <code>compose up</code> that lists an entry is refused, and so is the console's or one from another machine. A grant is read each time a container starts: taken away (<code>keg vault revoke … --compose shop</code>), the next start is not given it, and the revoke says which containers still hold the value they started with. A <code>file:</code> secret stays what Compose makes it, a file of the project. <code>docker compose</code> through Keg's Docker API is unchanged: the docker client turns its secrets into mounts before Keg sees them.</p>
+<h2 id="builds">Builds</h2>
+<p>A Dockerfile step that mounts a secret is handed an entry as a file, there only while the step runs:</p>
+<pre class="dockerfile"><code>RUN --mount=type=secret,id=npm npm ci     # /run/secrets/npm
+RUN --mount=type=secret,id=key,target=/root/.key,required=true,mode=0440 make</code></pre>
+<pre><code>keg build -t web:dev --secret id=npm,entry=shop/npm .</code></pre>
+<p><code>--secret id=ID</code> names the entry ID; <code>id=ID,entry=NAME</code> another. Naming it is a person's grant to that one build, at a terminal on the node's own socket; nothing else may ask, not the console nor a request from another machine (<code>--node-url</code>), since whatever the build runs reads the value. Each entry handed is written down as <code>vault.used</code> (the name, the build and the id, never the value). A secret the build is not given is left out, unless <code>required=true</code>, which fails the step saying so. The file is the node's own, in memory, 0400 and root's unless <code>mode</code>, <code>uid</code> and <code>gid</code> say, mounted read only. It is never in a layer (the empty file the mount needed is left out too), the image's config, the build cache (a step is cached by each secret's id and place and by which entry it was handed at which version, never the value: what a step made with a secret is taken from the cache only by a build handed that same entry, unchanged since), the build's log or its record: what a step prints has the value put as <code>[hidden]</code>. What a step does with it (copying it into the image) is the Dockerfile's.</p>
+<p>For a service <code>keg up</code> builds, <code>keg.yaml</code> asks, and a person grants:</p>
+<pre class="yaml"><code>build:
+  context: .
+  secrets: { npm: shop/npm }     # the secret npm is the entry shop/npm</code></pre>
+<pre><code>keg vault grant shop/npm --build web</code></pre>
+<p>A build of what a person did not write (a piece of work's, an agent's) is handed it only by such a grant made since the entry was last set, as a release is. In <code>keg compose up</code>, a service's <code>build.secrets</code> names the file's top-level secrets (<code>external: true</code>), handed to its build by the same grant its container is given them by (<code>--compose PROJECT [--service S]</code>, in its folder).</p>
+<p>Through Keg's Docker API, <code>docker build --secret id=NAME,src=/dev/null</code> (the client offers the secret empty) hands the step the vault's entry NAME, as <code>keg build --secret id=NAME</code> does, and the build's output says <code>secret NAME: the vault's entry NAME</code>: the node asks the client for each secret the Dockerfile mounts, and only one the client offers this build is handed. A secret the client offers with a value (<code>src=FILE</code>, <code>env=VAR</code>) is that value, as Docker has it, cached for that build alone, even where an entry has its name: a build is never handed an entry you did not ask the vault for. A Dockerfile that mounts a secret the client does not offer is handed nothing; Keg's own entries are never handed.</p>
+<h2 id="registry-logins">Registry logins</h2>
+<pre><code>keg login ghcr.io [--username me]</code></pre>
+<p>keeps the login (a user name, and a password or token read from the terminal, unseen, or standard input) as the entry <code>registry/ghcr.io</code>, granted to the node's pulls and pushes at that host alone. It is used for a pull or push a person asks for there (<code>keg pull</code>, <code>docker pull</code> and <code>docker push</code> through Keg), and for the pull of a release a person makes (<code>keg up</code> of a <code>keg.yaml</code> naming an <code>image:</code> the node does not have); a login sent with the request wins. A host's login is only ever sent to that host. A pull an agent or a piece of work makes (its release's image) uses it only when a person grants it to them, since it was last set:</p>
+<pre><code>keg vault grant registry/ghcr.io --registry ghcr.io</code></pre>
+<p>Logging in again (<code>keg login ghcr.io</code>) means granting it again before an agent's or a work's pull uses the new one.</p>
+<h2 id="showing-exporting-and-importing">Showing, exporting and importing</h2>
+<pre><code>keg vault show NAME
+keg vault export --to vault.keg
+keg vault import vault.keg [--replace]</code></pre>
+<p>These are a person's alone, at a terminal on the node's own socket: the node refuses them to the console, an agent, a service, the assistant, and any request that reached it from another machine (<code>--node-url</code>), which it marks so when it accepts the connection, whatever the request says. The node's own socket is trusted, as everything of Keg's local is, by its mode: 0600 and owned by the node's user. <code>show</code> asks for the entry's name to be typed again, and is written down as <code>vault.revealed</code> (who, which entry, never the value). <code>export</code> seals every entry under a passphrase you type twice, 12 characters or more (Argon2id, then ChaCha20-Poly1305), never the node's key, into a file only you can read; without the passphrase nothing in it can be read. <code>import</code> opens one with its passphrase and sets each entry as <code>keg vault set</code> does, leaving an entry that is here already unless <code>--replace</code>. Grants are not exported: grant each entry where it is used on the new machine.</p>
+<h2 id="what-it-never-does">What it never does</h2>
+<ul>
+<li>A value is never in a log, an event, a process's arguments, evidence, a transcript, a tool's result for the assistant, or any answer of the API. Each value is sealed with the node's key with its entry's name bound in, and has marks (its length and hashes) written with it, so that it is hidden from what tools give back without being unsealed.</li>
+<li>Setting, granting, revoking and removing are a person's alone: refused to an agent, a piece of work, the assistant, an app and a service, which may be told that a name is needed and whether it is set, and nothing more. The list of names and grants is a person's, and the assistant's to read on their behalf (<code>keg.vault.list</code>), never a value.</li>
+<li>Show, export and import, and handing an entry by hand (<code>keg build --secret</code>, <code>keg run --secret</code>, a Compose project's entries), are refused to anything but a person at the node's own socket.</li>
+<li>One service is never given what was granted to another.</li>
+<li>Merging a file that names an entry is not a grant.</li>
+</ul>
+<h2 id="upgrading">Upgrading</h2>
+<p>On its first start after the upgrade, a node takes every secret set before into the vault, in one transaction, each with the one grant it had: an environment's as <code>&lt;service&gt;/&lt;env&gt;/&lt;NAME&gt;</code>, an installed service's as <code>service/&lt;service&gt;/&lt;NAME&gt;</code>, the model gateway's keys as <code>keg/model/&lt;provider&gt;</code>. Nothing has to be typed again. Each new entry is read back and compared before the old row is let go. Keg's own internal secrets (database passwords and the like) stay where they are.</p>
+<p>A grant to every environment of a service, which the vault's first version allowed and a node running it may hold, is replaced at start by one grant for each environment the service is deployed in now where a person approves what is deployed: never <code>local</code> nor an environment whose policy is <code>auto</code>, where a piece of work's or an agent's release applies by itself. The node writes a <code>vault.revoked</code> event saying what it did and where it did not grant, and a line in its log with the command that grants it elsewhere.</p>
+<p>Going back to the version before is not supported once the vault has been written to: that version does not read it.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

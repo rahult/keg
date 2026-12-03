@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keg reference · Keg docs</title>
+<meta name="description" content="Keg reference: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Reference</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference" aria-current="page">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="keg-reference">Keg reference</h1>
+<p>What Keg does, command by command, and its limits. New to Keg? Start with <a href="getting-started">Getting started</a>.</p>
+<p>Keg builds images, runs containers and moves a service from one machine to another. It pulls and builds OCI images and runs them itself; there is no Docker or containerd underneath. On Linux it runs directly. On a Mac it runs inside a small Linux machine that <code>keg vm start</code> boots in about a second.</p>
+<h2 id="run-it">Run it</h2>
+<p><strong>On Linux</strong> (cgroup v2, root, and <code>ip</code> plus <code>iptables</code> or <code>nft</code> for container networking): put <code>keg</code>, <code>kegd</code> and <code>keg-agent</code> from the release's archive in <code>/usr/local/bin</code> and run <code>kegd</code>, as a systemd service where there is systemd. <a href="getting-started#install">Getting started</a> has the steps and the unit file.</p>
+<pre class="sh"><code>sudo keg run -a --rm alpine:3.20 echo hello</code></pre>
+<p><strong>On Windows</strong>, Keg runs in WSL2, which is Linux: install it there the same way, and use <code>keg</code> from the WSL shell. There is no Windows app; <code>keg ui</code> in WSL opens the console in your Windows browser. Turn systemd on in <code>/etc/wsl.conf</code> (<code>[boot]</code> / <code>systemd=true</code>) for the daemon to start by itself.</p>
+<p><strong>On a Mac</strong> (Apple silicon, macOS 15 or later): install the Keg app, which has the <code>keg</code> command and the VM inside it, and link the command from its settings.</p>
+<pre class="sh"><code>keg run -it --rm alpine:3.20        # the VM starts by itself, in about a second
+keg app                             # the Mac app</code></pre>
+<p>The VM starts when a command needs it and stays up until <code>keg vm stop</code>, which stops its containers and writes everything to disk first. Services that were deployed come back when it starts again. Its disk, logs and sockets are in <code>~/.keg/runtime</code>.</p>
+<ul>
+<li><strong>Ports</strong> a container publishes, and ports services are reached on, are open on the Mac's <code>localhost</code>. So is whatever listens in a machine.</li>
+<li><strong>Names:</strong> anything with a port opens by name, with no port to remember: <code>http://web.keg.localhost</code> for a container called <code>web</code>, <code>http://checkout.staging.keg.localhost</code> for a service in an environment. Over HTTPS too: <code>keg trust</code> adds Keg's certificate authority to your keychain, and that authority can vouch only for names ending in <code>.keg.localhost</code>.</li>
+<li><strong>Sleep:</strong> with nothing running for a minute, the VM is paused and uses no processor. Any command, or a connection to one of its ports, wakes it at once. <code>keg vm start --idle-sleep 0</code> keeps it awake.</li>
+<li><strong>Intel images</strong> (<code>linux/amd64</code>) run through Rosetta where the Mac has it: <code>keg run --platform linux/amd64 ...</code>, or by themselves when an image has no arm64 build. An image name holds one platform at a time: after pulling the Intel one, <code>keg pull NAME</code> brings the Mac's own back.</li>
+<li><strong>Folders:</strong> <code>/Users</code> and <code>/Volumes</code> are visible to containers at the same paths, read-only. To let containers write to a folder, name it once: <code>keg vm share ~/Code/myproject</code>. It takes effect without restarting the VM and stays so when the VM restarts. Settings given to <code>keg vm start</code> are remembered; <code>--fresh</code> forgets them.</li>
+</ul>
+<h2 id="what-it-does">What it does</h2>
+<p><strong>Containers</strong></p>
+<pre class="sh"><code>keg run -a --rm alpine:3.20 echo hello
+keg run --name web -p 8080:80 -v /srv/site:/usr/share/nginx/html:ro --memory 256m nginx:1.27
+keg ps
+keg logs -f web
+keg exec web cat /etc/os-release
+keg exec -it web sh                 # a shell in a running container
+keg run -it --rm alpine:3.20        # a shell in a new one
+keg ports                           # the ports this node has open, and the names that lead to them
+keg stats                           # processor, memory and processes of what is running
+keg ls web /etc                     # a running container&#39;s files, looked at from outside
+keg cat web /etc/hostname
+keg run -v data:/var/lib/data ...   # a named volume: storage that outlives the container
+keg volume ls
+keg volume export data -o data.tar  # and `keg volume import`, which is also how a Docker volume comes over:
+docker run --rm -v data:/v -w /v alpine tar cf - . | keg volume import data
+keg stop web &amp;&amp; keg start web       # a container that has ended is started again
+keg restart web
+keg pause web &amp;&amp; keg resume web     # held still: it keeps its memory and is given no processor
+keg vm start --proxy http://localhost:3128   # on a Mac: images are fetched through a proxy (--no-proxy to stop)
+keg stop web &amp;&amp; keg rm web</code></pre>
+<p><code>keg start</code> gives a container made through Docker's API the files it had; one made with <code>keg run</code> is run again as it was first asked for, under the same name, as a new container.</p>
+<p><strong>Images</strong></p>
+<pre class="sh"><code>keg build -t myapp:dev .            # from a Dockerfile, with a layer cache
+keg pull redis:7
+keg images                          # with what each takes to store</code></pre>
+<p>Images move as files in the standard archive format, which is also how one comes over from Docker:</p>
+<pre class="sh"><code>docker save myapp:dev | keg load
+keg save myapp:dev -o myapp.tar
+keg search postgres                 # find images on Docker Hub
+keg scan myapp:dev                  # known vulnerabilities in its Alpine, Debian or Ubuntu packages</code></pre>
+<p><code>keg pull</code> and <code>keg run</code> show each layer arriving. <code>keg scan</code> sends the image's package names and versions to osv.dev, the open vulnerability database, and nothing else.</p>
+<p>If Docker Hub limits your pulls, <code>KEG_DOCKER_MIRROR=mirror.gcr.io</code> in kegd's environment pulls its images from a mirror instead.</p>
+<p><strong>Machines.</strong> A Linux system to work in, kept until you remove it. What you install stays, across restarts too; your folders are in it at the same paths; a shell opens in the folder you are in; and what you start in it is on <code>localhost</code>.</p>
+<pre class="sh"><code>keg machine create dev              # ubuntu:24.04 unless --image says otherwise
+keg machine shell dev               # or: keg machine shell dev make test
+keg machine ls</code></pre>
+<p><strong>Sharing.</strong> Something running here, opened on another of your nodes, over the encrypted link the two already have. No service in between: the node that shows your work is one you run.</p>
+<pre class="sh"><code>keg share web --via server          # prints server&#39;s address and the port it opened
+keg share ls
+keg share stop web</code></pre>
+<p><strong>Updating.</strong> The Mac app updates itself, and the <code>keg</code> command inside it with it (Keg ▸ Check for Updates…). A <code>keg</code> installed by itself is updated by <code>keg update</code>, which replaces it with the latest release if there is a later one (<code>--check</code> only says). A release is an archive for each kind of computer and a <code>manifest.json</code> naming them and their SHA-256, published together (by default, looked for on the project's GitHub releases; <code>--from URL</code> or <code>KEG_UPDATE_URL</code> names another place). What arrives is checked against the manifest before anything is changed, and what is running is left running until its next start. Releases are not signed beyond that.</p>
+<p><strong>Containers' files as a folder.</strong> <code>keg files mount</code> shows the files of every running container in <code>~/Keg</code> on a Mac (or in a folder you name), in Finder and to every other program, for reading: each container is a folder. <code>keg files unmount</code> ends it. Nothing is copied; what is looked at is asked of the node then. Links show as empty files, and volumes are seen only through a container that has them mounted. It is served on this computer alone, under an address a web page cannot guess; other accounts on the same computer can find that address among the system's mounts while it is shown. On Linux it says the WebDAV address to mount instead.</p>
+<p><strong>Kubernetes.</strong> One node of k3s, in a privileged container, with the cluster's state in a volume:</p>
+<pre class="sh"><code>keg k8s start                       # ready in seconds once the image is here; prints what to do next
+keg k8s info                        # how to connect, at any time (--json for tools)
+export KUBECONFIG=~/.keg/k8s/kubeconfig.yaml
+kubectl get nodes                   # or, with no kubectl: keg k8s kubectl get nodes
+kubectl port-forward service/web 8080:80      # a Service, at http://localhost:8080
+keg k8s load app:1                  # an image Keg has, into the cluster&#39;s own store
+keg k8s stop                        # what is in it is kept
+keg k8s start --publish 8088        # from stopped: a LoadBalancer Service on 8088 at localhost:8088
+keg k8s delete                      # the cluster and everything in it</code></pre>
+<p>The kubeconfig's context, cluster and user are all <code>keg</code>, so it sits beside other clusters (<code>KUBECONFIG=~/.kube/config:~/.keg/k8s/kubeconfig.yaml</code>, then <code>--context keg</code>); it is cluster-admin, written for you alone. The API is published on the node's loopback, on 6443 or, where something here already has that port, the next free one, which the kubeconfig and <code>keg k8s info</code> name. <code>keg k8s kubectl</code> runs kubectl in the cluster's container: at a terminal it is connected to it (<code>exec -it</code>, <code>logs -f</code>), a manifest on this computer is sent (<code>-f app.yaml</code>, or <code>-f -</code>), and <code>port-forward</code> is refused, since it would listen where nothing here reaches it. There is no ingress (ports 80 and 443 are for names here) and NodePorts are not published, so a Service is reached with <code>kubectl port-forward</code>, or with <code>--publish</code>. An image built or pulled by Keg is not in the cluster until <code>keg k8s load</code> puts it there; one tagged <code>latest</code> needs <code>imagePullPolicy: IfNotPresent</code>. <code>keg run --privileged</code> is what it rests on: a container with every capability and cgroups of its own, which only a person can ask for, and which can do to the node what root can; every <code>keg k8s</code> command is a person's. <a href="kubernetes">KUBERNETES.md</a> is the full guide: connecting, running something, reaching it, images, storage, security and what is not there.</p>
+<p><strong>Coming from Docker Desktop, OrbStack or Colima.</strong> <code>keg migrate --from &lt;docker context&gt;</code> brings that engine's images and named volumes over, by asking it for them with the <code>docker</code> command (<code>--dry-run</code> says what would come; names after it bring only those). Nothing there is changed, and containers are not brought: start them again here from their Compose file.</p>
+<p><strong>The Mac's SSH agent, in a container.</strong> Off unless asked for: <code>keg vm start --ssh-agent</code> (after <code>keg vm stop</code>) lets a container that is given the socket use the agent of whoever started the VM. The keys stay on the Mac; <code>--no-ssh-agent</code> ends it.</p>
+<pre class="sh"><code>docker run --rm -v /run/host-services/ssh-auth.sock:/ssh-agent -e SSH_AUTH_SOCK=/ssh-agent alpine/git ls-remote git@github.com:you/private.git</code></pre>
+<p><strong>HTTPS, here and for the world.</strong> What <code>keg up</code> deploys answers on this computer at <code>https://SERVICE.keg.localhost</code> (in <code>local</code>; <code>SERVICE.ENV.keg.localhost</code> elsewhere), with a certificate from the node's own authority, which vouches for names under <code>keg.localhost</code> and nothing else; <code>keg trust</code> has this computer's browsers accept it. For the world, give a node you run a public name:</p>
+<pre class="sh"><code># on the server: *.apps.example.com points at it, ports 80 and 443 reach it
+sudo kegd --listen 0.0.0.0:7480 --public-domain apps.example.com --acme-contact you@example.com
+# on your computer, once: keg node add server https://server.example.com:7480 --invitation ...
+keg share web --via server          # web is open at https://web.apps.example.com</code></pre>
+<p>Where something already has ports 80 and 443 on the server (a Kubernetes ingress, a load balancer), Keg listens elsewhere and is passed what arrives for its names: kegd's <code>--public-tls</code> and <code>--public-http</code> say where it listens, and <code>--public-port 443</code> the port the world uses. In front of it, route HTTP for its names to Keg and pass TLS through untouched, so the certificate is still Keg's own.</p>
+<p>The node gets a certificate for each name from Let's Encrypt the first time it is shared (<code>--acme</code> names another authority, <code>--acme off</code> none), keeps it, and renews it while the name is in use. Until one arrives the node answers with a certificate of its own, which browsers will not accept. Plain HTTP is sent on to HTTPS. The share's port on the node is then closed to everyone but the node itself.</p>
+<p><strong>Compose files</strong>, run as written:</p>
+<pre class="sh"><code>keg compose up                      # compose.yaml or docker-compose.yml here
+keg compose down</code></pre>
+<p><strong>Tools made for Docker.</strong> Keg answers Docker's API on a socket of its own, so <code>docker</code>, <code>docker compose</code> and whatever else speaks to Docker (editors, test libraries) can be pointed at Keg and left as they are. There is still no Docker underneath: the containers, images and volumes are Keg's, and show in <code>keg ps</code> and the console like any others.</p>
+<pre class="sh"><code>keg docker use                      # docker talks to Keg from now on (a Docker context named keg)
+eval &quot;$(keg docker env)&quot;            # or just in this shell
+docker run --rm -p 8080:80 nginx
+docker compose up -d                # health checks, depends_on, service names, volumes
+docker exec -it web sh</code></pre>
+<p>The socket is <code>~/.keg/runtime/docker.sock</code> on a Mac and <code>docker.sock</code> in the data directory on Linux (<code>kegd --docker-socket PATH</code> puts it elsewhere). It is as good as root on the node, and only its owner can open it.</p>
+<p><strong>Services that move.</strong> A <code>keg.yaml</code> describes a service without anything specific to one environment:</p>
+<pre class="yaml"><code>service: checkout
+build: .
+run:
+  port: 8080
+  health: /healthz
+release:
+  migrate: [&quot;./bin/migrate&quot;, &quot;up&quot;]
+needs:
+  secrets: [STRIPE_KEY]
+  db: { service: postgres, requires: &quot;&gt;=16&quot; }</code></pre>
+<pre class="sh"><code>keg secret set STRIPE_KEY sk_test_... --service checkout
+keg up                              # build, release, deploy to `local`
+
+# On the server: kegd --listen 0.0.0.0:7340
+#                keg env add staging          (waits for a person by default)
+#                keg node invite laptop       (prints an invitation)
+keg node add server https://server.example:7340 --invitation @invite.txt
+keg env add staging --node server
+keg env rm staging                  # forgets one that has nothing in it
+keg secret set STRIPE_KEY sk_test_... --env staging --service checkout
+keg promote checkout --from local --to staging
+keg approve 1 --env staging         # or approve it in `keg ui`
+keg rollback checkout --env staging
+keg rm -f staging-checkout          # take the service out of staging altogether</code></pre>
+<p><strong>Deploys have no gap.</strong> A service that declares <code>run.port</code> is reached through a proxy on that port. A new release starts beside the old one, must pass its health check, and only then takes the traffic; the old one finishes what it has and stops. A release that fails never takes the port, and the old one carries on.</p>
+<p><code>promote</code> sends the exact image the source environment runs and never rebuilds; a release runs only the digest that was approved. Only the blobs the target lacks are transferred. Nodes talk over mutual TLS: each listening node is its own certificate authority and an invitation is a certificate it signed.</p>
+<p><strong>Shared services.</strong> <code>needs.db</code> gives the service its own database and role in the node's one Postgres server, per environment, and a <code>DATABASE_URL</code>. Secrets are per environment and encrypted with the node's key. Data never moves with a release; a person moves it:</p>
+<pre class="sh"><code>keg data copy checkout --from production --to local</code></pre>
+<p><strong>The app and the console.</strong> On a Mac, <code>keg app</code> opens the Keg app. The app and the console have two modes: <strong>Containers</strong>, with the sections below that run things, and <strong>Builder</strong>, which has everything and leads with Needs you, Work, Apps, Keg services and Events; a guide in ten steps goes through both, and <strong>M</strong> switches. In Containers it opens on an overview: what is waiting for approval, what is running, and what the Linux machine is using. Its sections are changes, with what would change and the checks they passed, and Approve and Reject; services, opened by name, with a rollback to the release before; containers, filtered, searched and sorted, started, stopped, paused, restarted and removed one or many at a time, each with live charts of what it is using, how it was made, its output (searched, and filtered by level), its files (saved to Downloads), a terminal in the window, and its ports and variables changed by running it again; Compose projects, started and stopped as one, with the file each was run from; builds, each kept with what it said; networks; machines; images, with their sizes, how each was built, a check for known vulnerabilities, and a search of Docker Hub with the download's progress; volumes; Kubernetes, started and stopped, with its pods and services; environments and the other nodes; and what is shared. It sits in the menu bar with what is running and the number of changes waiting, and says so as a notification when a change starts to wait. Its settings set the VM's processors, memory and writable folders, point <code>docker</code> at Keg and import from another engine, link the <code>keg</code> command onto the PATH, and say how it updates itself. A link such as <code>keg://containers/web/output</code> opens it on a section or a container. It follows the Mac's language, in thirty-eight: English, Simplified and Traditional Chinese, Japanese, Korean, German, French, Spanish, Italian, Brazilian and European Portuguese, Polish, Russian, Ukrainian, Bulgarian, Czech, Slovak, Croatian, Hungarian, Romanian, Greek, Turkish, Dutch, Swedish, Danish, Norwegian, Finnish, Catalan, Arabic, Hebrew, Persian, Hindi, Bengali, Tamil, Thai, Indonesian, Malay and Vietnamese. The translations were machine-made and are checked for completeness and for their blanks; they have not been read by native speakers, so corrections are welcome; messages that come from the node, and the <code>keg</code> command, are in English. <code>keg ui</code> opens a web console with the same things in it, on any machine: changes to approve, services, containers with their output, files and usage, machines, images with the vulnerability check and the search, volumes and environments.</p>
+<p><strong>Writable folders on a Mac.</strong> Each folder shared for writing has a device of its own in the VM, twelve in one run of it; the six most lately shared are given when the VM starts, and the rest when they are next asked for. When all twelve are taken, a new folder takes the device of one that has since been deleted. A published port also listens on the IPv6 address that goes with its IPv4 one, since <code>localhost</code> means the IPv6 loopback first to many programs.</p>
+<p><strong>Looking after images.</strong> <code>keg rmi NAME</code> forgets an image by name; a name a release or a machine is held to is refused, there and through the Docker API. <code>keg pull --fresh IMAGE</code> fetches and unpacks again an image whose files read back wrong. The VM looks its data disk over each time it starts. An image that lists the same layer twice runs. A Compose file's <code>build.target</code> and <code>build.labels</code> are honoured.</p>
+<p><strong>Trying some code.</strong> <code>keg sandbox python -- python -c "print(6 * 7)"</code> runs a command in a container made for it and removed after; the first word is a language (python, node, ruby, bun, go, rust), a system or any image, and a program on standard input is run by that language. The folder it is started in is there to read and cannot be changed.</p>
+<p><strong>Setting a project up.</strong> <code>keg init</code> writes a <code>keg.yaml</code>, a <code>Dockerfile</code> for the kind of project it finds (Node.js, Bun, Deno, Python, Ruby, PHP, Go, Rust, Java with Maven or Gradle, .NET, or a static site; the Python one is built and run by the tests, and each of the others was built, deployed and fetched from by hand on 2026-11-18) and a <code>.dockerignore</code>, where they are missing, and says where each of the twelve factors stands: settings and <code>PORT</code> from the environment, a database as <code>DATABASE_URL</code> (<code>--db</code>), releases that are never changed, logs to standard output.</p>
+<p><strong>Agents.</strong> <code>keg agents</code> prints how an agent gets somewhere to build and run a project: a machine for the project's folder (<code>keg machine create</code>, <code>keg machine shell NAME -- command</code>), with that folder writable in it and nothing else of the computer; servers started in it answer on localhost. It is short enough to be read at the start of every piece of work, or kept in a project's AGENTS.md; <code>keg agents --skill</code> prints it as a skill, and <code>keg agents --setup</code> says how to connect Claude Code, Codex, Pi and others, and <code>keg agents --connect claude|codex|pi</code> does it in that agent's own settings. Through <code>keg mcp</code> an agent has the same as tools (<code>keg_sandbox</code>; <code>keg_machine_create</code>, <code>keg_machine_run</code>, <code>keg_machines</code>, <code>keg_machine_remove</code>; <code>keg_backing_start</code>, <code>keg_backing_list</code>, <code>keg_backing_logs</code>, <code>keg_backing_stop</code> for a database or cache beside a machine; <code>keg_init</code>), held by the daemon to machines of its own, each in a folder under a directory given to agents with <code>--agent-workspace</code>; a person's machines it can neither see nor use. <strong>Agents.</strong> <code>keg mcp</code> is a Model Context Protocol server. It connects to a second socket (beside the data directory: <code>/var/lib/keg-agent.sock</code>) on which the daemon gives every caller an agent's rights: read state; build and deploy a service from a directory the node has given to agents (<code>kegd --agent-workspace DIR</code>, or <code>keg vm start --agent-workspace DIR</code> on a Mac); read the logs of services that hold no secrets, in environments that apply automatically; and propose releases on that node. A release that needs secrets or a database always waits for a person, even in <code>local</code>. There is no way to approve, set or read a secret, run an arbitrary container, name an image, or copy data from it. For an agent on another machine, <code>keg node invite NAME --agent</code> issues an invitation with the same limits.</p>
+<pre class="json"><code>{ &quot;mcpServers&quot;: { &quot;keg&quot;: { &quot;command&quot;: &quot;keg&quot;, &quot;args&quot;: [&quot;mcp&quot;] } } }</code></pre>
+<p><strong>Work and gates.</strong> <code>keg work new --title ... --brief ...</code> begins a piece of work in a project (a git repository), on a branch and in a worktree of its own; agents take it through build, test and ship in a machine of their own, and each stage keeps what it found as evidence. A gate waits for a person: <code>keg needs</code> lists what waits, <code>keg gate approve|reject ID</code> answers, and <code>keg work send-back ID --note ...</code> sends it back with what is to be changed. Nothing is merged until a person approves. <code>keg work ls</code>, <code>show</code>, <code>stop</code> and <code>retry</code> follow it. An agent sees none of this and answers no gate.</p>
+<p><strong>Events.</strong> Every change the node makes is written as an event in the same transaction as the change. <code>keg events</code> reads them (<code>--follow</code>, <code>--type work.changed</code>); <code>keg events failed</code>, <code>keg events retry DELIVERY</code> and <code>keg events timers</code> show what Keg's services have yet to do. <a href="protocol">PROTOCOL.md</a> is the shape of an event and a delivery.</p>
+<p><strong>Apps.</strong> A <code>keg.yaml</code> with <code>app:</code> and <code>uses: [data, identity, events, jobs, realtime]</code> gives an app a database of its own in each environment, in which tenancy is the database's to keep: sign-in, sessions, organizations and members; events and jobs, at least once; and a realtime gateway that sends each subscriber what its user may read. <code>keg app new NAME</code> makes one to start from, <code>keg dev</code> runs it, and <code>keg app ls|show|stop|org</code> look after them. The roles an app connects as end a transaction left idle for 10 minutes.</p>
+<p><strong>Keg services.</strong> Keg runs services of its own on the node, each in a container with a socket and grants of its own: the console, the checks the test stage asks for, and the realtime gateway. <code>keg system ls</code>, <code>install</code>, <code>start</code>, <code>stop</code> and <code>rm</code> look after them. A folder with a <code>keg.service.toml</code> is a service from outside: <code>keg system install &lt;folder&gt;</code> asks a person about each thing it asks for, in plain words, and it holds only what was allowed. It runs pinned by digest, behind walls: no capability, no network but its socket (or the public internet only, if that was asked and allowed), memory, processes and disk capped, a volume, secrets (<code>keg system secret</code>) and ports only through bindings of its own, at most 16 connections and 8 requests at once. It can be told of events, write its own, set timers and hear an app's events. Building one from its folder on the node is off until a person turns it on with <code>keg system builds on</code>; off, a service names its image by digest (<code>image = "…@sha256:…"</code>). A Linux node needs loop devices and <code>mkfs.ext4</code> (e2fsprogs) to run them; one without says so and refuses them alone.</p>
+<h2 id="how-fast">How fast</h2>
+<p>Measured on an Apple silicon Mac, through the <code>keg</code> command, VM included:</p>
+<div class="table"><table>
+<tbody>
+<tr>
+<td>Start a container (<code>keg run alpine true</code>)</td>
+<td>about 4 ms</td>
+</tr>
+<tr>
+<td>Run one, wait for it, remove it (<code>keg run -a --rm alpine true</code>)</td>
+<td>about 5 ms</td>
+</tr>
+<tr>
+<td>The same with its own address and a published port</td>
+<td>about 6 ms</td>
+</tr>
+<tr>
+<td>From nothing: boot the VM and run the first container</td>
+<td>about 0.9 s</td>
+</tr>
+<tr>
+<td>Wake a sleeping VM and run a container</td>
+<td>about 45 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Against Docker (29.2 on Colima, the same Mac, both warm), with the same <code>docker</code> client talking to each, so that what differs is the engine. Medians:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Keg</th>
+<th>Docker</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run a container to its end (<code>docker run --rm alpine true</code>)</td>
+<td>21 ms</td>
+<td>174 ms</td>
+<td>8 times faster</td>
+</tr>
+<tr>
+<td>Start one in the background (<code>run -d</code>)</td>
+<td>13 ms</td>
+<td>94 ms</td>
+<td>7 times</td>
+</tr>
+<tr>
+<td>Stop and remove it (<code>rm -f</code>)</td>
+<td>11 ms</td>
+<td>92 ms</td>
+<td>8 times</td>
+</tr>
+<tr>
+<td>Start a web server until it answers on a port</td>
+<td>30 to 120 ms</td>
+<td>146 ms</td>
+<td>the higher figure is for a port the Mac has not forwarded before</td>
+</tr>
+<tr>
+<td>Run a command in a running container (<code>exec</code>)</td>
+<td>12 ms</td>
+<td>29 ms</td>
+<td>2.4 times</td>
+</tr>
+<tr>
+<td>List containers (<code>ps -a</code>)</td>
+<td>10 ms</td>
+<td>22 ms</td>
+<td>2 times</td>
+</tr>
+<tr>
+<td>Compose up: Postgres, wait until healthy, then a web server</td>
+<td>1.9 s</td>
+<td>1.9 s</td>
+<td>the same: the database's own start is the time</td>
+</tr>
+<tr>
+<td>Compose down</td>
+<td>135 ms</td>
+<td>370 ms</td>
+<td>2.7 times</td>
+</tr>
+<tr>
+<td>Build an image, nothing cached (2000 files, a 32 MB context)</td>
+<td>1.0 s</td>
+<td>1.8 s</td>
+<td>1.9 times</td>
+</tr>
+<tr>
+<td>Build it again, everything cached</td>
+<td>171 ms</td>
+<td>220 ms</td>
+<td>1.3 times</td>
+</tr>
+</tbody>
+</table></div>
+<p>About 10 ms of every Keg figure there is the <code>docker</code> client itself; Keg's own command does the first row in 5 ms. The memory each VM held on the Mac when this was measured was 110 MB for Keg's and 3 GB for Colima's, but Colima's had been up for hours of builds and Keg's for minutes, so that pair says little.</p>
+<p>Most of this is the <code>keg</code> command itself starting; the node's part of a run is under a millisecond. A container that is thrown away does not have its changes forced to disk as it ends, which is where the time used to go. A container that keeps its changes (a machine, a build step) does.</p>
+<h2 id="limits-to-know-about">Limits to know about</h2>
+<ul>
+<li><strong>A container made through the Docker API has its changes written to disk when it stops, not each time it asks.</strong> That is what lets a database in one start in a second or two. If the node goes down while such a container is running, what it had changed is discarded and it starts again from its image; a named volume, and a machine, are written through as they ask. On a Mac the VM's disk is forced all the way to the drive on every sync; a lighter mode was tried for a day and given up when files in the VM read back wrong under it.</li>
+<li><strong>Containers are hardened, not a sandbox for hostile code.</strong> A container's root has a reduced capability set, a system-call filter that refuses mounts, namespaces, kernel modules, ptrace, BPF and the like, and read-only kernel settings. There is no user namespace: root inside is still root's uid outside. For code you do not trust at all, the answer would be <code>isolation: vm</code>, which is not built.</li>
+<li><strong>Two environments on one node cannot give the same service the same port.</strong> The port in <code>run.port</code> is the port on the node. A service with no <code>run.port</code> that listens on a port itself does not own that port; while it is down, another service that names the port can be given it.</li>
+<li><strong>Names</strong> are served on ports 80 and 443 of the Mac when those are free, and on 7380 and 7443 always. On a Linux node they are served where <code>kegd --names 127.0.0.1:PORT</code> and <code>--names-tls</code> say. Until <code>keg trust</code> has been run, browsers warn about the HTTPS ones.</li>
+<li><strong>Scans</strong> cover the system's own packages on Alpine, Debian and Ubuntu, not what an application installs with its language's package manager, and list advisories without ranking them. An image whose package list cannot be found is reported as not checkable, never as clean.</li>
+<li><strong>HTTPS names</strong> go through a relay that closes a connection with nothing passing for a minute, and any connection after fifteen; long-lived ones such as WebSockets are better opened over plain <code>http://</code>.</li>
+<li><strong>Files</strong> of a container can be looked at only while it is running, and not changed.</li>
+<li><strong>Machines</strong> run as root, share the node's network, and are not yet a way to run another init system: services inside one are started by hand.</li>
+<li><strong>Sharing</strong> through a node with no public name opens a plain TCP port on it: anyone who can reach that port reaches what is shared, unencrypted from them to the node. Through a node with a public name it is HTTPS by name, but still open to anyone who knows the name: there is no sign-in in front of a share. A name is proved to the certificate authority over port 80 only (no DNS proof, so no one certificate for every name). A connection lasts at most 15 minutes, and one with nothing passing for a minute is closed. Shares are forgotten when kegd restarts.</li>
+<li><strong>Sessions:</strong> a session nobody reads from for 90 seconds is ended, with its command. If <code>keg</code> is killed during <code>keg run -it</code>, the container it started is left running; remove it with <code>keg rm -f</code>.</li>
+<li><strong>Withdrawing an invitation</strong> (<code>keg node revoke NAME</code>) refuses its holder from the next connection on; a connection already open carries on until it closes. Certificates do not expire.</li>
+<li><strong>Dockerfiles:</strong> <code>RUN --mount=type=cache</code>, <code>RUN</code> heredocs and <code>COPY --chmod</code> work. Other <code>RUN --mount</code> types, <code>COPY</code> heredocs, <code>ADD</code> from URLs or of archives, and <code>ONBUILD</code> are refused by name. Builds are for this machine's CPU only.</li>
+<li><strong>Ports</strong> are TCP, or UDP where it says so (<code>-p 5353:53/udp</code>); nothing else. On a Mac a UDP port is carried into the VM over a stream, so it is on <code>localhost</code> only, and a caller quiet for a minute is forgotten.</li>
+<li><strong>Compose:</strong> <code>restart</code>, <code>networks</code> and some other keys are accepted with a warning and have no effect; <code>privileged</code>, <code>secrets</code>, <code>configs</code> and external volumes are refused.</li>
+<li><strong>On a Mac,</strong> a port below 1024 is opened on every address of the Mac, with callers from other machines turned away, because macOS allows nothing narrower; folders are read-only to containers unless shared with <code>keg vm share</code>; a restarted VM brings back deployed services, but not containers started by hand with <code>keg run</code> or Compose. The VM uses the Linux kernel that Apple's <code>container</code> tool uses, which is Kata Containers'.</li>
+<li><strong>The shared database</strong> is one Postgres 16 per node, with no backups of its own and no scrub step on <code>data copy</code>.</li>
+<li><code>keg run -it</code> needs a shell (<code>/bin/sh</code>) in the image, and the session keeps the terminal's size up to date about five times a second. <code>logs -f</code> polls.</li>
+<li><strong>Docker's API</strong> covers what <code>docker</code> and <code>docker compose</code> use day to day: containers (run, start, stop, wait, logs, attach, exec, inspect, stats, files copied in and out, restart policies), images (pull, build, tag, remove), volumes and networks. <code>docker build</code> and Compose's <code>build:</code> work as they come, with BuildKit on: Keg answers the client in BuildKit's terms, fetches the files over the client's session and builds with its own builder, so nothing of BuildKit runs. That covers a Dockerfile in a directory, with build arguments, labels, a target stage and an ignore file. It does not cover building for another processor, pushing as part of the build, output to anything but an image, named extra contexts, secrets, or a context given as an address; each is refused in words. A build of a directory built before is sent only the files that have changed since. At most four builds fetch and build at once; a build has at most a million files and 16 GiB. <code>docker push</code> sends an image to the registry its name says, as whoever <code>docker login</code> signed in (and <code>docker pull</code> fetches as them). Not there: <code>commit</code>, <code>save</code> and <code>load</code>; pausing; UDP ports; privileged containers. A filter Keg does not apply to a list (for example <code>before</code> on images) is refused, never ignored: a tool that removes what it lists must not be handed everything. A folder of the Mac given to a container can be read but not written to unless it has been shared for writing: <code>keg vm share &lt;folder&gt;</code> does that while the VM runs, and <code>keg machine create</code> does it for the folder the machine is made in, and only folders under /Users and /Volumes can be given at all; both are said when the container is made. <code>docker cp</code> works on a running container only, and copies out trees up to 200 directories deep. A container that is started again, by a person or by its restart policy, finds its files as it left them, but its earlier output is not kept; if its image's name has come to mean another image, it starts afresh from that one. Events tell of containers being made, started, ended and removed, and of nothing else, and only from when they are listened for. <code>docker kill</code> with a signal other than KILL, TERM, INT or QUIT is sent by the <code>kill</code> command in the container's own image, to its first process. A Docker network is a list of containers that know each other by name, kept in each one's hosts file; they are not kept apart from containers on other networks. Output is one stream: what a container writes to its error stream arrives as ordinary output. After the machine restarts, containers that were running are listed as ended (code 255) and can be started; those with a restart policy of <code>always</code> or <code>unless-stopped</code> are started. A container with a terminal (<code>-t</code>) or open input (<code>-i</code>) needs <code>/bin/sh</code> in its image, and <code>/dev/tty</code> cannot be opened in it.</li>
+<li>Not built: the evals service, hosted agents, Apple containers (<code>isolation: vm</code>), WASM and Keg Cloud.</li>
+</ul>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

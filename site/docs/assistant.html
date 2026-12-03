@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keg&#x27;s assistant · Keg docs</title>
+<meta name="description" content="Keg&#x27;s assistant: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>The assistant</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant" aria-current="page">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="kegs-assistant">Keg's assistant</h1>
+<p>Keg's assistant answers a person's questions about their node in words, from what it reads there, and proposes changes that a person confirms. It is in the console (the command box, and the Command page, <code>#/command</code>) and in the Mac app (Command, and Needs you).</p>
+<p>It is off until a person sets it up. Nothing of it runs on a node where <code>keg assistant setup</code> was never run.</p>
+<h2 id="setting-it-up">Setting it up</h2>
+<pre class="sh"><code>keg assistant setup --env-file ~/secrets/.env   # reads OPENAI_API_KEY (and ANTHROPIC_API_KEY) and nothing else
+keg assistant setup                             # or: asks for each key here, unseen
+keg assistant keys                              # which keys the vault holds for the gateway, never their values
+keg assistant model                             # the models offered, their prices, and the one asked by default
+keg assistant model &lt;name&gt;                      # sets it</code></pre>
+<p>Setup is a person's, on their own terminal, and it is the one way any node gets a model key: the owner's Mac, a Linux server and a stranger's laptop alike. It reads the <code>.env</code> once, prints the names it found and never a value, and puts each key in the vault (<code>docs/VAULT.md</code>) as the entry <code>keg/model/&lt;provider&gt;</code> (<code>keg/model/openai</code>, <code>keg/model/anthropic</code>), given to Keg's model gateway alone. The gateway is part of the node: there is nothing to install or start for it. Setup starts the assistant and makes one call to check it. The file is never read again and may be deleted. No part of Keg reads a project's <code>.env</code> by itself: not the assistant, not a piece of work (below), not an app's <code>model</code> binding. Each reaches models through the gateway, holds no key, and on a node with no key says the one command above.</p>
+<p><code>keg assistant keys</code> is a view of those entries: which is set, the provider it serves, and when the gateway last used it. <code>keg vault ls</code> lists them too. A key is replaced by running setup again (or <code>keg vault set keg/model/openai</code>) and removed with <code>keg vault rm keg/model/openai</code>. Nothing but Keg's own gateway may be granted an entry under <code>keg/</code>.</p>
+<p>A node upgraded from 0.12 carries the keys it had into the vault at its first start, with nothing typed again.</p>
+<p>OpenAI (its Responses API) is built in. Any other provider is one a person adds: see below. <code>ANTHROPIC_API_KEY</code>, which setup puts in the vault as <code>keg/model/anthropic</code>, is the key of a provider named <code>anthropic</code> once a person adds it (below).</p>
+<h2 id="using-another-provider">Using another provider</h2>
+<p>A provider is a name, the address of its API, the shape it speaks, and its key (or none, for a server of your own). The gateway speaks <code>openai-compatible</code> (the Chat Completions shape, streamed with tool calls: what OpenRouter, Azure OpenAI, Together, Groq, vLLM, LM Studio and Ollama's OpenAI-compatible endpoint speak; also named <code>openai-chat</code>), <code>openai</code> (OpenAI's Responses API; also <code>openai-responses</code>) and <code>anthropic</code> (Anthropic's Messages API, its key in <code>x-api-key</code>). What each provider said it read from its cache is counted at the model's cached price.</p>
+<pre class="sh"><code>keg assistant setup                                  # asks: OpenAI, or another provider, its model and price, then tests it
+keg assistant provider add NAME --url URL [--kind openai-compatible|openai|anthropic] [--key-from-env VAR | --key-from-env-file PATH | --no-key]
+keg assistant provider ls                            # each, its key set or not, what it was allowed
+keg assistant provider default NAME                  # its first model is the one asked when a call names none
+keg assistant provider test NAME [--model M]         # one small call, as you, said plainly
+keg assistant provider rm NAME                       # its models, its key and what it was allowed go with it
+keg assistant model add PROVIDER/MODEL --input-usd-per-mtok 0.15 --output-usd-per-mtok 0.60
+keg assistant model add ollama/llama3.2 --free       # a model of your own: it costs nothing
+keg assistant model ls | rm PROVIDER/MODEL
+keg assistant model PROVIDER/MODEL                   # the default; --works for pieces of work</code></pre>
+<ul>
+<li><strong>The key</strong> is typed unseen when <code>provider add</code> asks, read from a variable of yours (<code>--key-from-env</code>), or from a <code>.env</code> once (<code>--env-file</code>, as <code>KEG_MODEL_KEY</code>); never an argument. It is the vault's <code>keg/model/&lt;name&gt;</code>, given to Keg's gateway alone, which asks the node for it for each call it has claimed. Headers a provider needs are given with <code>--header NAME</code> (the value asked unseen) or <code>--header NAME=VALUE</code> (seen by other users of the computer in its command line), and kept in the vault as <code>keg/model-headers/&lt;name&gt;</code>. <code>--key-header api-key</code> sends the key in that header rather than <code>Authorization: Bearer</code>.</li>
+<li><strong>A price, or <code>--free</code>.</strong> What a call may cost is held before it is sent, as an upper bound; a model with no price would hold nothing and count nothing, so it is refused unless it is said free. A free model's calls still count toward calls a minute and show in <code>keg assistant usage</code>, at $0. <code>--max-output N</code> holds every call of it to N tokens out; <code>--context N</code> is kept and shown. <code>keg assistant usage</code> says what each model cost, its provider in its name.</li>
+<li><strong>Where the gateway may reach.</strong> <code>https</code> to a public address. <code>http</code> only with <code>--allow-plain-http</code>, which says the key and what is asked would travel unprotected. A local or private address (<code>localhost</code>, a LAN address, a name with no dot or under <code>.local</code>, <code>.internal</code>, <code>.lan</code>) only with <code>--allow-private</code>: the node finds the address once, and that one address and port is allowed for that provider and nothing else. On a Linux server that may be the server's own loopback, where a local model server usually listens; in Keg's Linux machine on a Mac it may not, for that loopback is the machine's, never the Mac's (name the Mac as <code>mac.keg.internal</code>). No caller ever names an address: a call names a model, the model its provider, and the provider the one address a person gave it. A server of your own with no key may be reached over <code>http</code> with <code>--allow-private</code> alone. These are checked when a provider is added and again at each call: a name is looked up once and connected to only at a public address it gave (a public name that turns into a private address is refused), no redirect is followed, and the answer is bounded in size and time as every call is.</li>
+<li><strong>A person's alone</strong>: adding, changing, testing and removing a provider are refused to an agent, the assistant, an app and a service, and none of it is a tool. The console's Vault page does the same in a form (Model providers), its key field sent once and never shown again.</li>
+</ul>
+<p>Everything downstream is unchanged: the assistant, a piece of work's agent through its door (Chat Completions, whatever the provider speaks), and the ledger, each through the gateway.</p>
+<p>Setup reads another provider from a <code>.env</code> too, once: <code>KEG_MODEL_URL</code>, <code>KEG_MODEL_KEY</code>, <code>KEG_MODEL_NAME</code> (the model), and optionally <code>KEG_MODEL_KIND</code>, <code>KEG_MODEL_PROVIDER</code> (its name; the host's otherwise), <code>KEG_MODEL_INPUT_USD_PER_MTOK</code>, <code>KEG_MODEL_OUTPUT_USD_PER_MTOK</code> and <code>KEG_MODEL_FREE</code>. With <code>--allow-private</code> or <code>--allow-plain-http</code> when its address needs them.</p>
+<h3 id="openrouter">OpenRouter</h3>
+<pre class="sh"><code>keg assistant provider add openrouter --url https://openrouter.ai/api/v1 --header HTTP-Referer=https://example.com --header X-Title=Keg
+keg assistant model add openrouter/meta-llama/llama-4-scout --input-usd-per-mtok 0.15 --output-usd-per-mtok 0.60
+keg assistant model openrouter/meta-llama/llama-4-scout
+keg assistant provider test openrouter</code></pre>
+<p>Use the model's price as OpenRouter's page gives it, or more.</p>
+<h3 id="anthropic">Anthropic</h3>
+<pre class="sh"><code>keg assistant provider add anthropic --kind anthropic --url https://api.anthropic.com/v1
+keg assistant model add anthropic/MODEL --input-usd-per-mtok N --output-usd-per-mtok N</code></pre>
+<p>The key typed is the vault's <code>keg/model/anthropic</code>, the same entry setup writes from <code>ANTHROPIC_API_KEY</code>. Use the model's name and prices as Anthropic's pages give them.</p>
+<h3 id="azure-openai">Azure OpenAI</h3>
+<p>Azure's v1 API takes the deployment's name as the model, and its key in the <code>api-key</code> header:</p>
+<pre class="sh"><code>keg assistant provider add azure --url https://RESOURCE.openai.azure.com/openai/v1 --key-header api-key
+keg assistant model add azure/DEPLOYMENT --input-usd-per-mtok 2.50 --output-usd-per-mtok 10</code></pre>
+<p>An address with <code>?api-version=</code> is not taken: use the v1 address.</p>
+<h3 id="ollama-on-a-mac">Ollama on a Mac</h3>
+<p>Keg's node runs in a VM on a Mac; the Mac itself is reached from it as <code>mac.keg.internal</code>, which the node finds as its VM's way out (the address macOS's network for VMs gives the Mac, often <code>192.168.64.1</code>). Ollama listens on the Mac's loopback alone unless told otherwise, so start it on every address of the Mac first, and note that anything on the networks the Mac is on can then reach it too:</p>
+<pre class="sh"><code>OLLAMA_HOST=0.0.0.0:11434 ollama serve
+keg assistant provider add ollama --url http://mac.keg.internal:11434/v1 --no-key --allow-private
+keg assistant model add ollama/llama3.2 --free
+keg assistant model ollama/llama3.2
+keg assistant provider test ollama</code></pre>
+<p>If the Mac's address for its VMs changes, add the provider again.</p>
+<h3 id="ollama-on-linux">Ollama on Linux</h3>
+<p>On a Linux node, name the computer Ollama is on by its address on your network, or the server itself by its loopback (the gateway is part of the node, so on a Linux server <code>127.0.0.1</code> is that server):</p>
+<pre class="sh"><code>keg assistant provider add ollama --url http://127.0.0.1:11434/v1 --kind openai-compatible --no-key --allow-private
+keg assistant model add ollama/llama3.2 --free</code></pre>
+<h2 id="the-gateway-is-part-of-the-node">The gateway is part of the node</h2>
+<p>Since 0.15.0 the node answers model calls itself: it holds each call against its caller's allowance, reads the key of the call's provider from the vault for that one call, reaches the provider at the one address a person gave it, and settles what the provider counted. A node that ran an earlier Keg's <code>models</code> service stops and removes it at its first start, keeps its keys for the node, and says so once in its log, an event and <code>keg assistant model</code>. <code>keg system install models</code> says there is nothing to install.</p>
+<h2 id="using-a-standard-sdk-or-an-agent-framework">Using a standard SDK, or an agent framework</h2>
+<p>An app's door (<code>KEG_DOOR_URL</code>, its token <code>KEG_DOOR_TOKEN</code>) and a work's door also answer in the shapes OpenAI's and Anthropic's SDKs speak, so an agent written with either, or with a framework on them, needs only its base URL and key changed:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI Chat Completions</td>
+<td><code>POST /v1/chat/completions</code></td>
+</tr>
+<tr>
+<td>OpenAI Responses</td>
+<td><code>POST /v1/responses</code></td>
+</tr>
+<tr>
+<td>Anthropic Messages</td>
+<td><code>POST /v1/messages</code></td>
+</tr>
+<tr>
+<td>The models it may ask</td>
+<td><code>GET /v1/models</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="js"><code>import OpenAI from &quot;openai&quot;;
+const openai = new OpenAI({ baseURL: `${process.env.KEG_DOOR_URL}/v1`, apiKey: process.env.KEG_DOOR_TOKEN });
+const answer = await openai.chat.completions.create({ model: &quot;gpt-5.6-luna&quot;, messages: [{ role: &quot;user&quot;, content: &quot;Hello&quot; }] });</code></pre>
+<pre class="python"><code>import anthropic, os
+client = anthropic.Anthropic(base_url=os.environ[&quot;KEG_DOOR_URL&quot;], api_key=os.environ[&quot;KEG_DOOR_TOKEN&quot;])
+answer = client.messages.create(model=&quot;claude-x&quot;, max_tokens=200, messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello&quot;}])</code></pre>
+<ul>
+<li>A model is named by Keg's id (<code>openai/gpt-5.6-luna</code>) or by its provider's own name (<code>gpt-5.6-luna</code>); it must be one a person offers to apps (<code>keg assistant model --apps</code>), or, at a work's door, the one set for works. Another is refused in the SDK's own error shape.</li>
+<li>Streamed or whole, with tool calls both ways and output schemas (<code>response_format</code> / <code>text.format</code>); what was read from the cache is said as each shape says it.</li>
+<li>Every call is Keg's own underneath: held, settled and limited exactly as <code>POST /v1/model/calls</code> is, the app's or work's ceiling and the node's alike. The provider's key never reaches the caller.</li>
+<li>What Keg does not carry is refused plainly: images, audio, files, and tools the provider would run itself (web search and the like). Sampling settings (<code>temperature</code> and the like) are not passed on.</li>
+<li>A caller that goes away, or stops reading, stops its call: it is ended at the provider and settled at what it used.</li>
+<li>A per-organization ceiling needs Keg's claim. <code>@keg/app</code>'s <code>thread.model()</code> sends it; an SDK sends it as a default header, <code>Keg-Claim</code>, and is then counted for that organization and held to its ceiling. Without one, a call is the app's; one that names a thread with no claim is refused where organizations have a ceiling.</li>
+<li>A workspace a person gave the model (<code>keg workspace model NAME on --usd-per-day N</code>) is given these variables itself: <code>docs/WORKSPACES.md</code>.</li>
+</ul>
+<h2 id="pieces-of-work-reach-their-model-through-the-gateway">Pieces of work reach their model through the gateway</h2>
+<p>Once the gateway is set up, the agent of a piece of work (Pi, in the work's machine) asks its model through the gateway too, and is given no key: the project needs no <code>.env</code>, and the runner reads none.</p>
+<pre class="sh"><code>keg assistant model --works openai/gpt-5.6-luna   # the model works ask (none set: the default)
+keg assistant model                              # marks the default and the one works ask
+keg assistant limits work:12 --usd-per-day 5     # one work&#39;s allowance; default:work for all</code></pre>
+<ul>
+<li><strong>The door.</strong> For each round the node opens a socket in the work's own <code>/keg/model</code>, which only that machine is given, read only; a bridge in the machine (<code>node</code>, which Pi needs anyway) carries a port of the machine's own loopback to it, and Pi is pointed at <code>http://127.0.0.1:&lt;port&gt;/v1</code> as an OpenAI-compatible provider (<code>POST /v1/chat/completions</code>, streamed). Nothing else of the node is reachable through it, and no other machine, app or service has it.</li>
+<li><strong>The token.</strong> Each round has a random token of its own, in the agent's process environment and no file; the node keeps only its digest, and forgets it as the round ends, when the socket goes too. Another work's token, an earlier round's, or none is refused (<code>401</code>).</li>
+<li><strong>The model.</strong> A work asks the model a person set for works (<code>keg assistant model --works</code>), or the node's default if none is set; the <code>model</code> a request names must be that one, and anything else is refused (<code>400 model_not_allowed</code>). The project's recipe's provider and model are not used then: a recipe is in the repository a work's agent writes in.</li>
+<li><strong>What reaches the provider.</strong> The request is translated into the node's own call (instructions, messages, tool definitions, tool calls and results, as data) and sent by the gateway's own builder, with its own address, organisation and key. No header of the request, no address and no field the node does not carry reaches the provider; a field it does not know (<code>base_url</code>, <code>n</code>, <code>response_format</code>, …) is refused. Images are not carried (a line says one was there).</li>
+<li><strong>Spend.</strong> Every call is held at its worst case as <code>work:&lt;N&gt;</code> against the work's daily ceiling ($2 by default) and the node's, at the price of the works' model, and settled at what the provider counted; a call cut off (the agent gone, the round over) is counted at what the gateway reports within a minute, else at its worst. <code>keg assistant usage</code> shows it as <code>work:&lt;N&gt;</code>; the work's page and <code>keg work show</code> say, for each round, which model it reached this way and what the round spent.</li>
+<li><strong>A ceiling reached</strong> ends the call with an OpenAI-shaped <code>429 insufficient_quota</code> (with <code>x-should-retry: false</code>), and the round ends with the node's own sentence ("Work 12's model allowance for today, $2.00, is used … A person raises it with <code>keg assistant limits work:12 --usd-per-day 4</code>."), which is what the gate shows.</li>
+<li><strong>Bounds.</strong> A request is at most 4 MiB and its head 16 KiB; at most 4 calls of a work are open at once (a fifth is told <code>429</code> to ask again in a second); a call's answer is at most 1 MiB and 5 minutes, as every call through the gateway; output asked past 32,000 tokens is held to that. A request has 30 seconds to arrive, head and body, and its answer 5½ minutes to be read; a request is read as typed parts, counted as they come (1,000 messages, 128 tools, 256 parts a message, 50,000 values in all the tools' schemas). The door closes when the round ends, or at the recipe's time and a minute, whichever is first: every connection still open is cut off then, its call ended, and nothing more is held.</li>
+<li><strong>What is kept.</strong> Nothing of what was asked or answered is written to the node's log or its events: <code>model.used</code> carries the caller (<code>work:&lt;N&gt;</code>), the model and the counts, as for every caller. What the agent said and did is kept in the round's transcript, as before, with the token hidden.</li>
+<li><strong>Installed, and stopped or without its key.</strong> A round never reads a <code>.env</code>: with the provider's key not set it fails with "… the key for openai is not set … <code>keg assistant setup --env-file &lt;path to a .env&gt;</code>", and with the gateway not running with "Keg's model gateway is set up and not running … <code>keg system start models</code>".</li>
+<li><strong>No gateway.</strong> On a node with no model key at all the round is refused before anything runs: "This node has no model key … <code>keg assistant setup --env-file &lt;path to a .env&gt;</code>; the project's own .env is never read." (Before the vault, the runner read the key from the project's <code>.env</code>; that is gone.)</li>
+</ul>
+<p>The gateway is the one thing on the node that holds a model's key and reaches a provider. It runs walled, with the public internet only, and besides it the one address and port of each provider a person allowed with <code>--allow-private</code>. The assistant runs walled with no network at all and nothing but its socket.</p>
+<h2 id="what-it-may-spend">What it may spend</h2>
+<p>Every model call is held at its worst case against its caller's allowance and the node's before it is sent, and settled at what the provider counted. By default a day (UTC) allows:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the assistant</td>
+<td>$5</td>
+</tr>
+<tr>
+<td>each piece of work</td>
+<td>$2</td>
+</tr>
+<tr>
+<td>each app environment</td>
+<td>$2</td>
+</tr>
+<tr>
+<td>a person's own calls (as setup's check)</td>
+<td>$1</td>
+</tr>
+<tr>
+<td>the node, in all</td>
+<td>$20</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="sh"><code>keg assistant limits                                   # every limit
+keg assistant limits default:assistant --usd-per-day 10
+keg assistant limits node --usd-per-day 50 --per-minute 30 --tokens-per-day 2000000
+keg assistant limits service:assistant --resume        # after a call cost more than was held
+keg assistant usage [--day YYYY-MM-DD] [--json]       # what each caller spent and has held</code></pre>
+<h3 id="input-the-provider-read-from-its-cache">Input the provider read from its cache</h3>
+<p>A call is HELD, before it is sent, at the model's full input price: that is an upper bound and stays one. It is SETTLED at what the provider counted, and the input tokens the provider says it read from its cache are counted at the model's cached price, when it has one:</p>
+<pre class="sh"><code>keg assistant model                                               # each model and its prices
+keg assistant model openai/gpt-5.6-luna --cached-input-usd-per-mtok 0.02</code></pre>
+<p>A cached price is above nothing and at most the input price. A model with none counts cached input at the input price, as before. The models Keg ships with have OpenAI's published cached prices (standard tier, short context, 2026-11-25): gpt-5.6-luna $0.02, gpt-6-luna $0.01, gpt-5.6-terra $0.20, gpt-5.6-sol $0.40 a million tokens. A provider that says it read more from its cache than it was sent is believed for the input and no more. <code>keg assistant usage</code> says how many input tokens were read from the cache.</p>
+<p>A node that kept its own table of models before cached prices were known (one upgraded from 0.13.0, where a person had set a model) has the shipped cached price for each model whose prices in and out are still the shipped ones. A model a person priced otherwise is left as it is, and <code>keg assistant model</code> says so under the list, with the command that sets its cached price. A cached price a person set is never replaced; to be charged in full for cached input, set it to the input price.</p>
+<p>Not counted: a provider's prices for a context past 272K input tokens, and for writing to a cache it keeps 30 minutes or 12 hours.</p>
+<h3 id="each-organization-of-an-app">Each organization of an app</h3>
+<p>A call an app's agent makes as a step of a thread carries a claim, signed by Keg's SQL in the app's database with a key the node put there for Keg's role alone, of which thread and organization it is for. The node checks it (403 if it is forged, stale, or contradicted by the call's own headers) and counts the call under that organization, always: <code>keg assistant usage</code> lists each organization under its app. An organization the app only names, with no claim, is counted under none.</p>
+<pre class="sh"><code>keg assistant limits app:desk/local --per-organization-usd-per-day 1</code></pre>
+<p>holds EACH organization of that app's environment to that much a day. A call past it is refused (429 <code>over_limit</code>) in words the app can show that organization's administrator, which name no command of the node's; the app's other organizations are answered. <code>keg assistant limits</code> lists the ceiling beside the app's own, and <code>keg assistant usage</code> shows each organization's spend against it.</p>
+<p>A call is held, before it is sent, for the most it may cost, and the hold counts toward the ceiling. So a ceiling below what the least call is held for would refuse every organization: it is refused when set, saying the least that lets a call through. One above that and below what a call is held for when it does not say how much it may answer (4,000 tokens of output) is taken, and <code>keg assistant limits</code> says under it that such calls are refused. A call outside any thread (<code>keg.model()</code>) carries no claim and is for no organization: it is held to the app's ceiling alone, and <code>keg assistant usage</code> shows such calls on a line of their own under the app whenever a ceiling for organizations is set. A call that names a thread and carries no claim is refused (403) while such a ceiling is set: the app's copy of the client predates claims, and <code>keg app client</code> brings it up to date. What an app's dry replays of its threads spent is said as evaluations.</p>
+<p>Over a limit a call is refused (429 <code>over_limit</code>), saying which limit and when it resets. At most 16 calls run at once on a node, 4 kept for the assistant.</p>
+<h2 id="what-it-reads">What it reads</h2>
+<p>What a person reads, through 28 tools whose requests the node builds itself from the tool's arguments: containers (state, ports, how each is made, the last lines each printed), volumes, images, networks, machines, builds, events and deliveries, pieces of work with their evidence and diffs, the services of an environment, Keg's own services, apps and their jobs, environments, change sets, backing services, what waits for a person, what the node uses, and what takes space on its disk. It can open the console's pages.</p>
+<ul>
+<li>It never reads a variable's or a secret's value. Every result has each secret the node holds hidden, before it is cut to 64 KiB, and a container's command line is left out.</li>
+<li><strong>What it reads is sent to the model's provider.</strong> Log lines, what a build printed and what a service or an app wrote are among it.</li>
+<li>What a program wrote is given to the model as a tool's result, never as the person's words, and is marked so wherever it is shown.</li>
+</ul>
+<h2 id="what-it-may-change-and-how">What it may change, and how</h2>
+<p>The assistant changes nothing by itself. It may propose 16 kinds of change: start, stop, restart, pause, resume or remove a container; start or stop a machine; retry or skip a delivery; fetch or remove an image; remove a volume; take a Compose project down; promote a release to an environment, or roll one back.</p>
+<p>A proposal is a card in the node's own words. It names each thing by the node's name for it, says whether the change can be undone, what the person asked, and, in a box of its own, what a program wrote that the assistant read first ("A program wrote that, and it may be wrong or written to mislead."). Every value on it is one line, its line breaks and invisible characters shown escaped. The model's own words never reach a card.</p>
+<p>The rules:</p>
+<ul>
+<li><strong>Nothing is done until a person clicks Confirm</strong> on the card, in the console (Command, or Needs you) or the Mac app. <code>keg needs</code> lists a waiting proposal and says to confirm it in the console.</li>
+<li>The node carries out exactly the request it stored when the change was proposed, as the person who clicked, <strong>once</strong>, and only <strong>within ten minutes</strong>. Decline it, or let ten minutes pass, and nothing is done.</li>
+<li>At the click each thing the card named is looked at again by its identity: a container by its id, a volume by its folder, an image by its digest, a service by the release it runs, an environment by where it is and its policy. If any changed, the card is withdrawn and nothing is done.</li>
+<li>One change at a time in a turn, and five in a turn at most.</li>
+<li><strong>Removing a container that a service is deployed as undeploys that service</strong> until it is deployed again; the card says which service and environment.</li>
+<li><strong>A promotion or rollback is carried out as the person who clicked.</strong> Into an environment that applies releases without approval it is deployed at once; into one that needs approval it waits there for a person to approve it; to an environment on another node it is sent with the person's invitation, and that node decides. The card says which.</li>
+<li>The containers of services Keg runs (the console, the gateway, the assistant, and services installed from folders) are never proposed: a person starts and stops those on the System page (<code>#/system</code>).</li>
+<li>If the node stops between a click and knowing how the change went, the change is never carried out again; when the node starts, the turn is told so and goes on.</li>
+</ul>
+<h2 id="what-it-can-never-do">What it can never do</h2>
+<p>Whatever it reads or is asked: approve or reject a gate or a change set; install, replace or remove a service, or change what one is allowed; read or set a secret; set a model's key, limits or allowances; change what this computer reaches; run a cleanup or change what is kept; share or expose anything; begin a piece of work or hand it files; confirm or decline a proposal, its own or any. None of these is a tool, even as a proposal; a test fails if one becomes one. An agent that works on the node (Claude Code, Codex) is refused <code>keg assistant</code> altogether.</p>
+<h2 id="who-can-see-it">Who can see it</h2>
+<p><strong>Anyone with the console's link can read the conversations and confirm the changes the assistant proposes.</strong> The link holds the console's token: treat it as the node's key. The console and the Command page say so.</p>
+<p>Conversations are kept on the node: at most 200, for 30 days, and 256 MiB of steps, the oldest going first; a person can delete one. A run is held to 200 steps, 50 tool calls and 30 minutes.</p>
+<h2 id="for-apps-that-read-kegmy_events">For apps that read <code>keg.my_events</code></h2>
+<p>The assistant does not read an app's own events. An app that does should read pages of them with <code>@keg/app</code>'s <code>db.events({ type, about, limit, before })</code> rather than SQL of its own over <code>keg.my_events</code> with <code>ORDER BY … LIMIT</code>: <code>db.events()</code> reads every page, the first or one far back, from the feed's index whatever Postgres's statistics say, where a query of one's own may be planned as a scan of the whole table.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

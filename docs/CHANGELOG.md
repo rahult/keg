@@ -1,5 +1,155 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.15.14] — 2026-12-03
+
+### Changed
+- **What was experimental is part of Keg.** Workspaces, the connector door, previews, a workspace's git remotes, the SSH door, `keg setup server`, model providers of your own, the vault's uses by hand, mail and its sender's verdict, webhooks, an organisation's tools, member roles, `keg app check`, self-hosting, public services and building on the node a service runs on (`remote-builds`) are on on every node, with nothing to turn, and their commands and pages are there for everyone. None does anything until it is used. `keg settings experimental on NAME` for one of them says so and changes nothing; `off` is refused. Only `accounts` is experimental still. A node where a person had turned one of them off keeps it off, listed, until they turn it on. See docs/EXPERIMENTAL.md.
+- **How a Mac's VM sleeps is two ordinary settings**, where `quiet-sleep` and `deep-sleep` were experimental: `keg settings sleep quiet|deep on|off`, the Mac app's Settings under General, and the console's Keg services page. Each is as the node had it, off unless you turned it on.
+- **Keg Cloud: one Nodes page.** Instances and Nodes were two pages that showed an instance twice; there is one, with the instances Keg Cloud runs (each with what its node says of itself) and your own computers.
+
+### Added
+- **A Coding agents page**, in the Mac app and the console: which of Claude Code, Codex and Pi are on this computer, which have Keg's tools (its MCP server) and which have the Keg skill, with a button for each that is missing. `keg agents --status` says the same as JSON.
+- **Volumes say their size**, in `GET /v1/volumes` (`size`, measured at most once a minute), the Mac app and the console; and pressing a volume or a network shows it in full under its list.
+- **The sidebar shows the disk beside the memory**, in the Mac app and the console.
+
+### Fixed
+- **Removing unused images no longer stops at one a release still needs.** A name a release or a machine is held to was listed as unused, the node refused to remove it ("is the name a release or a machine is held to"), and the Mac app stopped there, leaving the rest. The node now says which names are held (`held` on each image), the console and the Mac app count them as in use and do not offer to remove them, and a removal of several carries on past one that is refused.
+- **Mac app: Share in Sharing opens its sheet.** It did nothing. With no other node, or nothing running that has a port, the sheet now says so, where the button was greyed out.
+- **A Compose project whose containers have gone says so**, and is run again from its file: it showed "0 of N running" with nothing to press.
+- **Mac app: the sidebar no longer shows a section twice** as the node says which features are on (Images appeared twice).
+- **`keg cloud connect` leaves what is yours.** An instance named after an environment or a node you already have (`production`, `local`, another server) is refused, where connecting it replaced yours.
+- **Keg Cloud: an instance that can no longer be connected says so**, in red, on its panel and on the list, with the one thing to do (replace it), where it showed commands that were refused.
+
+### Experimental
+- **`accounts`: who is signed in is shown, and your instances are in Keg.** The console (`keg ui`) and the Mac app show who is signed in in the corner of the window, with signing in and out and a way to Keg Cloud. A new Cloud section lists the instances Keg Cloud runs for your account and your teams, with their state: one press connects an instance as a node and an environment here (what `keg cloud connect` does), another opens Keg's console for it. An instance that can no longer be connected says so. On the command line, `keg cloud ls --json` lists them for a program, and `keg cloud console NAME` opens an instance's console.
+
+## [0.15.13] — 2026-12-03
+
+### Experimental
+- **`remote-builds`: a service is built on the node it runs on, when that node's processor is not this one's.** `keg up --env NAME`, where NAME lives on another node with another processor (an Apple silicon Mac to an x86 server), sends the folder there; that node builds it and deploys it. The same command and the same keg.yaml. What the folder's `.dockerignore` leaves out is not sent. The same processor: built here and the image sent, as before. Turned on at both nodes. The whole folder is sent each time, up to 2 GiB and 200,000 files; a build that is handed secrets from the vault is built on this node only; a link that points out of the folder is refused by the other node.
+
+### Changed
+- **Keg Cloud: x86 instances.** A plan can be met by the x86 machine of its size where no ARM one is to be had. Offered only where Keg Cloud is told to offer it and with a Keg that builds what it is sent (this release); the ARM machine is made where both are in stock. See docs/KEG-CLOUD.md.
+
+## [0.15.12] — 2026-12-02
+
+### Fixed
+- **A program that is not root can open its own output again by name**, as it can on Docker: an image like `nginxinc/nginx-unprivileged`, whose logs are links to `/dev/stderr`, was refused ("Permission denied") and ended as it started. Its output now goes through a pipe that is its user's; the node's own file of the log stays root's.
+
+### Changed
+- **An image mirror on the node's own machine is reached without TLS**: `KEG_DOCKER_MIRROR=127.0.0.1:5000` (or `localhost`) names a cache kept beside the node, as a registry on this machine already is. Any other mirror is reached over TLS as before, and what arrives is checked against its digest either way.
+
+### Added
+- **An invitation good for a number of days**: `keg node invite NAME --days N` (1 to 365; a year if not said). One that has run out is refused by the node.
+- **A way in to a Keg Cloud instance runs out and is renewed**: on an instance made with this release a way in is good for a week; `keg up` asks Keg Cloud for a new one when less than two days are left, for as long as you may use the instance.
+- **Keg Cloud: a coding environment for ChatGPT, Claude and Grok.** A new instance has Keg's connector door at `https://mcp.NAME.runkeg.dev/mcp`; who is let in is decided on the instance's panel at cloud.runkeg.com, by the code each app shows. See docs/KEG-CLOUD.md.
+- **`keg cloud new` and `keg cloud rm` (experimental, under `accounts`)**: `keg cloud new [NAME]` makes an instance of your own at Keg Cloud, waits until it runs and connects it, so that `keg up --env NAME` is the next command; `--size`, `--region`, `--team` and `--no-wait` say otherwise. `keg cloud rm NAME` removes one. Only for an account Keg Cloud has turned making instances on for.
+- **Keg Cloud: making one's own instance.** Where it is turned on for an account or a team (at Clerk, `{"instances": true}`), its Nodes page offers a new instance, within the number an admin allows (one until said), and removes it by its name. See docs/KEG-CLOUD.md.
+
+## [0.15.11] — 2026-12-02
+
+### Added
+- **Public services (experimental, `public-services`)**: a service whose definition says `public: true` under `run` is answered to the world over HTTPS at a name of its own under the node's public name (`https://SERVICE.<node's name>`), from its deploy there until a deploy that no longer says so. Only on a node started with `--public-domain`; the certificate is got as a share's is. Nothing is public that does not say so.
+- **A member's invitation**: `keg node invite NAME --member` issues a person's invitation that cannot issue, list or withdraw invitations, or change whose node it is or how it is set. For someone who uses a node that another decides who is let in to; not a wall, since a member still runs containers. `keg node invitations` says which are a member's.
+
+### Changed
+- **A node keeps at most 200 invitations.** The next `keg node invite` is refused until one is withdrawn, so that the list of them can always be read by whoever must decide which to withdraw.
+- **Keg Cloud: teams.** An instance is for an account or a team. A team's members connect to its instances, each by a way in of their own (a member's, on an instance made with this release), its admins stop and start them, and when someone is taken out of the team every way in is withdrawn within minutes and those who remain connect again. Who is an admin of Keg Cloud is said at Clerk. See docs/KEG-CLOUD.md.
+
+## [0.15.10] — 2026-12-02
+
+### Added
+- **`keg cloud` (experimental, under `accounts`)**: `keg cloud ls` lists the instances Keg Cloud runs for your account, and `keg cloud connect NAME` makes one a node and an environment on this computer, to deploy to with `keg up --env NAME`; the way in is collected from Keg Cloud once and never written down. `keg cloud adopt` is for a node made for an account: whoever installs it gives it its owner and its place on their list, once (`PUT /v1/account/listing`, refused by a node that has an owner).
+- **Keg Cloud can make instances, for its owner alone**: an admin section (Servers, Instances, Record) that exists only where admins are named, and answers anyone else as if it were not there. An instance is a machine of its own at a provider (Hetzner Cloud), behind a firewall with no SSH, with a name under runkeg.dev; at most 3, of the two smallest sizes. See docs/KEG-CLOUD.md.
+
+## [0.15.9] — 2026-12-01
+
+### Added
+- **Keg Cloud has an interface of its own** at cloud.runkeg.com: Overview, Nodes and Team, and a landing that leads with one command. **`keg account login` is the whole of signing up**: it opens the browser, makes the account, turns accounts on for the node, and puts the node on the account's list, where it appears by itself. A node on the list tells Keg Cloud every five minutes that it is there: its name, Mac or Linux, Keg's version and how many containers it has, and nothing of what they are; `keg account logout` takes it off. Only a node whose owner signed in tells Keg Cloud anything.
+- **The node knows who its owner signed in as** (experimental, `accounts`): `keg account login` hands the node the sign-in, and the node checks it itself (its signature against the keys Keg's sign-in publishes, that it was made for the `keg` command, that it has not run out) and keeps who it is for, never the token. The console (Keg services) and the Mac app (Settings › General, with Sign In and Sign Out) show it; `keg account whoami` says whether this node knows you. Nothing is allowed or refused by it yet. `GET`, `PUT` and `DELETE /v1/account`, a person's only.
+
+## [0.15.8] — 2026-12-01
+
+### Added
+- **Keg accounts (experimental, `accounts`)**: `keg account login` signs the command line in to a Keg account in a browser; `keg account whoami` says who is signed in, as Keg Cloud's server confirms it; `keg account logout` signs out. An account is optional. The sign-in is kept in `~/.keg/account.json`, readable by its owner alone, and no password is seen by Keg. The site is at runkeg.com, accounts at cloud.runkeg.com; the app's update address and the cask name runkeg.com from this release (earlier copies keep asking keg.rahultrikha.com, which still answers). See docs/KEG-CLOUD.md.
+- **Self-host (experimental, `self-host`)**: a list of open source apps to run on your own node, in the Mac app, in the console (Containers mode in both) and as `keg selfhost`. Seven to begin with (Vaultwarden, AFFiNE, Super Productivity, Memos, Uptime Kuma, Excalidraw, Actual Budget); each is installed with one press, given a port and its secrets by the node, and opened at `NAME.keg.localhost`. An app is a recipe, a Compose file with an `x-keg` block; a registry is a list of recipes at an https address (`keg selfhost registry add`), and a recipe of your own is installed with `keg selfhost install -f`. A recipe names images and builds nothing, mounts only volumes of its own, and reads only its own settings. Installed apps start again with the node. `Scripts/selfhost-registry.py` makes a registry to publish from a folder of recipes. See docs/SELF-HOST.md.
+
+### Changed
+- **Keg's site is runkeg.com.** The app asks `runkeg.com/appcast.xml` for its updates from this release, and the app's messages, the `keg` command and the Homebrew cask name runkeg.com. Earlier copies keep asking keg.rahultrikha.com, which answers as before.
+- **The version on the site and in the install steps** is written by `Scripts/stamp-site.sh` at each release; it had said 0.15.1 through six releases.
+
+## [0.15.7] — 2026-12-01
+
+### Changed
+- **The Mac's VM starts in about 0.22 s** (a quarter of a second in 0.15.6). A stop now closes the data disk, and a disk closed cleanly is not checked again at the next start: that check was 40 ms of every start, because a container starting as the stop was asked for kept a file open and the disk was only ever synced. After a crash, or the VM being killed, it is checked as before. The agent makes the container bridge while it clears the last run's folders, the Mac's folders are shared while the disk mounts, and the helper asks a starting VM for its first connection every 2 ms.
+- **The Mac's VM is smaller**: its kernel 14.6 MB (15.2 in 0.15.6; the firmware's NVDIMM table, the crypto API's tests of itself at each start and FIPS mode are out of it), and Keg's own programs in it a seventh smaller (kegd 19 MB where it was 22), which is 5.5 MB of memory the VM no longer holds.
+
+### Fixed
+- **The console writes a size under a thousand bytes whole**: a container's network rate read "70.07007007007007 bytes/s".
+- **A stop of the Mac's VM left the data disk's journal open** when a container was starting as it was asked. Nothing was lost (the disk was synced, and the next start replayed the journal), but every start paid for it.
+
+## [0.15.6] — 2026-11-30
+
+### Fixed
+- **On a Mac, a command run in a container ran in the VM's own files (0.15.5 only).** `keg exec`, `docker exec`, a container's health check and a command in a machine joined the container's processes and network but stood in the Linux machine's own filesystem, with the container's under `/newroot`: a program only the image has was "not found", a health check that ran one failed and its container was unhealthy, and what such a command wrote went to the machine's memory, not the container. 0.15.5 stopped copying the system at each start and entered it without making it the root of the machine's mounts; it is now moved there first. Containers started with `run` were not affected. Update, then Stop Keg and Start Keg.
+- **The Mac app's and the console's memory meter counted what the VM had handed back to macOS as in use (0.15.5 only)**, so an idle VM read as nearly full, in red. What the balloon holds is no longer counted.
+- **A container cannot open the VM's own kind of socket** (AF_VSOCK), the door between Keg's VM and the Mac: one could reach what the Mac listens on for the VM, such as an SSH agent shared with `keg vm start --ssh-agent`. Docker's default filter refuses it too. A privileged container, which is root on the node by design, still can.
+
+### Changed
+- **The Mac's VM answers in about a quarter of a second** (0.3 s in 0.15.5): the kernel's waits for a grace period end at once, and kegd listens on the Mac's virtio sockets itself, where a `socat` was started for every connection (a request through to the node 0.29 ms, from 0.8).
+- **The Mac's VM's kernel is 15.2 MB** (16.4): network cards, NVDIMM, hotplug and consoles it never has are taken out.
+- **The balloon keeps what the VM uses and 256 MB**, and the VM, saying when it is short of memory, is given a gigabyte at once.
+
+### Added
+- **Powered off while nothing runs** (experimental, `deep-sleep`): the Mac's VM is powered off after its idle minute when no container, machine or service runs at all, and holds none of the Mac's memory; the next command starts it again in about a quarter of a second.
+- `Scripts/check-mac-vm.sh`, which a release now passes on a Mac first.
+
+## [0.15.5] — 2026-11-30
+
+### Changed
+- **Keg on a Mac is faster and lighter.** Measured on one Mac, with the `docker` command: `docker run --rm alpine true` takes about 21 ms (47 before), a container's whole life through the Docker API about 4 ms (61 before), and the VM answers 0.27 s after `keg vm start` (0.6 to 0.8 s before). What changed: a start no longer waits for the network link of the container before it to be taken away; `--network none` is a network of its own with only loopback, not a link on the bridge; a container is said to have ended before its files are forced to disk; the node starts without waiting for DHCP; the system is no longer copied at every start. `docs/PERFORMANCE.md` has every figure, and what was tried and not kept.
+- **The Mac's VM runs a kernel of Keg's own.** Linux 6.18.35 as kernel.org publishes it, with Kata Containers' configuration and patch, one patch of Keg's, and the hardware a Mac's VM never has taken out: 16 MB where the kernel before was 30. It is built with each release from `vm/kernel`, and its source, patches and configuration are in the release's GPL source. The system image is packed with LZ4 (`initramfs.cpio.lz4`).
+- **Memory the Mac's VM is not using goes back to macOS.** The VM kept every page it had ever touched: after 1.5 GB had passed through its file cache it held 1.9 GB of the Mac's memory for good, and now about 0.8 GB a minute and a half later. `keg vm start --memory-return off` keeps the old way, for a node whose containers suddenly need much memory and cannot wait a second for it.
+- **Clean Up is the first section of Storage**, in the Mac app, with what goes, what it frees, and the button; it says what the node did (what was freed, or why nothing was) where it said only "Cleaned up". The Overview has Clean Up beside its disk meter, and the console's Storage page says first what a cleanup frees.
+
+### Added
+- **Every experimental feature at once.** `keg settings experimental on all` (and `off all`), All Experimental Features in the Mac app's Settings, Turn all on… in the console.
+- **Sleep while containers are quiet** (experimental, `quiet-sleep`): the Mac's VM sleeps after its idle minute even with containers running, when none has used the processor or the network in it; a connection to any of them wakes it in a few milliseconds.
+
+### Fixed
+- **Clean Up in the Mac app could do nothing.** In an app that had run for a while the Clean Up… button opened nothing. It no longer opens a sheet at all.
+- **The Mac's VM could stay awake for minutes with nothing running**: a look the VM's helper takes at the node was counted as work.
+
+## [0.15.4] — 2026-11-30
+
+### Fixed
+- **A Mac VM is never started while its disk is being moved.** `keg vm disk --path` refused a running VM, but a `keg vm start` (or the app's Start Keg) during the copy booted the VM on the old disk, and what it wrote would have been lost once the move let the old disk go. The move and a start now take the same lock: a start says it is waiting and boots on the moved disk once the move is done, and a move refuses while a start is going.
+- **The Builds list and a build's steps count alike.** The list counted the steps that add files (RUN, COPY, ADD), a build's steps every step, so one build read "4, 3 from the cache" in the list and "5 ran, 3 from the cache" beside its log. Both now say what the steps that add files came to ("1 ran, 3 from the cache"); the rest (FROM, ENV, WORKDIR, CMD and the like) are drawn and counted as settings, in the console and the Mac app.
+
+## [0.15.3] — 2026-11-30
+
+### Fixed
+- **The threads chart and the events strip fill their width once things are quiet.** Each used to run from the oldest thread or event to now, so a burst of work a day ago was squeezed into its first bar. While a thread is still going the chart still runs to now; otherwise it, and the strip, end at the last thing that happened, and say when that was.
+- **A log line's time is read when its date is written with slashes**, as Go's log, nginx and NATS write it (`2026/11/27 09:29:39`), in the console and the Mac app; such lines used to be counted as "Earlier".
+
+## [0.15.2] — 2026-11-29
+
+### Added
+- **The pages show how things connect and when they happened.** The console and the Mac app keep their layout; six pages are drawn anew:
+  - **Services:** beside each environment's list, a map: where each service is reached, the service with its state and release, and what it uses (its database, then sign-in, agents, mail and the rest its `uses:` names). A stopped service has no address on it; a service leads to its container.
+  - **A container's output:** a timeline above the lines, errors and warnings on top of each bar, following the find box and the level; a bar leads to its first line. A line's time is the one it writes (ISO 8601), else the line before it's, else when it arrived.
+  - **Changes:** where a change got to (proposed, checks, approval, deployed), and every release of that service in that environment, each leading to its change.
+  - **Builds:** a build's steps, each as wide as the time it took, coloured by what happened (ran, from the cache, failed, not reached), the longest named; a step leads to its place in the log.
+  - **Events:** how events flow: who wrote the latest, of what kinds, and which of Keg's services each is told to, with how their deliveries stand; and the latest events over time.
+  - **An app:** its service's map in each environment, and its agents' newest threads over time, each a bar from when it began to when it ended, leading to the thread.
+- **A build's log says how long each step took:** ` ---> took 1.2 s` after each step's output.
+
+### Fixed
+- A reply's chunks are put back together as bytes, so a page or a log cut inside a character is no longer garbled.
+- The Mac app's Members… button says whose members it opens.
+
 ## [0.15.1] — 2026-11-28
 
 ### Added

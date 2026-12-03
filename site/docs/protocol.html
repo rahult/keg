@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keg&#x27;s events: one protocol, two stores · Keg docs</title>
+<meta name="description" content="Keg&#x27;s events: one protocol, two stores: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>The protocol</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol" aria-current="page">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="kegs-events-one-protocol-two-stores">Keg's events: one protocol, two stores</h1>
+<p>Keg keeps events in two places: in each app's own database (the app layer, <code>keg.*</code> in Postgres, <code>crates/kegd/src/capabilities/003_events_jobs.sql</code>) and on the node (<code>keg.db</code>, for Keg's own services and the workflow).</p>
+<p>The two share a shape, not every word. What is the same in both:</p>
+<ul>
+<li>An event is written in the transaction of the change it tells of, and the deliveries it calls for are made in that same transaction.</li>
+<li>A delivery is <code>waiting</code>, <code>running</code>, <code>done</code> or <code>failed</code>, and has <code>attempts</code>, <code>max_attempts</code> (5), <code>run_at</code>, <code>held_until</code>, <code>last_error</code>, and a token of which only a hash is kept.</li>
+<li>It is retried by the same numbers: a failure puts it back to <code>waiting</code> with <code>run_at = now + attempts² × 10 s</code>, and the 5th failure leaves it <code>failed</code>. An error is kept to 2000 characters. A hold is 5 to 3600 s.</li>
+<li>Delivery is at least once. A handler must be safe to run twice.</li>
+</ul>
+<p>Everything else differs, and is listed below: in the table, and under "How an app's events differ from the node's".</p>
+<h2 id="on-the-node">On the node</h2>
+<p><strong>Event.</strong> <code>id</code> (uuid), <code>type</code> (dotted, lower case, thing then what happened: <code>work.created</code>, <code>gate.answered</code>), <code>subject</code> (what it is about, <code>kind/name</code>: <code>work/7</code>, <code>changeset/local/15</code>), <code>at</code> (seconds since 1970), <code>actor</code> (a role and a name), and <code>payload</code>: small JSON. The node's own events carry ids and states only, never a brief, a title, a secret, a diff, a note or the body of evidence; an event a service writes carries what it wrote, and an app's event relayed for a binding carries the app's content (both below). Events have an order, and the place in it is the <strong>cursor</strong>, which a reader keeps and treats as an opaque string.</p>
+<p><strong>Subscription.</strong> A name, an owner (the service), and the event types it takes. It is made from what a person allowed of the service's manifest: each <code>listens</code> pattern allowed, and the app events of each binding to an app's events allowed (below). Nothing else makes or changes one.</p>
+<p><strong>Delivery.</strong></p>
+<ul>
+<li><strong>Claim</strong> gives the caller up to 10 of its oldest due deliveries (1 by default), marks them <code>running</code> and holds them for a lease of 60 s, each with a token. A claim waits up to 20 s for one.</li>
+<li><strong>Extend</strong> lengthens the lease, from now, by 5 to 3600 s. A holder of long work extends it while it works.</li>
+<li><strong>Finish</strong>, with the token, marks one <code>done</code>, with a result: a JSON object of at most 4096 bytes.</li>
+<li><strong>Fail</strong>, with the token, or a lease that runs out, puts it back to <code>waiting</code> with <code>run_at = now + attempts² × 10 s</code>. At <code>max_attempts</code> it is <code>failed</code>.</li>
+<li>A <strong>failed</strong> delivery is the dead letter. It stays, it is shown, and a person can put it back to <code>waiting</code>.</li>
+<li>Each delivery is in an order, and in a subscription one of an order is claimed only once every earlier one of it is <code>done</code> or <code>failed</code>: none earlier is <code>running</code> or <code>waiting</code>, backing off after a failure among them. A node's event or a service's is in the order of its subject, so what happens to one thing is handled in order, and other subjects are not held up by it. An app's event relayed for a binding (its subject <code>app/&lt;app&gt;/&lt;id&gt;</code>, one each) is in the order of its app and environment, <code>app/&lt;app&gt;/&lt;env&gt;</code>: a service is told of one app's events in each environment in the order the relay read them, which is the order their transactions committed, and one that fails holds the app's next back until it is done or failed for good (after its 5th try, or when a person's retry of it ends); then the next goes. The app's other environments, other apps and the node's own events are not held up by it. Redelivery still repeats an event: after a hold runs out or a run ends, an event may come again although its service did the work, so a service is still safe to be told of each twice, keyed by its <code>id</code>.</li>
+<li>What a service may rely on is this order within one order key, and no more: nothing about the order of two keys, and nothing about a dead letter. A failed delivery a person tries again is <code>waiting</code> again after the events that went on past it, so it arrives after them, out of its first place.</li>
+<li>When a person ended a service's run (stopped, removed or installed it again), or the node started again, each delivery it held is <code>waiting</code> again at once, its try not counted, and a claim that was waiting as it stopped is given nothing. When its run ended by itself (it exited or crashed) while it held one, that was a try: it counts, with the usual wait after it. So an event a service dies on every time is <code>failed</code> after its 5th try, as one it fails is, and its order goes on: a poison event ends as a dead letter, never by holding the app's events back for ever. A person can end one sooner: <code>keg events skip &lt;delivery&gt;</code> (or "Skip" on the console's Events page) fails a delivery that waits, at once; it is a dead letter like any, which <code>keg events retry</code> tries again. Installed again from another folder, what it held and what waited for it are withdrawn instead, as before.</li>
+<li>How far behind a subscriber may fall on one writer's events (10,000 not done) is counted, for an app's relayed events, for each app and environment: an app's <code>local</code> far behind keeps none of its <code>prod</code>.</li>
+</ul>
+<p><strong>Reading without subscribing.</strong> A person may ask for the events after a cursor, and wait for more: at most 20 s, and at most 64 requests wait at once. If the cursor is older than what is kept, or newer than anything ever written, the answer is the error <code>cursor_expired</code>, and the reader reads the state afresh. The log never skips silently.</p>
+<p><strong>Keeping.</strong> The node keeps events seven days, or the newest 100,000, whichever is fewer, and never removes one while a delivery that is not <code>done</code> points at it. <code>done</code> deliveries are removed with their events. The node's own events and the events services write are counted apart: the newest 100,000 of each are kept, so a service writing many never pushes the node's own out. A <code>failed</code> delivery of an event a service wrote does not keep that event: once the event is past what is kept, it goes, and its failed deliveries with it. A <code>failed</code> delivery of one of the node's own events keeps it until a person tries it again. The node removes at most 5,000 events at a time, oldest first, and goes on a second later until what is past keeping is gone.</p>
+<p><strong>Falling behind.</strong> A subscription with 10,000 deliveries waiting or running of what one service wrote is behind on that service. While it is, new events that service writes are not delivered to it: they are written, and others are told of them, but it misses them. It is still given what the node writes, and what every other service writes; a <code>failed</code> delivery is a dead letter, and does not count. Beside that, a subscription with 100,000 deliveries waiting or running in all, of anyone's events, the node's own among them, is given nothing more until it has fewer: that is the store's guard against a service that never claims. Both are counted as missed, and shown the same way. It is never given what it missed later. How many it missed is shown with it (<code>missed</code> in <code>GET /v1/subscriptions</code>, <code>keg events</code>, the console's Events page) until a person installs the service again; a person fixes the service or removes it.</p>
+<p><strong>Writing.</strong> A service from outside writes at most 20 events a second and sets at most 20 timers a second, after as many as 100 of each at once. It writes no evidence and runs no checks in this version: a manifest from outside that names <code>writes</code> or asks <code>check:run</code> is refused, since only Keg's own checks are told of checks. A service from outside allowed <code>work:read</code> reads every piece of work on the node: its files, its brief, its changes and notes, and the names of every environment's secrets, never their values; the install question says so. Past that it is refused with HTTP 429, <code>rate_limited</code>. The answer says how many seconds to wait, in a <code>Retry-After</code> header and as <code>retry_after</code> in the error; every 429 the node gives says it. A request refused for what it asks, such as a subject not its own or a timer too far ahead, spends nothing of the allowance. Keg's own services (checks, console, realtime) are not held to it: whether a caller is one of them is read from the service the node stored, not from the name it gives. Keg's checks write a record for each check; answered 429 all the same, they wait as told and try again, for at most a minute in all, while the hold is kept.</p>
+<p><strong>An app's events.</strong> A service bound to <code>app-events:&lt;app&gt;:&lt;pattern&gt;</code> is told of that app's events whose own type the pattern matches, from every organization of the app and every environment it is deployed in with events or jobs. The node reads the app's <code>keg.events</code> as <code>&lt;db&gt;_keg</code>, on a connection that only reads, and writes each app event into its log once, however often it reads it: as <code>app.&lt;app&gt;.&lt;type&gt;</code>, about <code>app/&lt;app&gt;/&lt;id&gt;</code>, by the actor <code>{"role": "app", "name": "app.&lt;app&gt;"}</code>, never by the node. Its payload is the app's content: <code>{"app", "env", "type", "id", "at", "organization", "audience", "about", "payload"}</code>, <code>at</code> in seconds, <code>payload</code> whatever JSON the app wrote (an object, a list, a string or a number, as it is). Every field but <code>payload</code> is the node's, read from the event's row: <code>organization</code> is the row's <code>organization_id</code>, which the app's capability layer sets from the acting user's (or job's) organization in <code>keg.emit</code>, never anything the app wrote in its payload. <code>audience</code> is who the event is for as the row keeps it: <code>null</code> for the whole organization, else <code>{"roles": [...]}</code>, <code>{"users": [...]}</code>, or both in one, <code>{"roles": [...], "users": [...]}</code>, for whoever is in either; one longer than 8 KiB is <code>{"cut": true}</code>, which is for no one in particular, never for everyone. <code>about</code> is what the event is about (<code>ticket/42</code>), or <code>null</code>. A service that shows events to people treats any audience it does not understand as not theirs. A service that keeps each organization's events apart relies on it. More fields of the row may be added beside these; a service ignores any it does not know. An app payload over 16 KiB as text is not fetched from the app's database at all: it is told of with <code>"payload": null</code>, <code>"cut": true</code> and <code>"size"</code>, its size in bytes; so is one nested deeper than the node reads (128 levels).</p>
+<p>The node reads an app's events in the order their transactions were given ids, not by time: <code>005_relay.sql</code> gives each <code>keg.events</code> row the id of the transaction that wrote it (<code>xid</code>, an <code>xid8</code>, 64 bits, which never wraps; rows from before that file have 0, and come first). Each read takes only rows of transactions below the app's database's horizon: the oldest transaction id held by a backend connected to that database, or by a transaction prepared in it, and never past the next id to be given as it is read (a transaction with no id yet is given one at least that). The server's own superuser makes <code>keg_horizon.oldest()</code> in each app's database for this, with a search path of its own; only Keg's role of the app may call it. Every transaction below the horizon has ended, and the rows are read in a snapshot taken after it, so nothing can appear behind the node's place later, whenever it commits and however long the node was stopped. The consequences:</p>
+<ul>
+<li>An event is late, never lost. One whose transaction is open is told of once it commits, and everything after it in that app's database waits behind it.</li>
+<li>What holds an app's events back is a transaction in that app's own database, and nothing else: another app's, on the same Postgres, holds back only its own. When one has held an app's events for 10 minutes with newer ones waiting, its bindings say "waiting on a long transaction in <database>, the database of <app> in <env>", in <code>keg system ls</code> and the console.</li>
+<li>A transaction an app leaves open and idle is ended by Postgres after 10 minutes (<code>idle_in_transaction_session_timeout</code> on the roles the app connects as), so it cannot hold its own app's events for ever. One that is busy all that time, as a long <code>keg.run</code> job is, holds them while it runs.</li>
+<li>A database made again, or put back from a copy so that its transaction ids went back, is noticed (<code>keg.instance</code>, written once by <code>005_relay.sql</code>, says another, or the next transaction id is not past the node's place). The node says so in its log and reads again from the start of what is there, as far back as an hour; what it wrote in that hour is remembered by id, and is not written twice.</li>
+</ul>
+<p><strong>An app's pages.</strong> A service asks for such a binding at <code>GET /v1/bind/&lt;name&gt;</code> and is answered <code>{"kind": "app-events", "app", "types", "origins"}</code>, and <code>"token"</code> where its manifest asks for one (<code>token = true</code> on the bind; false unless said). <code>token</code> is 256 bits the node made at random for that service and that app (64 hex digits), the same each time it is asked; the node gives it to the app's own services in each environment the app is deployed in, as the environment value <code>KEG_SERVICE_&lt;NAME&gt;_TOKEN</code> (<code>&lt;NAME&gt;</code> the service's name in capitals, <code>-</code> written <code>_</code>), with <code>KEG_APP</code>, the app's name, and, for a service with a page, the address a person's browser opens it on, <code>KEG_SERVICE_&lt;NAME&gt;_URL</code> (<code>http://127.0.0.1:&lt;port&gt;</code>, on the port that leads to this node from the computer a person uses; not given at all where none does), set when the app is next deployed: the node starts no app's containers again by itself. Until then the service's row in <code>keg system ls</code> and the console says so ("supportdesk in local is given its token for query when it is next deployed: keg up"), as do the answers to installing it and removing it (<code>DELETE /v1/system/services/&lt;name&gt;</code> answers <code>{"waiting": [...]}</code>, and an app keeps a removed service's token, which reads nothing, until it is next deployed). It is made anew when the service is removed or replaced from another folder, and it is never in an event, a log, <code>keg system ls</code> or anything an agent reads (but code an agent deploys as the app runs with it, as it runs with the app's database). A service with no token asked for gives the app nothing: NATS's readers, say, read with a password a person sets, which is for a person who may see every organization, never for the app's users.</p>
+<p>The app's token reads every organization's content the service holds of the app, so it never goes to a browser. It is for the app's server; a service takes it only from a request no browser made (no <code>Origin</code>, and no <code>Sec-Fetch-Site</code> but <code>none</code>). For a page, the app's server makes a token for one organization, the signed-in user's, for at most 15 minutes:</p>
+<pre><code>v1.&lt;payload&gt;.&lt;mac&gt;
+payload = base64url(JSON {&quot;app&quot;: &quot;&lt;app&gt;&quot;, &quot;org&quot;: &quot;&lt;organization id&gt;&quot;, &quot;exp&quot;: &lt;seconds since 1970&gt;})
+mac     = base64url(HMAC-SHA256(key = the app&#39;s token as text, message = the payload&#39;s base64url text))</code></pre>
+<p>base64url without padding. In JavaScript, <code>serviceToken(name, { org, ttl })</code> of <code>@keg/app/service</code> makes one (<code>ttl</code> in seconds, 300 unless said, at most 900). A service checks the mac in a time that does not depend on how much of it is right, that <code>exp</code> is not past (30 seconds are allowed for the clocks) nor more than 15 minutes and 30 seconds ahead, and that <code>app</code> is one it is bound to with a token, and answers that organization's content alone. A token of an app it is not bound to is refused in the same words as one whose mac is wrong, so that a refusal says nothing of which apps are bound, and the mac is taken in its one base64url spelling alone. Such a token is a bearer token: whoever holds it, from wherever, reads that organization's content with it until it expires, up to its 15 minutes. It is not bound to a page's origin or to a connection, so an app hands it only to its own signed-in user's page, and keeps its <code>ttl</code> short. A page whose origin the node vouched for (below) is answered only with such a token of that app. Not built in this version: an app's containers cannot reach a service's page, so the app's server cannot ask the service itself; a path limited to the bound app's own containers is for later. <code>origins</code> are the exact origins, scheme, name and port, of the pages the node serves for that app: for each environment the app is deployed in, the name of the service it is made of there that has a port (<code>&lt;service&gt;.&lt;env&gt;.keg.localhost</code>, and in <code>local</code> <code>&lt;service&gt;.keg.localhost</code> too), on the ports that lead to the node's names from the computer a person uses (below, "Where a node is reached"; on a node reached directly, <code>http</code> on <code>--names</code> and <code>https</code> on <code>--names-tls</code>, with no port when that is 80 or 443). It is empty when the node serves no names, or does not yet know where it is reached. A service that answers a browser trusts a page as the app's only by these, never by a name that looks like the app's: anything on this computer may listen on another port, and a browser sends every <code>*.localhost</code> name here. So that nothing else is served by those names, a name in <code>local</code> that is an app's service is that service's, and never a person's container of the same name: while the service has no port there, between one release and the next, the name leads nowhere, and a container of that name is not listed as leading anywhere by it. A name that is no app's goes to a container of that name first, as it always has. The origins change as the app is deployed and removed, so a service asks again from time to time (the query service every minute, and at once, at most once in five seconds, when a page's origin or a token is not one it was told of). A program that is not a browser can send any <code>Origin</code> it likes: an origin tells a browser's page apart, not a program, so it is never a credential. Anything that carries an app's content asks for a credential, of a browser's page and a program alike: a token for one organization from a page, with the origin besides.</p>
+<p><code>005_relay.sql</code> reaches an app bound before it at its next deploy, or as the node begins to follow the app (when the node starts, or the app is first bound). The node refuses to read from a Postgres older than 13, and says so in its log. Where the app uses realtime, Postgres tells the node of each commit, and that is only a reason to read; it asks every minute besides. It reads at most 500 rows at a time, and writes at most 1200 of an app's events a minute into its log for each environment; the rest wait, in order: by transaction, and a transaction's events in the order they were emitted (<code>011_events_order.sql</code>; before it, in the order of their random ids). What an app wrote before a service was first bound to it is not told of, and a binding added later hears only what began after it was allowed or committed after the node first read for it, unless it asks for the past: <code>from_start = true</code> on the bind, which the person installing it is asked about ("It is sent every event of <app> that is still kept, from the first, not only those after it is allowed."; its id ends <code>+from-start</code>). Such a binding, allowed, is also sent each event of its types still in the app's <code>keg.events</code> that it was not told of as it came, from the first, in order, to it alone (each delivery as the live one is, in the app's queue beside what comes now, each with its own <code>at</code>). That past is read for each environment as far as what had committed when the node first read for the binding, a batch of 500 at a time, only while fewer than 500 of the app's events wait for the service (far below the 10,000 at which it would miss what comes) and within the 1200 a minute; <code>keg system ls</code> and the console's System page say how far it got ("sending the past events of desk in local from the first, as query takes them: 340 so far", then "sent every past event of desk in local from the first: 1234"). Installed again, or the app's database made again, it is sent the past afresh. An app's events are kept, held back and counted as what a service writes is, each app as one writer, so they never push the node's own out. Nothing but such a binding brings an app's events to a service, and a service cannot listen to an <code>app.</code> type itself.</p>
+<p><strong>A service in a check.</strong> A check that names services (<code>services: [query]</code> with <code>db: true</code>) is given an instance of each, made for it and removed when it ends, at most two checks' at once (a third waits, in order, for ten minutes, and is then given back to be run again). Its socket is a door of its own: its claims are answered from the check's own Postgres, read as above (as <code>&lt;db&gt;_keg</code>, read only, below the horizon, in the order of the transactions), each as a delivery of <code>app.&lt;app&gt;.&lt;type&gt;</code> about <code>app/&lt;app&gt;/&lt;id&gt;</code>, with <code>env</code> <code>check</code>, one at a time; a hold, an extend, a finish and a fail work as they do on the node, and one tried five times is let go. Nothing of it is written into the node's log, and nothing of the node's reaches it. Its bindings are what the check gives it: a volume of its own, empty; a value made for each secret; for the app's events, a token made for this instance and no <code>origins</code>. It cannot write events or set timers. The check's command is given <code>KEG_SERVICE_&lt;NAME&gt;_TOKEN</code> and <code>KEG_SERVICE_&lt;NAME&gt;_URL</code> (<code>http://&lt;its walled address&gt;:&lt;port&gt;</code>) and <code>KEG_APP</code>; the instance has <code>KEG_ADDRESS</code>, that address. The instance is walled as a check's Postgres is: no port on the node and no internet; the node and what shares its network (work machines among them) reach its ports, and the token, 256 random bits given to that check alone, is what keeps another work out. One whose image is not here, or that the node cannot run, is the verdict <code>error</code>; one that stops or is not ready in 60 seconds fails the check. What a node that stopped left is removed as it starts.</p>
+<p><strong>Withdrawing.</strong> The node can withdraw the deliveries for a subject: they are marked <code>done</code> with <code>last_error</code> "withdrawn", their tokens stop working, and no <code>delivery.done</code> is written. It does so when a piece of work is stopped, sent back, retried or rejected, and for a subscription's deliveries when its service is removed. There is no call for it.</p>
+<h2 id="a-services-own-events">A service's own events</h2>
+<p>A service allowed <code>emits:&lt;type&gt;</code> writes events of <code>&lt;service&gt;.&lt;type&gt;</code>, and no other type: <code>POST /v1/events</code> <code>{"type": "&lt;type&gt;", "subject": "&lt;service&gt;/...", "payload": {}}</code>, the type sent bare, which needs the grant <code>events:emit:&lt;service&gt;.&lt;type&gt;</code> that allowing it gives. The subject is one of its own, beginning <code>&lt;service&gt;/</code>, 1 to 200 of <code>A-Z a-z 0-9 . _ : / -</code>; the payload a JSON object of at most 16384 bytes (left out, <code>{}</code>); the type lowercase words joined by dots, at most four. It is written by the actor <code>{"role": "service", "name": "&lt;service&gt;"}</code>, never by the node, and the answer is the event as written. A name the node writes events under (<code>work</code>, <code>gate</code>, <code>service</code> and the like) is no service's.</p>
+<p>Such an event is delivered to every subscription that takes it, but never to the service that wrote it: no service listens to its own namespace. Its payload is what the service wrote; the node does not read it, and it is for the services that listen to it, and the person who allowed them, to trust it as far as they do. It counts with that service's own events as the log is kept and as how far behind on it each subscriber is.</p>
+<h2 id="timers">Timers</h2>
+<p>A timer is an event written when its time comes, once. A service allowed <code>asks:timers:set</code>, and <code>emits:&lt;type&gt;</code>, sets one for that type: <code>PUT /v1/timers</code> <code>{"type": "&lt;type&gt;", "subject": "&lt;service&gt;/...", "at": &lt;seconds since 1970&gt;}</code>, the type sent bare. Setting the same type and subject again moves it. <code>at</code> is at most 366 days ahead; left out, or past, it fires at once. A service has at most 1000 set; <code>GET /v1/timers</code> lists its own, and <code>DELETE /v1/timers?subject=S&amp;type=T</code> unsets one, answering <code>{"removed": true}</code> or <code>false</code>. A person's <code>GET /v1/timers</code> lists every timer on the node (<code>keg events timers</code>, the console's Events page).</p>
+<p>When it fires, the event is written as the service's own (above), with the payload <code>{}</code>, and the timer goes, in one transaction: a node that was down fires what fell due as it starts. It fires only if the service may still write that type then; one removed takes its timers with it.</p>
+<p>The node sets one timer itself: <code>gate.waiting</code>, a day (86400 s) after <code>gate.asked</code>, for a question nobody has answered. It is told of once, and unset when the question is answered or withdrawn.</p>
+<h2 id="bindings">Bindings</h2>
+<p>A binding is something a person allowed a service to be handed, by a name of its manifest's own (<code>binds = [{ name = "data", to = "volume" }]</code>). Its kinds:</p>
+<ul>
+<li><code>volume</code>: a volume of its own, mounted at <code>/data</code>, of at most 1 GiB and 131,072 files. A service has one at most. It is kept when the service is removed, unless a person removes it with its data, and given back if it is installed from the same folder again.</li>
+<li><code>secret:&lt;NAME&gt;</code>: a secret a person sets with <code>keg system secret &lt;service&gt; &lt;NAME&gt;</code>, of at most 64 KiB. Its value is never in the service's environment or on its disk, and no person reads it back.</li>
+<li><code>app-events:&lt;app&gt;:&lt;pattern&gt;</code>: the events of an app whose own type the pattern matches, relayed into the node's log (above, "An app's events") as <code>app.&lt;app&gt;.&lt;type&gt;</code> and delivered through the service's subscription. This crosses organizations: such a binding hears every organization of the app, not one, with the content each event carries, and the service holds all of it; the install question says so, and, with <code>token = true</code>, that the app is given a token for the service (above, "An app's pages"). It can be allowed where the app is on this node, and is heard only where the app is deployed with events or jobs.</li>
+<li><code>publish</code>: each port of <code>publish</code> allowed is a binding <code>port-&lt;port&gt;</code>.</li>
+</ul>
+<p>A service lists its own with <code>GET /v1/bind</code> (<code>[{"name", "kind"}]</code>) and asks for one with <code>GET /v1/bind/&lt;name&gt;</code>, answered only for its own: <code>{"kind": "volume", "path": "/data"}</code>, <code>{"kind": "secret", "value"}</code> (asked again each time it is needed; a secret not set is <code>not_found</code>, saying how a person sets it), <code>{"kind": "publish", "port"}</code>, or <code>{"kind": "app-events", "app", "types", "origins"}</code>, with <code>"token"</code> where the manifest asks for one (above, "An app's pages").</p>
+<h2 id="in-an-app">In an app</h2>
+<p><strong>Event.</strong> A row of <code>keg.events</code>: <code>id</code> (uuid), <code>organization_id</code>, <code>type</code> (any text that is not empty), <code>payload</code> (any JSON the app writes), <code>actor_user</code> (the acting user's uuid, or none), and <code>at</code> (a <code>timestamptz</code>). It has no subject, no actor role or name, and no cursor.</p>
+<p><strong>Subscription.</strong> A row of <code>keg.subscriptions</code>: <code>(type, job)</code>, written by the app's migrations with <code>keg.on(type, job)</code>. It has no name and no owner.</p>
+<p><strong>Delivery.</strong> A row of <code>keg.jobs</code>, made for each subscription by the <code>event_jobs</code> trigger in the event's transaction. Its <code>payload</code> is <code>{"event": id, "type": type, "payload": payload}</code>. A job can also be made without an event, with <code>keg.enqueue</code>. Its <code>run_at</code> and <code>held_until</code> are <code>timestamptz</code>.</p>
+<ul>
+<li><strong>Claim</strong>: <code>keg.claim(names, seconds)</code> gives one job, the oldest that is ready among the names asked for, in any organization. The caller chooses the hold, 5 to 3600 s (60 by default), and is given a token.</li>
+<li><strong>Run and finish</strong>: <code>keg.run(id, token)</code> checks the token and the hold, keeps the job's row locked and sets the job's actor for the transaction the handler runs in. <code>keg.finish(id)</code> takes no token, since <code>keg.run</code> checked it, and keeps no result.</li>
+<li><strong>Fail</strong>: <code>keg.fail(id, token, why)</code>, after the handler's transaction was rolled back, in one of its own.</li>
+<li><strong>A hold that runs out</strong>: the job is ready again at once, unless that was its last attempt, when the next claim marks it <code>failed</code>.</li>
+</ul>
+<h2 id="the-same-act-in-both-stores">The same act in both stores</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Act</th>
+<th>In an app (SQL)</th>
+<th>On the node (HTTP on the socket)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Write an event</td>
+<td><code>keg.emit(type, payload)</code>, as the acting user, any payload</td>
+<td>the node's emit, in the transaction of its change, ids and states only; a service's own types with <code>POST /v1/events</code>, its payload what it wrote</td>
+</tr>
+<tr>
+<td>When it happened</td>
+<td><code>at</code>, a <code>timestamptz</code></td>
+<td><code>at</code>, seconds since 1970</td>
+</tr>
+<tr>
+<td>Who did it</td>
+<td><code>actor_user</code> (a uuid, or none) and <code>organization_id</code></td>
+<td><code>actor</code>: a role and a name</td>
+</tr>
+<tr>
+<td>Its place in the order</td>
+<td>none</td>
+<td><code>cursor</code></td>
+</tr>
+<tr>
+<td>Listen for a type</td>
+<td><code>keg.on(type, job)</code>: a <code>(type, job)</code> row, no name, no owner</td>
+<td>the service's manifest: <code>listens = ["app.bound"]</code>; a subscription with a name and an owner</td>
+</tr>
+<tr>
+<td>Make a delivery with its event</td>
+<td>the <code>event_jobs</code> trigger makes a <code>keg.jobs</code> row</td>
+<td>a <code>deliveries</code> row, in the event's transaction</td>
+</tr>
+<tr>
+<td>Claim</td>
+<td><code>keg.claim(names, seconds)</code>: one job, the caller chooses the hold</td>
+<td><code>POST /v1/deliveries/claim</code> <code>{"max": 1, "wait": 20000}</code>: 1 to 10, held 60 s</td>
+</tr>
+<tr>
+<td>Extend</td>
+<td>none</td>
+<td><code>POST /v1/deliveries/ID/extend</code> <code>{"token": "...", "seconds": 60}</code></td>
+</tr>
+<tr>
+<td>Finish</td>
+<td><code>keg.run(id, token)</code> checks the token; <code>keg.finish(id)</code> takes none and keeps no result</td>
+<td><code>POST /v1/deliveries/ID/finish</code> <code>{"token": "...", "result": {}}</code>, a result of at most 4096 bytes</td>
+</tr>
+<tr>
+<td>Fail</td>
+<td><code>keg.fail(id, token, why)</code></td>
+<td><code>POST /v1/deliveries/ID/fail</code> <code>{"token": "...", "error": "..."}</code></td>
+</tr>
+<tr>
+<td>A hold that runs out</td>
+<td>ready again at once</td>
+<td>waits attempts² × 10 s, as a failure does</td>
+</tr>
+<tr>
+<td>See what failed</td>
+<td><code>keg app show</code>: how many failed</td>
+<td><code>keg events failed</code>, <code>GET /v1/deliveries?state=failed</code>, the console's Events page</td>
+</tr>
+<tr>
+<td>Try a failed one again</td>
+<td>none</td>
+<td><code>keg events retry ID</code>, <code>POST /v1/deliveries/ID/retry</code></td>
+</tr>
+<tr>
+<td>Read the log</td>
+<td>none</td>
+<td><code>keg events [--follow] [--type T]</code>, <code>GET /v1/events?after=C&amp;type=T&amp;limit=100&amp;wait=20000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>GET /v1/subscriptions</code> lists each of the node's subscriptions, with how many of its deliveries are waiting, running and failed, and how many events it missed while it was behind. In JavaScript, <code>require('@keg/app/node')</code> gives <code>connectNode()</code> with <code>claim</code>, <code>extend</code>, <code>finish</code>, <code>fail</code> and <code>watch</code>, shaped like the app client's <code>job</code> and <code>work</code>, and <code>emit</code>, <code>setTimer</code>, <code>unsetTimer</code> and <code>binding</code> for a service's own events, its timers and what it was allowed; <code>require('@keg/app/service')</code> gives an app's servers <code>serviceFor(name)</code>, the token and address of a service bound to the app's events, and <code>serviceToken(name, { org, ttl })</code>, a token for one organization for its page.</p>
+<h2 id="what-the-node-writes">What the node writes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Subject</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>work.created</code>, <code>work.changed</code></td>
+<td><code>work/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>stage.started</code>, <code>stage.finished</code></td>
+<td><code>work/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>check.requested</code></td>
+<td><code>work/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>gate.asked</code>, <code>gate.answered</code></td>
+<td><code>work/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>gate.withdrawn</code></td>
+<td><code>work/&lt;id&gt;</code>, with <code>{gate}</code>, when a person stops, sends back, retries or rejects work that has an open question</td>
+</tr>
+<tr>
+<td><code>gate.waiting</code></td>
+<td><code>work/&lt;id&gt;</code>, with <code>{gate}</code>, a day after <code>gate.asked</code> when the question is still open; once</td>
+</tr>
+<tr>
+<td><code>evidence.added</code></td>
+<td><code>work/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>changeset.created</code>, <code>changeset.changed</code></td>
+<td><code>changeset/&lt;env&gt;/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>service.installed</code>, <code>service.started</code>, <code>service.stopped</code>, <code>service.removed</code></td>
+<td><code>service/&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><code>service.failed</code></td>
+<td><code>service/&lt;name&gt;</code>, with <code>{name, code}</code>, when a service that kept stopping by itself is left failed for a person</td>
+</tr>
+<tr>
+<td><code>app.bound</code></td>
+<td><code>app/&lt;name&gt;</code>, once the app's release is recorded as deployed</td>
+</tr>
+<tr>
+<td><code>container.started</code>, <code>container.stopped</code>, <code>container.removed</code></td>
+<td><code>container/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>delivery.done</code>, <code>delivery.failed</code></td>
+<td>the delivery's subject</td>
+</tr>
+<tr>
+<td><code>vault.set</code>, <code>vault.granted</code>, <code>vault.revoked</code>, <code>vault.removed</code>, <code>vault.used</code></td>
+<td><code>vault/&lt;name&gt;</code>, with the entry's name and the use; never a value (<code>docs/VAULT.md</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Beside the node's own, the log holds what others write, never by the node:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Subject</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.&lt;app&gt;.&lt;type&gt;</code></td>
+<td><code>app/&lt;app&gt;/&lt;id&gt;</code>, an app's event relayed for a binding, by the actor <code>{"role": "app", "name": "app.&lt;app&gt;"}</code>, with the app's payload, which is content</td>
+</tr>
+<tr>
+<td><code>&lt;service&gt;.&lt;type&gt;</code></td>
+<td><code>&lt;service&gt;/...</code>, a service's own event, or one of its timers, by that service</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>delivery.done</code> and <code>delivery.failed</code> are written for a service's deliveries. <code>delivery.failed</code> carries no error text; the error is read from the delivery. For a service from outside, <code>delivery.done</code> carries no result either, only ids and the state: what it returned is read from the delivery, as its <code>result</code> in <code>GET /v1/deliveries</code>, by a person. Its <code>delivery.done</code> and <code>delivery.failed</code> count with that service's own events, as the log is kept and as how far behind on it each subscriber is, so a busy service never pushes out the node's events. Keg's own services' <code>delivery.done</code> carries their result, which the workflow reads, and counts as the node's.</p>
+<h2 id="who-may-do-what-on-the-node">Who may do what on the node</h2>
+<ul>
+<li><strong>A person</strong> reads every event, lists subscriptions and deliveries, and retries a failed delivery.</li>
+<li><strong>A service</strong> claims, extends, finishes and fails the deliveries of its own subscription, and nothing else of the log. It needs the grant <code>events:take</code>, which follows from what a person allowed it to listen to when installing it. It writes events of its own types only with <code>events:emit:&lt;service&gt;.&lt;type&gt;</code>, from each <code>emits</code> allowed, and sets timers for them only with <code>timers:set</code>, from <code>asks:timers:set</code> allowed. It is handed only its own bindings, those a person allowed. A service cannot make a subscription, change what it listens to, read the log, write the node's events or another service's, or be told of its own.</li>
+<li><strong>An agent</strong> has nothing of the log.</li>
+<li><strong>Handing a piece of work files</strong> (<code>POST /v1/work/&lt;id&gt;/attach</code>, its <code>attach-inspect</code>, <code>POST /v1/work-attach-inspect</code>, <code>/v1/work-allow-from</code>), what it was handed (<code>GET /v1/work/&lt;id&gt;/attached</code>) and the node's <code>@keg/app</code> (<code>GET /v1/app-client</code>) and Go client (<code>GET /v1/app-client/go</code>) are a person's: an agent and a service are refused them. A work's agent reads what it was handed, read only, at <code>/keg</code> in its machine. What a round may run of its project's checks itself (<code>GET</code> and <code>POST /v1/work-self-checks</code>) is a person's to set.</li>
+<li><strong>A work's own run of a check</strong> is asked for at the round's door, the socket at <code>/keg/model/door.sock</code> in the work's machine, with the round's token as a Bearer token: <code>GET /keg/checks</code> lists the checks the work's <code>keg.yaml</code> has, and <code>POST /keg/check</code>, its body the check's name as plain text and nothing else, runs one. The answer is plain text, with <code>Keg-Exit</code> the code <code>keg-check</code> ends with. The node takes its own snapshot of the work's tree, into a store that is removed when the run ends and never into the project's repository, and reads the check from it; the run is the gate's own, waits at most 30 s for a database, gives way to the gate's checks, and judges nothing. It reaches nothing of the node's API.</li>
+<li><code>GET /v1/work/&lt;id&gt;/base-tests</code> (<code>work:read</code>, as its evidence): what the branch the work merges into was last checked with, <code>{base, work, tests: [{check, passed, failed}]}</code>, the checks service's last count of each check in the latest work merged (<code>done</code>) into the same branch of the same project, or null. A first round's gate is said against it.</li>
+<li><strong>What a project names for its works' machine</strong> (<code>POST /v1/work-project-inspect</code> with <code>{"folder": "..."}</code>) is a person's, as beginning a work is: <code>{image, default_image}</code>, <code>image</code> being the <code>work.image</code> the folder's keg.yaml names as it is now, or null. The console's and the Mac app's New work ask for a machine's image only when it is null. An image a work is begun with (<code>image</code> in <code>POST /v1/work</code>, <code>keg work new --image</code>) is refused (<code>invalid_reference</code>) before anything of the work is made when it is not an image's name.</li>
+<li><strong>Nobody</strong> answers a gate or approves a change through the log. Those stay the calls they are, for a person alone. No event approves anything.</li>
+<li>A work is approved only when what was checked and built is what would be merged. While the branch it merges into has commits it does not, its gate in <code>GET /v1/needs</code> carries <code>behind</code> ("main has 1 commit this work does not have, so what was checked and built is not what would be merged. Bring it up to date first (<code>keg work update 1</code>) ...") and <code>POST /v1/gates/&lt;id&gt;/answer</code> with <code>approve</code> is refused (409) with that sentence; whether it is behind is read again, from the project's own repository, as the answer is acted on, and one that cannot be read refuses too. <code>POST /v1/work/&lt;id&gt;/update</code> (<code>keg work update &lt;id&gt;</code>, Bring up to date in the console and the Mac app; a person's alone) merges the base into the work's branch in Keg's machine for the work, where nothing of the person's is checked out (<code>git merge-tree</code>, then <code>commit-tree</code> and <code>update-ref</code> from the commit it was at). The work then runs again from its test stage: its checks run on the combined code, it is built and run in <code>local</code>, and a new question is asked; approving it merges that commit and deploys that release, so <code>local</code> and the environment approved into run what was merged. Where the two conflict, the merge is begun in a fresh copy of the work, the base's commits handed to it in a bundle, and the work goes back to its agent for a round with a note naming the files in conflict. The answer is <code>{item, merged}</code> or <code>{item, conflicts}</code>.</li>
+</ul>
+<h2 id="how-an-apps-events-differ-from-the-nodes">How an app's events differ from the node's</h2>
+<p>Step B built the relay above: an app's events reach the node's log, as <code>app.&lt;app&gt;.&lt;type&gt;</code> events written by the app, and from there reach the services bound to them like any other event. In the app's own database they stay as the app writes them, and these differences remain:</p>
+<ul>
+<li>An app's <code>at</code> is a <code>timestamptz</code>, not seconds since 1970; the relay carries it in seconds.</li>
+<li>An app event's actor is <code>actor_user</code> (a uuid) and <code>organization_id</code>, with no role and no name.</li>
+<li>In the app's database, events have no subject and no cursor, and the log of an app cannot be read after a cursor or waited on. On the node a relayed event's subject is <code>app/&lt;app&gt;/&lt;id&gt;</code>, and it is read after a cursor and waited on like any other.</li>
+<li>An app's subscription is <code>(type, job)</code>, with no name and no owner.</li>
+<li>An app's payload is whatever the app writes; on the node it is ids and states only, but for an app's events told of on the node, which carry the app's payload. An app's type is any text that is not empty; one that is not words of letters, digits, <code>_</code> and <code>-</code> joined by dots, at most 100, is not told of on the node.</li>
+<li><code>keg.finish(id)</code> takes no token (<code>keg.run</code> checks it) and keeps no result, so the 4096-byte limit on a result is the node's alone.</li>
+<li>An app's claim returns one job, and the caller chooses the hold. The node claims up to 10, and holds each 60 s.</li>
+<li>Apps have no extend. A job's hold is what was asked for at the claim.</li>
+<li>In an app, a hold that runs out makes the job ready at once. On the node it waits attempts² × 10 s, as a failure does.</li>
+<li>The node runs one delivery at a time per subject. An app does not.</li>
+<li>An app's dead letters are counted by <code>keg app show</code> and listed, with their last errors, by <code>keg app jobs</code>.</li>
+<li>A person retries a failed delivery on the node with <code>keg events retry</code> (and fails a waiting one sooner with <code>keg events skip</code>), and a failed job of an app with <code>keg app jobs retry</code>; only the node has keeping and withdrawing.</li>
+</ul>
+<h2 id="an-apps-threads-for-a-person">An app's threads, for a person</h2>
+<p>The threads of an app's agents, of every organization, are a person's to read, start, stop and wake; an agent, a service and the assistant are refused each route.</p>
+<ul>
+<li><code>GET /v1/apps/&lt;app&gt;/threads?env=&amp;state=&amp;agent=&amp;before=</code> lists them, newest first, at most 100 an environment. <code>stranded: true</code> marks one that is <code>ready</code> with nothing to wake it (its step ended without a next, a wait or an end).</li>
+<li><code>GET /v1/apps/&lt;app&gt;/threads/&lt;id&gt;?env=&amp;after=&amp;wait=</code> is one thread, its events and its model calls' requests, every secret the node holds hidden.</li>
+<li><code>POST /v1/apps/&lt;app&gt;/threads?env=</code> starts one; <code>.../&lt;id&gt;/stop</code> stops it and its children.</li>
+<li><code>POST /v1/apps/&lt;app&gt;/threads/&lt;id&gt;/wake?env=</code> wakes one that has not ended: <code>{id, was}</code>. One that waits is woken whatever it waits for, and its next step reads <code>wake {why: "person"}</code>. An app deployed before threads could wait is told to be deployed again (400); an ended thread is <code>wrong_state</code>.</li>
+</ul>
+<h2 id="an-organisations-own-tools">An organisation's own tools</h2>
+<p>Capability 023. These are tools an app's organisations write in JavaScript, which the node runs for a step of a thread of that organisation.</p>
+<ul>
+<li><p><code>GET /v1/apps/&lt;app&gt;/org-tools?env=</code> returns <code>{app, env, on, seconds, memory_mb, day_seconds, used_today_ms}</code>. <code>POST /v1/apps/&lt;app&gt;/org-tools</code> with <code>{env, on, seconds?, memory_mb?, day_seconds?}</code> sets it. Both are a person's: an agent, a service and the assistant are refused. The limits are bounded: a call has 1 to 30 seconds and 32 to 512 MiB, and an environment has at most 86400 seconds a day.</p></li>
+<li><p><code>POST {KEG_DOOR_URL}/v1/org-tools/run</code> takes the app's door token, the step's <code>Keg-Thread</code>, <code>Keg-Organization</code> and <code>Keg-Claim</code> (required), and <code>{claim, code, arguments}</code>. <code>claim</code> is the one <code>keg.thread_org_tool</code> gave: <code>t1.&lt;thread&gt;.&lt;organization&gt;.&lt;sha256&gt;.&lt;expires&gt;.&lt;mac&gt;</code>, where the MAC is HMAC-SHA256 of <code>keg-org-tool|&lt;database&gt;|&lt;body&gt;</code> under the node's key for that database. The call is refused (403) when:</p>
+<ul>
+<li>the environment is off;</li>
+<li>either claim does not check;</li>
+<li>the two claims name another thread or organisation;</li>
+<li>the code's SHA-256 is not the claim's.</li>
+</ul>
+<p>It is also refused when sizes are passed (400), or when the day's seconds are used or four calls are running (429). Organisations are each other's untrusted tenants, so one organisation may use a quarter of the day's seconds (at least one call's) and two of the four calls at once, and is refused (429) past that while the others go on. Otherwise the answer is <code>{result, sha256, ms}</code>, or <code>{error: {code: "tool_failed", message}}</code> where the tool itself failed. The code runs in a container made for the call and removed after: image <code>node:22-alpine</code> pinned to its digest, network <code>bridge</code> with egress <code>none</code>, user 65534, no capabilities, no new privileges, 32 processes, a writable layer of 8 MiB, and the person's memory and time.</p></li>
+</ul>
+<h2 id="an-apps-jobs-for-a-person">An app's jobs, for a person</h2>
+<p>A person, or the console, reads and retries an app's jobs; an agent and a service are refused both, as they are <code>GET /v1/apps/&lt;app&gt;</code>.</p>
+<ul>
+<li><code>GET /v1/apps/&lt;app&gt;/jobs?env=&lt;env&gt;&amp;failed=true|false</code>: the jobs that are not done, newest first, at most 500 an environment (<code>env</code> left out: every environment the app is in). Each is <code>{env, id, name, state, attempts, max_attempts, next, last_error}</code>: <code>next</code> is when it runs next, in seconds since 1970, or null once it has failed; <code>name</code> is at most 200 characters and <code>last_error</code> at most 500, each one line with no control character.</li>
+<li><code>POST /v1/apps/&lt;app&gt;/jobs/retry?env=&lt;env&gt;</code> with <code>{"ids": [...]}</code> or <code>{"failed": true}</code>: failed jobs back to waiting, attempts 0, to be taken at once. An id of a job that has not failed is refused (409) and nothing is put back. Answers <code>{"retried": n}</code>.</li>
+<li><code>POST /v1/apps/&lt;app&gt;/jobs/remove?env=&lt;env&gt;</code> with <code>{"failed": true}</code>, <code>{"orphaned": true}</code> (both may be given) or <code>{"ids": [...]}</code>: removes for good every failed job, every orphaned one (made by a subscription since taken back with <code>keg.off</code>, still waiting), or the failed jobs named. Answers <code>{"removed": n}</code>. A person's alone, as <code>keg app jobs remove</code>.</li>
+<li><code>POST /v1/apps/&lt;app&gt;/remove</code> with <code>{"confirm": "&lt;app&gt;", "with_data": false}</code>: a person's alone (<code>keg app remove &lt;app&gt;</code>, which asks for the name to be typed, or <code>--yes &lt;app&gt;</code>; Remove… on the console's Apps page), refused to agents, services and the assistant, which has no tool for it. <code>confirm</code> must be the app's name. In each environment on this node its container is stopped and removed, it is no longer deployed there (so nothing starts it again, its ports are given up and its images are left for cleanup), and its row goes; every service's binding to its events, and the tokens given for them, go too. Its database in each environment is kept, and deploying it again uses it, unless <code>with_data</code>, when the database is dropped with its roles and the passwords Keg kept for them. An environment's row goes only once its database has been dropped (or kept), so a removal that fails part way is finished by asking again; each drop can be made again. With <code>with_data</code>, an app already removed whose data was kept (or left) is found by its name, and its data in each environment here is dropped. <code>"look": true</code> (no <code>confirm</code> needed) says what would be stopped, kept and removed, and does nothing. Answers <code>{app, envs, bound, kept, removed, elsewhere}</code>: <code>bound</code> the services that were bound to it, <code>kept</code> or <code>removed</code> the databases, <code>elsewhere</code> environments on other nodes, where it is removed there.</li>
+<li><code>keg.tenant_ref(child, column, parent, on_delete =&gt; null)</code> (capability file 013, <code>data</code>): Postgres checks a foreign key without row security, so a plain <code>REFERENCES parent (id)</code> from one tenant table to another lets an organization name another's row and tells it whether an id exists. This makes the reference <code>(organization_id, column)</code> to the parent's <code>(organization_id, id)</code>: a unique index on the parent's pair if it has none (built in the migration's transaction, so a large existing parent's writes wait while it is built), and a key <code>keg_ref_&lt;column&gt;</code> in place of the column's own keys to the parent, doing on delete what they did (or <code>'no action'</code>, <code>'restrict'</code>, <code>'cascade'</code>, <code>'set null'</code>, which nulls the column alone). A row naming another organization's id is refused as one naming no row: the same error (23503) from the same constraint after the same one look in the same index. Both must be tenant tables, the parent needs <code>id</code>, and the column must be of its type; the owner calls it.</li>
+<li><code>keg.off(type, job)</code> (capability file 012) also cancels the jobs its subscription made that still wait: each is <code>failed</code>, its <code>last_error</code> <code>cancelled: keg.off('&lt;type&gt;', '&lt;job&gt;') took back the subscription that made it</code>. One running finishes as it would.</li>
+<li><code>GET /v1/apps/&lt;app&gt;</code> gives, for each environment, <code>waiting</code>, <code>failed</code>, <code>retrying</code> (of those waiting, how many failed before), <code>last_error</code> (of one being retried) and <code>unclaimed</code> (at most 20 names of jobs ready for five minutes and never taken).</li>
+<li><code>GET /v1/apps/&lt;app&gt;/jobs/summary?env=&lt;env&gt;</code>, the one of these the assistant reads, as the tool <code>keg.apps.jobs</code> (an agent is refused it): for each environment, <code>{env, counts: [{name, state, count}], failed: [{id, name, attempts, error}]}</code>, the 20 latest failed jobs, each <code>error</code> at most 300 characters on one line, with every secret the node holds hidden as in any tool's result. It never carries what a job was given.</li>
+</ul>
+<h2 id="where-a-node-is-reached">Where a node is reached</h2>
+<p>A node's ports are not always on the same numbers on the computer a person uses. On a Mac, Keg's VM serves names on 7380 and 7443 inside it, and <code>keg vm forward</code> opens them on the Mac's <code>localhost</code>. Two nodes on one Mac (each with its own <code>HOME</code>) cannot both have 7380 there. So:</p>
+<ul>
+<li>The forwarder opens each port of Keg's own (the names, and the ports of Keg's own services, listed as <code>own</code> in <code>GET /v1/ports</code>) on its usual number when that is free, and otherwise on the first free one after it, up to 99 further on. Where it was put is kept in <code>~/.keg/runtime/mac-ports.json</code> and tried first the next time, so links stay the same from one start to the next.</li>
+<li>A port someone asked for by number (a container's <code>-p</code>, a service's <code>publish</code>, a deployed service's port) is never moved. If another program holds it on the Mac, it is not reachable from the Mac.</li>
+<li>The forwarder tells the node what it got: <code>PUT /v1/reach</code> with <code>{"names", "names_tls", "web", "web_tls", "ports": [{"port", "here", "why"}]}</code>, again whenever it changes and whenever the node has forgotten (it starts again knowing nothing). Only a person's socket may say it: an agent, a service, even the console, is refused (403), since what is said here decides where a person's browser is sent, with what it carries. A node reached directly (Linux) refuses it (400): its ports are its own.</li>
+<li><code>GET /v1/ports</code> gives <code>here</code>, what the node was told (on a node reached directly, <code>{"direct": true, ...}</code> from its own ports), or <code>null</code> while a node in the VM has not been told. Until then the node hands out no address: <code>KEG_REALTIME_URL</code> and <code>KEG_SERVICE_&lt;NAME&gt;_URL</code> are left out of what an app is given, <code>origins</code> is empty, and there is no <code>page_url</code>, console address or link in the console or the Mac app.</li>
+<li>Everything the node hands out uses <code>here</code>: an app's <code>KEG_REALTIME_URL</code>, <code>origins</code>, <code>page_url</code>, the console's address, the links of <code>keg ports</code>, <code>keg app show</code>, <code>keg up</code>, the console and the Mac app. An app keeps what it was given until it is next deployed; <code>keg app show</code> and the console's Apps page say so ("ledger in local keeps the realtime address ..., which no longer leads to this node, until it is next deployed: keg up").</li>
+<li><code>keg vm status</code> says which ports this node got, and why any is not the usual one ("7380 is in use by another program, so names are on 7381"). <code>keg ps</code>, <code>keg ports</code> and the console's rows say of a published port the Mac does not reach: "4222 is not reachable from this Mac: another program holds it".</li>
+</ul>
+<p>On Linux kegd binds <code>--names</code> and <code>--names-tls</code> itself. A port that is taken there is said in kegd's log ("names are not served: ..."), and the node goes on without names, handing out none.</p>
+<h3 id="http11-through-the-names">HTTP/1.1 through the names</h3>
+<p>One connection to the names is for one name: the first request's <code>Host</code> (over <code>--names-tls</code>, the name the caller asked a certificate for, which the first request must match, else <code>421</code>). Every request on the connection is read as far as its head and the framing of its body before it is sent on, and:</p>
+<ul>
+<li>One whose <code>Host</code> is another name, even another name of the same service (<code>web.local.keg.localhost</code> after <code>web.keg.localhost</code>), is answered <code>421 Misdirected Request</code> once the answers to the requests before it have been sent, and the connection is closed; it reaches nothing. A client opens a new connection for it.</li>
+<li>One that two readers could frame differently is refused, not guessed at: <code>Content-Length</code> and <code>Transfer-Encoding</code> together, <code>Content-Length</code> twice or not plain digits, <code>Transfer-Encoding</code> twice, or other than <code>chunked</code> (<code>501</code>), or on HTTP/1.0, a line ended by a bare LF or CR, a header folded onto the next line, a space before a header's colon, a control character in a value, no <code>Host</code> on HTTP/1.1 or two, a request line not of three parts one space apart, a target in absolute form naming another host than <code>Host</code> (all <code>400</code>), a head over 32 KiB (<code>431</code>). <code>CONNECT</code> is <code>405</code>. A chunked body whose chunk lines are not as HTTP says ends the connection where it goes wrong.</li>
+<li><code>Upgrade: h2c</code> (and its <code>HTTP2-Settings</code>) is taken out of the request, which is answered over HTTP/1.1: HTTP/2 is reached with prior knowledge, where each request is checked (below).</li>
+<li>Any other upgrade (a websocket) is carried once the service answers <code>101</code>: from then on both sides are the service's own protocol. If the service answers otherwise, the requests after it are checked as before.</li>
+<li>Pipelined requests, chunked and streamed answers, answers to <code>HEAD</code>, and <code>Expect: 100-continue</code> are carried as they are. An answer whose end cannot be told (no length and not chunked, or two lengths that differ) is passed on to the end of the connection, and no request after it is sent on.</li>
+</ul>
+<h3 id="a-public-service-experimental-public-services">A public service (experimental, <code>public-services</code>)</h3>
+<p>A service whose <code>keg.yaml</code> says <code>public: true</code> under <code>run</code>, and has a <code>port</code>, is answered to the world by the node's front door at <code>https://SERVICE.&lt;the node's public name&gt;</code>, from the moment a deploy of it is serving and until a deploy whose definition no longer says so. The front door ends TLS, with a certificate got for that name as a share's is, and passes the connection to the service's port as it is.</p>
+<ul>
+<li>Only on a node started with <code>--public-domain</code>, and only while <code>public-services</code> is on. Otherwise the line is read and nothing is public.</li>
+<li>The name is the service's own. If another environment's service has it, or something is shared under it, the environment's name is added (<code>SERVICE-ENV</code>); the node's log says which.</li>
+<li>A service that is not running is not answered. There is no sign-in in front of a public service: it is the service's to ask who is calling.</li>
+</ul>
+<pre class="yaml"><code>service: web
+image: example/web
+run:
+  port: 8080
+  public: true</code></pre>
+<h3 id="a-members-invitation">A member's invitation</h3>
+<p><code>keg node invite NAME --member</code> issues an invitation for a person who uses the node and does not decide who else is let in. Its requests are a person's in everything but this: asking for an invitation, the list of them or the withdrawal of one, and changing whose node it is (<code>/v1/account</code>), are refused with <code>forbidden</code>. It cannot have a port opened at the node for a share. A node keeps at most 200 invitations.</p>
+<p>A member's invitation keeps someone from being handed these by the node. It is no wall between people: a member runs containers as a person does, and Keg's containers are not a sandbox for someone set on getting out of one. Do not give one to someone you would not let run a container on the node.</p>
+<h3 id="a-folder-sent-to-be-built-experimental-remote-builds">A folder sent to be built (experimental, <code>remote-builds</code>)</h3>
+<p>A node whose processor is not this one's builds what it is sent, since what is built here would not run there.</p>
+<ul>
+<li><code>PUT /v1/contexts/ID</code>, the body a gzipped tar of the folder. ID is 32 hex characters the sender makes up; one already there is refused. A person's or a member's to send, never an agent's.</li>
+<li><code>POST /v1/services/up</code> with <code>"sent": "ID"</code> builds from that folder, in place of <code>context</code>, and removes it when the up ends, however it ends. One never built from is removed after an hour, and all of them when the node starts.</li>
+</ul>
+<p>What is taken: files, folders and symbolic links only; no path that is absolute or has <code>..</code> in it; nothing written through a link; a link only up as far as the folder itself and then down, never <code>..</code> after a name; modes kept to read, write and execute; at most 2 GiB and 200,000 entries, and never into the last 2 GiB of the node's disk. Anything else refuses the whole folder, and nothing of it is left.</p>
+<p>A long name, or a note before an entry, is 64 KiB at most, and the whole is counted as it is unpacked, so a few bytes sent cannot become more than a folder may be.</p>
+<p>The sending node sends only what the build reads: the folder that is built from, less what the <code>.dockerignore</code> there leaves out (never the Dockerfile or the ignore file), the <code>keg.yaml</code>, and an app's <code>migrations</code>. Nothing else beside them in the folder is sent. An ignore file that is there and cannot be read stops the send. It sends only when the other node's processor, as its <code>GET /v1/ping</code> says, is not its own.</p>
+<h3 id="http2-and-grpc-through-the-names">HTTP/2 and gRPC through the names</h3>
+<p>A service whose <code>keg.yaml</code> says <code>run.protocol: h2c</code> (its port speaks HTTP/2 without TLS, as gRPC servers do, beside or instead of HTTP/1.1) is reached with HTTP/2 by its names: with prior knowledge on <code>--names</code>, and on <code>--names-tls</code> by ALPN <code>h2</code>. Nothing else is: a service that has not said so, a container run by hand, the console and Keg's own services (<code>*.svc</code>) answer HTTP/2 with <code>505</code> and are reached over HTTP/1.1 only, and over TLS are offered only <code>http/1.1</code>, since a browser offered <code>h2</code> would use it with any name.</p>
+<p>Keg ends the caller's HTTP/2 and opens its own to the service, checking every request before it is sent on:</p>
+<ul>
+<li>The first request's <code>:authority</code> chooses the service, by the rules <code>Host</code> follows over HTTP/1.1. Over TLS it must be the name the caller's certificate was asked for (SNI). Each certificate names one name, so a browser never shares one connection between two apps.</li>
+<li>Every later request on the connection must be for the same name. One for another app is answered <code>421 Misdirected Request</code> and sent nowhere, so one connection reaches one service, whatever a caller writes. A <code>host</code> header that disagrees with <code>:authority</code> is refused (<code>400</code>).</li>
+<li><code>CONNECT</code>, plain or extended (a websocket over HTTP/2), is refused (<code>405</code>), as over HTTP/1.1: what a tunnel carries could not be checked.</li>
+<li>The caller has 30 seconds for its preface and first request's headers, however slowly they come; a connection is closed once nothing has been open on it for 5 minutes, counted from when its last request ended; headers are held to 32 KiB, as an HTTP/1.1 head is; a connection may have 100 requests open and carry 10,000 in all (then <code>GOAWAY</code>, and the caller opens another); one request lives at most 15 minutes, as a TLS connection does, and is then reset; the node holds at most 256 such connections (one more is sent <code>GOAWAY</code> with <code>ENHANCE_YOUR_CALM</code>), of which one name may have 64; once it holds 192, only a name with fewer than 8 is let in. A connection past its name's share has its first request answered <code>503</code>. Every caller reaches the names from the node's loopback, so there is no cap by the caller's address. Over TLS the handshake has 15 seconds, and the TLS relay's own bounds hold (60 seconds with nothing sent either way, 15 minutes in all), so a gRPC stream that is quiet for a minute is cut there; a client that sends keepalive pings keeps it.</li>
+</ul>
+<p>A gRPC client dials <code>&lt;app&gt;.keg.localhost:&lt;names port&gt;</code> (grpc-go: <code>passthrough:///</code> and insecure credentials, or TLS trusting <code>keg trust --print</code>). The app's own port (<code>localhost:&lt;port&gt;</code>) reaches it as before.</p>
+<p>Cookies are not kept apart by port: a cookie a page by <code>desk.keg.localhost</code> sets on one node is sent to <code>desk.keg.localhost</code> on every port of the computer, and so to another node's app of the same name. Keg itself sets no cookie: the console keeps what opens it in the page's <code>sessionStorage</code>, which is kept apart by port, and the realtime gateway takes a session only as <code>Authorization: Bearer</code>. An app that keeps a session in a cookie should not count on its name being its own when two nodes run on one computer.</p>
+<h2 id="the-app-doors-claim-keg-claim">The app door's claim (<code>Keg-Claim</code>)</h2>
+<p><code>POST {KEG_DOOR_URL}/v1/model/calls</code> takes an optional <code>Keg-Claim</code> header: <code>v1.&lt;thread&gt;.&lt;organization&gt;.&lt;0|1&gt;.&lt;expires&gt;.&lt;mac&gt;</code>, as <code>keg.thread_door_claim(thread, token)</code> returns it to the worker that holds the thread (capability 021). <code>&lt;0|1&gt;</code> is whether the thread is a dry run, <code>&lt;expires&gt;</code> seconds since 1970 (five minutes from when it was made), and <code>&lt;mac&gt;</code> the HMAC-SHA256, in hex, of <code>keg-door-claim|&lt;database&gt;|</code> followed by everything before the last dot, under a key the node puts in the app's database (<code>keg.door_key</code>, readable by <code>&lt;db&gt;_keg</code> alone). The key is made anew at each deploy; the door takes a claim signed with the key before it for six minutes after, which is as long as such a claim can still be good, so a step under way across a deploy is not refused. The node gives the key to <code>psql</code> in the Postgres container as a setting of the connection, in that process's environment, as it gives the role's password: Keg's driver runs a command with arguments and an environment and no input.</p>
+<p>The door refuses with 403 <code>forbidden</code> a claim that is not of that shape, whose MAC does not check for that app and environment's database, whose time has passed or is more than six minutes off, or that is for another thread or organization than the call's <code>Keg-Thread</code> or <code>Keg-Organization</code> names. A call with a claim is counted for the claim's organization and held to its ceiling where one is set; a dry run's is counted as an evaluation. A call with no claim is counted under no organization: <code>Keg-Organization</code> alone is never counted.</p>
+<p>The <code>done</code> line's <code>usage</code> may carry <code>cached_input_tokens</code>: how many of <code>input_tokens</code> the provider read from its cache.</p>
+<h2 id="hooks-keghookstoken">Hooks (<code>/.keg/hooks/&lt;token&gt;</code>)</h2>
+<p>At the node's own public name (<code>--public-domain</code>), on its TLS listener: <code>POST https://&lt;name&gt;/.keg/hooks/&lt;tag&gt;.&lt;secret&gt;</code>, where <code>tag</code> is 16 lowercase hex (the node's HMAC of the app's database name, so it names no app to anyone) and <code>secret</code> is 48 lowercase hex.</p>
+<p>A node with no public name (a Mac's, say) takes the same deliveries on its own names, over plain HTTP: <code>POST http://hooks.keg.localhost/.keg/hooks/&lt;token&gt;</code> (on the names' port, which a Mac forwards to its own <code>localhost</code>), or at any name that is none of Keg's, as a tunnel pointed at <code>http://localhost:&lt;names port&gt;</code> sends. Never at an app's or a container's name, whose paths are theirs; never on a node that has a public name. Every sender there counts as one network, <code>127.0.0.1</code>'s. <code>keg app hooks</code> says where its node takes them. The node:</p>
+<p>Every count below is reserved when it is reached, under one lock: all of a step's counts go up at once, or none does, and a refused request moves no count.</p>
+<ol type="1">
+<li>Its sender's network is held to 120 a minute (<code>/24</code> for IPv4, <code>/48</code> for IPv6), looked at before anything is read or worked out; it pays one for each request not sent with POST, to an address that is no hook's, or forged, never for a verified delivery (a busy sender, such as GitHub, comes from a few networks).</li>
+<li>The node looks, in memory, for the hash of the whole token among the addresses of the app its tag names. It knows every app's addresses and each hook's secret (the vault entry granted to the app's service in its environment under the hook's secret name), read again after every deploy, removal and write of the vault (what was read while one of those came is thrown away, and a delivery checked against what changed before it is written is answered 503), each minute, and again for one app at most each ten seconds when an address it does not know is asked for under that app's tag (an administrator may have just made one). They are read by one request at a time: the others answer from what was known, or, with nothing known, wait for that read. A read that fails keeps what was known; with nothing known, the request is answered 503, never 404. Nothing is read from a database or the vault for a request. An address that is not there is answered at once and pays only the node's count for such addresses (20,000 a minute, for everyone): no app's count is touched.</li>
+<li>The signature is checked against the secret in memory (<code>github</code>, <code>stripe</code>, <code>slack</code>, <code>hmac-sha256</code>; <code>none</code> checks nothing). One that does not match pays that address's count of failures (60 a minute), which only someone who knows that address can reach.</li>
+<li>A verified delivery pays its address's count (600 a minute) and its app's (1,200; a hook that checks nothing pays a count of its app's of its own, 600, so it takes nothing of signed senders), and then the database writes it once (<code>keg.hook_receive</code>): an event <code>keg.hook.&lt;name&gt;</code> of the address's organization, for its administrators, <code>from_outside: true</code>, unless the address or its app has taken its bytes for the day (<code>503</code> with <code>Retry-After: 3600</code>, and nothing written). It starts the hook's agent's thread unless the organization has had its threads from outside for the day. What the app says of these, and how long what was received is kept, is <code>keg.inbound_limits</code>. A body Postgres's JSON refuses (a <code>\u0000</code>, half a surrogate pair) is written as text.</li>
+</ol>
+<p>Answers, JSON: <code>200 {"received": true}</code> (<code>"again": true</code> when it was written before), <code>401</code> signature, <code>404 {"error": "there is nothing at this address"}</code> for every address that is no hook's, <code>405</code> not POST (with <code>Allow: POST</code>), <code>429</code> a budget, <code>503</code> the app cannot take it now (no secret granted, or its database is down): senders retry. A body is at most 4 MiB, read only once its head has passed the cheap checks (the sender's rate, the address a hook's) and held as it arrives in the hooks' own 64 MiB, of which one network or one address holds at most 16 MiB; past that, <code>503</code>. <code>GET /v1/apps/{app}/hooks?env=</code> is a person's (the node's socket, not an agent's): the hooks and the last fifty deliveries, never a token or a secret.</p>
+<h2 id="mail-in-smtp">Mail in (SMTP)</h2>
+<p>Off until a person gives the node a domain and turns it on (<code>POST /v1/mail</code> <code>{"domain"}</code>, then <code>{"on": true, "port"?}</code>; in a Mac's machine also <code>"on_a_mac": true</code>). <code>GET /v1/mail</code> says how it stands and the last fifty refusals (when, from which network, why; never what was sent). Both are a person's: the node's socket, not an agent's.</p>
+<p>On, the node listens on <code>0.0.0.0:&lt;port&gt;</code> (25 by default) and takes mail for one kind of address only: <code>&lt;word&gt;+&lt;tag&gt;.&lt;secret&gt;@&lt;domain&gt;</code>, where <code>word</code> is an address an app declared (<code>keg.mail_address</code>), <code>tag</code> is the 16-hex tag of the app's database (as a hook's) and <code>secret</code> 24 lowercase hex; only the SHA-256 of <code>&lt;tag&gt;.&lt;secret&gt;</code> is kept. It speaks ESMTP with <code>SIZE 10485760</code>, <code>8BITMIME</code>, <code>ENHANCEDSTATUSCODES</code>, and <code>STARTTLS</code> only where the node holds a certificate for the domain. No <code>PIPELINING</code>, <code>AUTH</code>, <code>VRFY</code>, <code>EXPN</code>, <code>ETRN</code> or <code>BDAT</code> (<code>502</code>). It never relays, never sends and never bounces: everything it will not take is refused while the sender is connected.</p>
+<ul>
+<li><code>RCPT</code> to another domain or with a source route: <code>550 5.7.1</code>. To an address at the domain that is no one's, however it is wrong: <code>550 5.1.1 no such mailbox here</code>, the same words for every one. At most 5 <code>RCPT</code> a message, taken or not (<code>452 4.5.3</code>).</li>
+<li>A line is at most 1,000 bytes with its CRLF (<code>500</code>, and the conversation ends); a command or a line of a message that does not end in CRLF, or holds a bare CR, is refused (<code>500</code> for a command; <code>554 5.6.0</code> for the whole message, so nothing after a bare <code>\n.\n</code> is read as another message). Anything sent after <code>STARTTLS</code> before TLS begins ends the conversation (<code>501</code>).</li>
+<li>Until it names an address that is someone's, 20 commands and 15 seconds a conversation; then at most 100 commands, 10 lines too long (<code>421 4.7.0</code>) and two minutes (every read waits at most what is left of it; past it, <code>421 4.4.2</code>, and the socket is shut a second later whatever is under way, a TLS handshake too), 30 seconds a line; 4 conversations at once from one network (<code>door::wide</code>: <code>/24</code>, <code>/48</code>), 64 in all (each may hold a 10 MiB message), placed before a thread is given to one. With every place held, a newcomer takes the place of the oldest conversation that has named no one's address for 5 seconds (its socket is shut); with none such, it is told <code>421 4.3.2</code> and the connection closed.</li>
+<li>Per minute, reserved all or none under one lock as hooks' are: 30 messages from one network (<code>MAIL</code>, <code>421</code>), 2,000 recipients that are no one's for everyone (<code>421</code>), 60 messages to one address and 600 to one app (<code>452</code>).</li>
+<li>A message is at most 10 MiB as sent (<code>552 5.3.4</code>, read to its end first), its headers 64 KiB, 20 attachments. It is read whole by <code>mail-parser</code> (Keg reads no MIME); one it cannot read is <code>554 5.6.0</code>. The database writes it once (<code>keg.mail_receive</code>): an event <code>keg.mail.&lt;word&gt;</code> of the address's organization, for its administrators, <code>from_outside: true</code>, <code>sender: "unverified"</code> (no SPF or DKIM is checked) or, with the <code>mail-verdict</code> feature on, <code>sender</code> the node's verdict: SPF of the connecting address for the envelope sender's domain, each DKIM signature (the first five), DMARC of the From's domain, and <code>from_verified</code> (capability 029; the agents guide has its shape). Each DNS query waits 2 s at most and the whole verdict 10 s, within the conversation's time; a message makes at most 64 lookups; 30 verdicts a minute from one network and 600 in all; answers are kept for their TTL, an hour at most. What runs out is <code>temperror</code>, and the message is taken all the same. It is written with the envelope, eight headers (<code>from</code>, <code>to</code>, <code>cc</code> as lists of <code>{name, address}</code>; <code>in_reply_to</code>, <code>references</code> as lists of ids without <code>&lt;&gt;</code>; <code>subject</code>, <code>date</code>, <code>message_id</code> as text), the text (at most 16 KiB, its CRLFs read as LF, every other control and direction character written out) and the attachments listed; one of at most 4 MiB, and 8 MiB of a message's in all, is kept in <code>keg.mail_attachments</code>. A message is written once: the same bytes, received for the same address, are not written again while it is kept. <code>250 2.0.0 taken</code>; <code>451 4.3.0</code> when the app cannot take it now, its addresses cannot be read now (at <code>RCPT</code>, never a <code>550</code>), or what the address was found against changed while it came; <code>452 4.3.1</code> when the address or its app has taken its bytes for the day (the sender tries again). The day's bytes, threads and keeping are as hooks' (<code>keg.inbound_limits</code>). A message is held as it arrives, once a recipient is taken, in mail's own 128 MiB, of which one network or one mailbox holds at most 32 MiB; past that, <code>451 4.3.0</code> too.</li>
+</ul>
+<p><code>GET /v1/apps/{app}/mail?env=</code> is a person's: the addresses, how many organizations have each, and the last fifty messages, never a token.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

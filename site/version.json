@@ -1,8 +1,8 @@
 {
-  "version": "0.15.13",
-  "build": "48",
-  "published": "2026-12-03T02:26:22Z",
+  "version": "0.15.14",
+  "build": "49",
+  "published": "2026-12-03T11:19:29Z",
   "dmg": "https://github.com/rahult/keg/releases/latest/download/Keg.dmg",
-  "notes": "https://github.com/rahult/keg/releases/tag/v0.15.13",
+  "notes": "https://github.com/rahult/keg/releases/tag/v0.15.14",
   "minimumSystemVersion": "15.0"
 }

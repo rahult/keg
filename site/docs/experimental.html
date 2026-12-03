@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experimental features · Keg docs</title>
+<meta name="description" content="Experimental features: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Experimental features</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental" aria-current="page">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="experimental-features">Experimental features</h1>
+<p>Some of what a Keg node has is still being tried. Each such feature is off until a person turns it on, and off means off everywhere: the node refuses its requests, whoever sends them, leaves its tools out of what the assistant and a connected chat app are offered, runs none of its doors or loops, and <code>keg --help</code>, the console and the Mac app leave out its commands and pages.</p>
+<pre class="sh"><code>keg settings experimental              # each feature, whether it is on, what is rough about it
+keg settings experimental on accounts  # turn one on: a person&#39;s to do
+keg settings experimental off accounts # turn it off: what it made is kept
+keg settings experimental on all       # every one, each after what it needs; `off all` turns every one off</code></pre>
+<p>The console has them on its Keg services page, under Experimental features, with Turn all on…; the Mac app in Settings, under Experimental, with All Experimental Features at the top. An agent can read which are on (<code>keg agents</code> says which are off) but cannot turn one on.</p>
+<p>A refusal of one that is off says so, the same everywhere:</p>
+<pre><code>accounts is experimental and off on this node: a person turns it on with `keg settings experimental on accounts` or in Settings › Experimental</code></pre>
+<h2 id="the-features">The features</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accounts</code></td>
+<td>Sign in to a Keg account in a browser (<code>keg account login</code>, or Sign In in the Mac app's settings), ask who is signed in (<code>keg account whoami</code>) and sign out. The node checks the sign-in itself, keeps who its owner is, and is listed with the account's other nodes at cloud.runkeg.com, which it tells every five minutes that it is there (its name, version and how many containers it has; nothing of what they are). The console and the Mac app show who is signed in. An account is optional, and nothing is allowed or refused by it yet. Also <code>keg cloud new [NAME]</code> and <code>keg cloud rm NAME</code>, which make and remove an instance of your own at Keg Cloud where it has turned that on for the account; <code>keg cloud ls</code> and <code>keg cloud connect NAME</code>, for an instance Keg Cloud runs for the account, whose way in is good for a week and asked for again by <code>keg up</code>; and <code>keg cloud adopt</code>, by which a node made for an account takes its owner once. See KEG-CLOUD.md.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Not experimental, and always on: the vault itself (entries, and grants to an app's or a work's service, since 0.13.0), Keg's own model gateway that the assistant, works and apps use, and Chat Completions at a work's door.</p>
+<p><code>keg settings experimental</code> says what is known to be rough about each, and the release it came in.</p>
+<h2 id="part-of-keg-since-01514">Part of Keg since 0.15.14</h2>
+<p>These were experimental and are not: they are on on every node from 0.15.14, with nothing to turn, and their commands, pages and tools are there for everyone. None of them does anything until it is used: a door answers once it is given a name, mail once an app has an address, a service is public only where its definition says so.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workspaces</code></td>
+<td>Workspaces: lasting, walled machines to build in</td>
+</tr>
+<tr>
+<td><code>door</code></td>
+<td>The connector door, for ChatGPT, Claude or Grok</td>
+</tr>
+<tr>
+<td><code>previews</code></td>
+<td>Previews of what a workspace serves</td>
+</tr>
+<tr>
+<td><code>workspace-git</code></td>
+<td>Git remotes, pushes and a project in a workspace</td>
+</tr>
+<tr>
+<td><code>ssh-door</code></td>
+<td>The SSH door to a workspace</td>
+</tr>
+<tr>
+<td><code>setup-server</code></td>
+<td><code>keg setup server</code>'s checklist</td>
+</tr>
+<tr>
+<td><code>model-gateway</code></td>
+<td>Model providers of your own, OpenAI- and Anthropic-shaped endpoints at an app's and a work's door, and the model for a workspace</td>
+</tr>
+<tr>
+<td><code>vault</code></td>
+<td>The vault's uses for what you run by hand: <code>keg run --secret</code>, a Compose file's external secrets, a build's secrets, <code>keg login</code>, and <code>keg vault show</code>, <code>export</code>, <code>import</code>, <code>stale</code> and <code>restart</code></td>
+</tr>
+<tr>
+<td><code>mail</code></td>
+<td>Mail in, to an app's addresses</td>
+</tr>
+<tr>
+<td><code>mail-verdict</code></td>
+<td>A verdict on each mailed message's sender (SPF, DKIM, DMARC), written with its event</td>
+</tr>
+<tr>
+<td><code>hooks</code></td>
+<td>Webhooks in, to an app</td>
+</tr>
+<tr>
+<td><code>org-tools</code></td>
+<td>An organisation's own tools, run walled for it</td>
+</tr>
+<tr>
+<td><code>member-roles</code></td>
+<td>A member of an app's organisation holds more than one role, as an administrator grants them</td>
+</tr>
+<tr>
+<td><code>app-check</code></td>
+<td><code>keg app check</code>: a person runs a project's check, with a database and a fake model of its own, outside a piece of work</td>
+</tr>
+<tr>
+<td><code>self-host</code></td>
+<td>A list of open source apps to run on your own node (Vaultwarden, AFFiNE, Memos and four more to begin with), each installed with one press and opened at a name of its own. Registries add more; a recipe of your own is installed the same way. <code>keg selfhost</code>, and Self-host in the Mac app and the console (Containers mode). See <a href="self-host">SELF-HOST.md</a>.</td>
+</tr>
+<tr>
+<td><code>public-services</code></td>
+<td>A service whose definition says <code>public: true</code> under <code>run</code> is answered to the world over HTTPS at a name of its own under the node's public name (<code>https://SERVICE.&lt;node's name&gt;</code>), from its deploy there until a deploy that no longer says so. Only on a node started with <code>--public-domain</code>. New in 0.15.11: the name gains its environment's if another has it and only the node's log says so; there is no sign-in in front of it, and whoever can deploy to the node can make a service public</td>
+</tr>
+<tr>
+<td><code>remote-builds</code></td>
+<td><code>keg up</code> to an environment on another node whose processor is not this one's (an Apple silicon Mac to an x86 server) sends the folder there, and that node builds it and deploys it: the same command, the same keg.yaml. What the folder's <code>.dockerignore</code> leaves out is not sent. With the same processor it is built here and the image sent, as before. On at both nodes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>One exception: a node where a person had turned one of them <strong>off</strong> keeps it off. Becoming part of Keg does not turn back on what someone turned off (a door they shut, a service they took back from the world, roles they withdrew by turning member roles off). It stays in that node's <code>keg settings experimental</code> list, off, until a person turns it on; then it is part of Keg there as anywhere.</p>
+<p><code>keg settings experimental on NAME</code> for one of these says it is part of Keg, and changes nothing, so that a script or an instance's first start written for an earlier release goes on working; <code>off</code> is refused. A node before 0.15.14 still lists them, each off until turned on there, and the command line, the console and the Mac app go by what the node says.</p>
+<p>Two more were experimental and are now ordinary settings, each off until a person turns it on and kept as each node had it: how a Mac's VM sleeps.</p>
+<pre class="sh"><code>keg settings sleep                 # both, and whether each is on
+keg settings sleep quiet on        # the VM sleeps while its containers are quiet
+keg settings sleep deep on         # the VM is powered off while nothing runs</code></pre>
+<ul>
+<li><strong>quiet</strong> (was <code>quiet-sleep</code>): the VM sleeps after its idle minute even with containers running, when none has used the processor in that minute; a connection to any of them wakes it. A container that does something on a timer of its own does it late.</li>
+<li><strong>deep</strong> (was <code>deep-sleep</code>): the VM is powered off after its idle minute when nothing runs at all, and holds none of the Mac's memory; the next command starts it again in about a quarter of a second. What was only in its memory is gone at the next start.</li>
+</ul>
+<p>They are in the Mac app's Settings, under General, and on the console's Keg services page. <code>GET</code> and <code>PUT /v1/system/settings</code> carry them as <code>quiet_sleep</code> and <code>deep_sleep</code>.</p>
+<h2 id="turning-one-on-and-off">Turning one on and off</h2>
+<ul>
+<li>Turned off, a feature stops and keeps what it made. Turned on again, it is as it was.</li>
+<li>A feature that needs another is turned on only once that one is, and turning one off turns off what needs it too, and says so.</li>
+</ul>
+<h2 id="how-a-feature-stops-being-experimental">How a feature stops being experimental</h2>
+<p>Every new feature is experimental from its first commit, and graduates in the release after the one it came in, once it has had real use and has no flaky tests: it is taken out of the list in <code>crates/kegd/src/experimental.rs</code> (and its commands and pages out of the lists in <code>crates/keg/src/experimental.rs</code>, the console and the Mac app). A feature that is not fully tested, or has a flaky test, stays experimental whatever its age. Each release's notes say what is experimental and what graduated.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

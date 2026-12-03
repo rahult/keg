@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-host · Keg docs</title>
+<meta name="description" content="Self-host: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Self-hosting apps</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host" aria-current="page">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="self-host">Self-host</h1>
+<p>Open source apps, run on your own node from a list. Experimental: turn it on with <code>keg settings experimental on self-host</code> (or Settings › Experimental), then open <strong>Self-host</strong> in the Mac app or the console (Containers mode), or use <code>keg selfhost</code>.</p>
+<pre class="sh"><code>keg selfhost ls                      # what can be installed, and what is
+keg selfhost install vaultwarden     # install it; again, to update it
+keg selfhost install affine --set DB_PASSWORD=…   # with a setting of your own
+keg selfhost rm vaultwarden          # remove it; its volumes stay
+keg selfhost rm vaultwarden --delete-data</code></pre>
+<p>An installed app is a Compose project named after its id, so it is on the Compose page too. It opens at <code>http://ID.keg.localhost</code> (with the port names answer on, where that is not 80). Its recipe and its settings are in <code>&lt;node's root&gt;/selfhost/ID/</code>: <code>compose.yaml</code> and <code>.env</code>, the second readable by the node alone, since it holds the app's secrets.</p>
+<p>Installed apps start again when the node does.</p>
+<p>What is not there yet: backing an app's data up, and reaching it from another device.</p>
+<h2 id="a-recipe">A recipe</h2>
+<p>A recipe is one YAML file: a Compose file, with an <code>x-keg</code> block that says what the app is. Everything outside <code>x-keg</code> is ordinary Compose, so a recipe can be tried with any Compose (<code>KEG_PORT=8080 KEG_URL=http://localhost:8080 docker compose up</code>).</p>
+<pre class="yaml"><code>x-keg:
+  recipe: 1                 # the form of recipe; 1 is the only one
+  id: notes                 # 1 to 40 of a-z, 0-9 and &#39;-&#39;: the project, the folder, the name
+  name: Notes
+  says: Notes of your own.  # one line, for the list
+  category: Notes
+  licence: MIT
+  website: https://example.com
+  version: &quot;1&quot;              # the recipe&#39;s own; a different one is offered as an update
+  open: { service: web, path: / }   # the service whose page is opened
+  needs_https: false        # true if it works fully only at an https address
+  data: [data]              # the volumes that hold what a person made
+  settings:
+    - name: SECRET_KEY      # capitals, digits, &#39;_&#39;
+      label: Its signing key
+      kind: secret          # secret or text
+      generate: true        # the node makes 32 characters if none is given
+    - name: TITLE
+      default: My notes
+  after: |
+    Said once it is installed.
+services:
+  web:
+    image: example/notes:1
+    environment:
+      KEY: &quot;${SECRET_KEY}&quot;
+      URL: &quot;${KEG_URL}&quot;
+    volumes:
+      - data:/data
+    ports:
+      - &quot;${KEG_PORT}:8080&quot;
+volumes:
+  data: {}</code></pre>
+<p>The node gives every recipe two variables: <code>KEG_PORT</code>, a free port on the node for the app's page, and <code>KEG_URL</code>, the address the app is opened at.</p>
+<p>A recipe is refused, with the rule it breaks, unless:</p>
+<ul>
+<li><code>x-keg</code> has <code>recipe: 1</code>, an <code>id</code>, a <code>name</code>, a <code>version</code> and <code>open</code>;</li>
+<li>the <code>open</code> service is one of its services and publishes <code>"${KEG_PORT}:PORT"</code>;</li>
+<li>every service names an image and none is built;</li>
+<li>a service says only: <code>image</code>, <code>command</code>, <code>entrypoint</code>, <code>environment</code>, <code>ports</code>, <code>expose</code>, <code>volumes</code>, <code>depends_on</code>, <code>restart</code>, <code>healthcheck</code>, <code>working_dir</code>, <code>user</code>, <code>hostname</code>, <code>labels</code>, <code>mem_limit</code>, <code>cpus</code>, <code>stop_grace_period</code>, <code>stop_signal</code>, <code>init</code>, <code>platform</code>. Nothing that asks more of the node (<code>privileged</code>, <code>cap_add</code>, <code>devices</code>, <code>network_mode</code>, <code>pid</code>) or reads the node's files into the app (<code>env_file</code>, <code>secrets</code>, <code>extends</code>);</li>
+<li>the file's top has only <code>services</code>, <code>volumes</code> and <code>x-keg</code> (and <code>name</code>, <code>version</code>, other <code>x-</code> keys), and each volume is declared with nothing after it (<code>data: {}</code>), under a plain name of lowercase letters, digits and <code>-</code>. The node keeps it as <code>ID_NAME</code>, and will not use a volume of that name that it did not make for the app;</li>
+<li>every volume a service mounts is one the recipe declares, or a folder of its own, <code>./name</code>: one name of letters, digits, <code>-</code> and <code>_</code>. Never the app's folder itself (<code>./</code>), a folder inside another, or anything else of the node;</li>
+<li>every variable its services read is one of its settings, <code>KEG_PORT</code> or <code>KEG_URL</code>;</li>
+<li>it is at most 64 KiB, and uses only what Keg's Compose runs.</li>
+</ul>
+<h2 id="a-registry">A registry</h2>
+<p>A registry is a JSON file at an <code>https://</code> address, with its recipes beside it:</p>
+<pre class="json"><code>{
+  &quot;keg_registry&quot;: 1,
+  &quot;name&quot;: &quot;Example&#39;s apps&quot;,
+  &quot;apps&quot;: [
+    { &quot;id&quot;: &quot;notes&quot;, &quot;recipe&quot;: &quot;notes.yaml&quot;, &quot;sha256&quot;: &quot;…&quot; }
+  ]
+}</code></pre>
+<p><code>recipe</code> is a path beside the index (letters, digits, <code>-</code>, <code>_</code>, <code>.</code> and <code>/</code>): a registry never sends a node to another server. <code>sha256</code>, if given, is checked. At most 200 apps. A recipe that breaks a rule is left out and said (<code>keg selfhost registry ls</code>), and the rest are listed.</p>
+<pre class="sh"><code>keg selfhost registry add https://example.com/apps/index.json   # or to read it again
+keg selfhost registry ls
+keg selfhost registry rm https://example.com/apps/index.json</code></pre>
+<p>To publish one, keep the recipes in a folder, each file named for its id, and make the index from them:</p>
+<pre class="sh"><code>Scripts/selfhost-registry.py out/ --name &quot;Example&#39;s apps&quot; --recipes my-recipes/</code></pre>
+<p>Put <code>out/</code> on any https server. Without <code>--recipes</code> it is made from Keg's own, so the list Keg comes with can also be published and added to between releases.</p>
+<p>A registry is fetched from public addresses only, and not at all on a node that reaches the outside through a proxy; a recipe can still be installed there from its file.</p>
+<p>Keg's own registry is compiled into it (<code>crates/kegd/src/selfhost/recipes/</code>), so its list is there without a network. An id that Keg's own list has is Keg's: a registry cannot replace it.</p>
+<p>A registry's apps are shown with what they run and keep before anything is installed, and marked as not Keg's own. Installing one runs its images on your node: add registries, and install recipes, of people you trust.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

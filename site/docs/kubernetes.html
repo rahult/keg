@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes on Keg · Keg docs</title>
+<meta name="description" content="Kubernetes on Keg: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Kubernetes</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes" aria-current="page">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="kubernetes-on-keg">Kubernetes on Keg</h1>
+<p><code>keg k8s start</code> gives you a Kubernetes cluster on your own node: one node of <a href="https://k3s.io">k3s</a> in a container called <code>keg-k8s</code>, with everything the cluster holds kept in a volume of the same name. This guide is about what comes after: connecting to it, running something, reaching what runs, bringing your own images in, and what happens to it over time.</p>
+<p>On a Mac the node is Keg's Linux VM; on a Linux server it is the server. Everything here was tried on a Mac.</p>
+<h2 id="start-it">Start it</h2>
+<pre class="sh"><code>keg k8s start</code></pre>
+<p>The first start downloads the k3s image (70 MB); after that the cluster is ready in a few seconds. It prints where the API is and what to do next, and writes the settings <code>kubectl</code> needs to <code>~/.keg/k8s/kubeconfig.yaml</code>.</p>
+<p><code>keg k8s info</code> prints the same details again at any time, and <code>keg k8s info --json</code> gives them to tools:</p>
+<pre><code>Kubernetes: running
+API:          https://127.0.0.1:6443
+kubeconfig:   /Users/you/.keg/k8s/kubeconfig.yaml
+context:      keg (its cluster and user are called keg too)
+connect:      export KUBECONFIG=/Users/you/.keg/k8s/kubeconfig.yaml
+...</code></pre>
+<p><code>keg k8s status</code> lists the node and every pod, and ends with the same connect line.</p>
+<h2 id="connect">Connect</h2>
+<h3 id="with-kubectl">With kubectl</h3>
+<pre class="sh"><code>export KUBECONFIG=~/.keg/k8s/kubeconfig.yaml
+kubectl get nodes</code></pre>
+<p>The context, the cluster and the user in the file are all called <code>keg</code>.</p>
+<p>The API is published on port 6443 when that port is free. If another program already has 6443 on your computer (another cluster, say), Keg publishes it on the next free port and the kubeconfig names that one; <code>keg k8s start</code> says so, and <code>keg k8s info</code> always gives the address that really leads to this cluster. Once it has moved, it stays on its new port from one start to the next, so a copy of the kubeconfig keeps working.</p>
+<h3 id="beside-your-other-clusters">Beside your other clusters</h3>
+<p>Keg's file is written on its own and never merged into <code>~/.kube/config</code>. To use both, name both:</p>
+<pre class="sh"><code>KUBECONFIG=~/.kube/config:~/.keg/k8s/kubeconfig.yaml kubectl config get-contexts
+KUBECONFIG=~/.kube/config:~/.keg/k8s/kubeconfig.yaml kubectl --context keg get nodes</code></pre>
+<p>With the two files in <code>KUBECONFIG</code>, the current context is the first file's; <code>--context keg</code> picks this cluster for one command. <code>--kubeconfig ~/.keg/k8s/kubeconfig.yaml</code> works on any one command, too.</p>
+<h3 id="the-file-is-the-key">The file is the key</h3>
+<p>The kubeconfig holds a client certificate for <code>system:admin</code>, in the group <code>system:masters</code>: whoever has the file can do anything in the cluster. Keg writes it readable by you alone (mode 0600). Do not commit it or paste it anywhere. <code>keg k8s delete</code> removes it with the cluster.</p>
+<h3 id="with-no-kubectl-on-your-computer">With no kubectl on your computer</h3>
+<p><code>keg k8s kubectl ...</code> runs the kubectl inside the cluster's container:</p>
+<pre class="sh"><code>keg k8s kubectl get pods -A
+keg k8s kubectl -n keg-guide logs deployment/web --tail=20
+keg k8s kubectl -n keg-guide exec deployment/web -- nginx -v
+keg k8s kubectl -n keg-guide apply -f app.yaml
+keg k8s kubectl -n keg-guide apply -f - &lt; app.yaml
+keg k8s kubectl -n keg-guide exec -it deployment/web -- sh
+keg k8s kubectl -n keg-guide logs -f deployment/web</code></pre>
+<p>What works:</p>
+<ul>
+<li>One-off commands (<code>get</code>, <code>describe</code>, <code>logs</code>, <code>exec ... -- cmd</code>, <code>scale</code>, <code>delete</code>): run to their end, their output printed then.</li>
+<li>A manifest on your computer: <code>-f app.yaml</code> sends the file (kubectl in the container could not see it), and <code>-f -</code> reads what you pipe in.</li>
+<li>At a terminal, the command is connected to it as it runs: an interactive shell (<code>exec -it ... -- sh</code>), following output (<code>logs -f</code>), and Ctrl-C to end it.</li>
+</ul>
+<p>What does not:</p>
+<ul>
+<li><code>port-forward</code> and <code>proxy</code> are refused: run in the container, they would listen where nothing on your computer reaches them. Install kubectl for these; <a href="#reach-what-runs">Reach what runs</a> has other ways.</li>
+<li>Several files (<code>-f a.yaml -f b.yaml</code>) or a folder (<code>-f dir/</code>) are not sent; pipe them in instead (<code>cat a.yaml b.yaml | keg k8s kubectl -n keg-guide apply -f -</code>).</li>
+<li>Run from a script rather than a terminal, a command that does not end by itself (<code>logs -f</code>, <code>get -w</code>) prints nothing until it is stopped, and goes on in the cluster's container after you stop it. Give it an end (<code>--tail</code>, <code>--since</code>, no <code>-w</code>) instead.</li>
+</ul>
+<h3 id="other-tools">Other tools</h3>
+<p>Anything that reads a kubeconfig works the same way, given the file:</p>
+<ul>
+<li><strong>Helm</strong>: <code>helm list -A</code> with <code>KUBECONFIG</code> set as above; <code>helm install</code> and <code>helm uninstall</code> were tried with a chart made by <code>helm create</code>.</li>
+<li><strong>k9s</strong>: <code>k9s --kubeconfig ~/.keg/k8s/kubeconfig.yaml</code> (not tried).</li>
+<li><strong>Lens</strong>, <strong>Headlamp</strong>: add the file, or a folder holding it, as a kubeconfig in their settings (not tried).</li>
+</ul>
+<h2 id="from-nothing-to-a-page-in-your-browser">From nothing to a page in your browser</h2>
+<pre class="sh"><code>keg k8s start
+export KUBECONFIG=~/.keg/k8s/kubeconfig.yaml
+kubectl create namespace keg-guide
+kubectl -n keg-guide create deployment web --image=nginx:1.27-alpine --port=80
+kubectl -n keg-guide rollout status deployment/web
+kubectl -n keg-guide expose deployment web --port=80
+kubectl -n keg-guide port-forward service/web 8080:80</code></pre>
+<p>Open <a href="http://localhost:8080">http://localhost:8080</a>: nginx's welcome page. Ctrl-C ends the <code>port-forward</code>. If 8080 is taken on your computer (<code>bind: address already in use</code>), use another port on the left: <code>8081:80</code>.</p>
+<p>Your own image, built by Keg, reached without a <code>port-forward</code>:</p>
+<pre class="sh"><code>keg build -t hello:1 .                      # a Dockerfile serving on 8080
+keg k8s load hello:1
+kubectl -n keg-guide create deployment hello --image=hello:1 --port=8080
+kubectl -n keg-guide expose deployment hello --type=LoadBalancer --port=8088 --target-port=8080
+keg k8s stop
+keg k8s start --publish 8088
+curl http://localhost:8088/</code></pre>
+<h2 id="run-things">Run things</h2>
+<p>The cluster is plain Kubernetes; what you know of kubectl applies.</p>
+<pre class="sh"><code>kubectl create namespace keg-guide
+kubectl -n keg-guide create deployment web --image=nginx:1.27-alpine --port=80
+kubectl -n keg-guide apply -f app.yaml
+kubectl -n keg-guide get pods,services
+kubectl -n keg-guide describe pod -l app=web
+kubectl -n keg-guide logs deployment/web --tail=20
+kubectl -n keg-guide exec deployment/web -- nginx -v
+kubectl -n keg-guide exec -it deployment/web -- sh
+kubectl -n keg-guide scale deployment/web --replicas=3
+kubectl -n keg-guide delete deployment web
+kubectl delete namespace keg-guide</code></pre>
+<p>Images named without a registry (<code>nginx:1.27-alpine</code>) come from Docker Hub, pulled by the cluster itself.</p>
+<h2 id="reach-what-runs">Reach what runs</h2>
+<p>Only the cluster's API is published from its container, and the cluster has no ingress (Traefik, which k3s usually brings, is turned off: ports 80 and 443 of the node are for Keg's own names). So a Service is not on your computer by itself. These ways reach one:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your computer</td>
+<td>a Service or a pod</td>
+<td><code>kubectl port-forward service/web 8080:80</code> (or <code>pod/NAME</code>, <code>deployment/NAME</code>), then <code>http://localhost:8080</code>. It goes through the API, so it works wherever kubectl does. Needs kubectl on your computer.</td>
+</tr>
+<tr>
+<td>Your computer</td>
+<td>a LoadBalancer Service</td>
+<td><code>keg k8s start --publish 8088</code> publishes port 8088 of the cluster's node; a Service of type LoadBalancer on port 8088 answers at <code>http://localhost:8088</code>.</td>
+</tr>
+<tr>
+<td>Your computer</td>
+<td>a NodePort Service</td>
+<td><code>--publish</code> the NodePort (<code>--publish 30080</code>): the same, at <code>localhost:30080</code>. NodePorts (30000–32767) are not published otherwise.</td>
+</tr>
+<tr>
+<td>A container on Keg (<code>keg run</code>)</td>
+<td>a published port</td>
+<td><code>http://127.0.0.1:8088</code>: such a container shares the node's network.</td>
+</tr>
+<tr>
+<td>A container on Keg (<code>keg run</code>)</td>
+<td>a LoadBalancer or NodePort Service</td>
+<td>the address the Service shows as <code>EXTERNAL-IP</code> (the <code>keg-k8s</code> container's address, for example <code>10.88.143.41</code>), on the Service's port or its NodePort. This address changes each time the cluster is started from stopped; a published port does not.</td>
+</tr>
+<tr>
+<td>A pod</td>
+<td>another Service</td>
+<td>its name: <code>http://web</code> in the same namespace, <code>http://web.keg-guide.svc.cluster.local</code> from anywhere in the cluster.</td>
+</tr>
+<tr>
+<td>A pod</td>
+<td>a port Keg publishes on the node (another app, a database)</td>
+<td><code>10.88.0.1:PORT</code>, the node's address on Keg's container network. A node whose own networks overlap <code>10.88.0.0/16</code> (a Keg inside a container on another Keg, say) gives its containers the first free range of 10.96, 10.104, 10.112, 10.120, 10.128, 172.18 and 172.24.0.0/16 instead, and <code>keg system ls</code> says which; <code>KEG_CONTAINER_NETWORK=A.B.0.0/16</code> in the node's environment sets one, refused if it overlaps.</td>
+</tr>
+</tbody>
+</table></div>
+<p>About <code>--publish</code>:</p>
+<ul>
+<li>Ports are set when the cluster's container is made, which is when it is started from stopped: <code>keg k8s stop</code>, then <code>keg k8s start --publish 8088</code> (repeat <code>--publish</code> for more). Starting it again without <code>--publish</code> publishes none. Asked of a running cluster with other ports, it says so.</li>
+<li>A published port is on the node's loopback only, like the API: your computer reaches it (on a Mac through Keg's forwarder), other machines do not.</li>
+</ul>
+<p>What does not work:</p>
+<ul>
+<li>A NodePort that is not <code>--publish</code>ed is not reachable from your computer, and neither is the <code>EXTERNAL-IP</code> of a LoadBalancer Service: both are addresses inside Keg's Linux VM.</li>
+<li>A Service's cluster address (<code>10.43.x.x</code>) is reachable only from inside the cluster.</li>
+<li>A Keg container does not find the cluster by name (<code>keg-k8s</code> does not resolve).</li>
+</ul>
+<h2 id="your-own-images">Your own images</h2>
+<p>The cluster has its own image store, separate from Keg's. An image you built with <code>keg build</code>, pulled with <code>keg pull</code> or loaded with <code>keg load</code> is not in it, and a pod that names it fails with <code>ErrImagePull</code>: the cluster looks for it in a registry. <code>keg k8s load</code> puts it there:</p>
+<pre class="sh"><code>keg build -t hello:1 .
+keg k8s load hello:1</code></pre>
+<pre><code>docker.io/library/hello:1 is in the cluster (2 MB)</code></pre>
+<p>A pod then finds it by that name. Kubernetes looks in a registry first only for an image tagged <code>latest</code> (or with no tag), unless told not to:</p>
+<pre class="yaml"><code>    spec:
+      containers:
+        - name: app
+          image: keg.local/app:latest
+          imagePullPolicy: IfNotPresent     # or Never</code></pre>
+<p>Load it again after each build: the cluster keeps the copy it was given. A loaded image takes room twice, once in Keg's store and once in the cluster's, which is in the <code>keg-k8s</code> volume.</p>
+<h2 id="storage-and-life-cycle">Storage and life cycle</h2>
+<p><strong>Volumes.</strong> The default StorageClass is <code>local-path</code>: a PersistentVolumeClaim gets a folder under <code>/var/lib/rancher/k3s/storage</code> in the cluster's container, which is in the <code>keg-k8s</code> volume. It outlives its pods and a <code>keg k8s stop</code>.</p>
+<p><strong><code>keg k8s stop</code></strong> stops the container. Deployments, Services, volumes and loaded images are kept; <code>keg k8s start</code> makes the container again from the volume and the pods start again (each counts a restart). A bare pod with <code>restartPolicy: Never</code> is left as <code>Unknown</code>. The address a LoadBalancer Service shows changes.</p>
+<p><strong>When the VM or the Mac restarts</strong>, the cluster does not come back by itself: on a Mac a restarted VM brings back deployed services, not containers started by hand, and <code>keg-k8s</code> is one of those. <code>keg k8s start</code> brings it back with everything in it. (Not tried here: it is what Keg does with every container it did not deploy.)</p>
+<p><strong><code>keg update</code></strong> replaces the <code>keg</code> command; what runs is left running. The k3s version is fixed by the <code>keg</code> release: this one runs <code>rancher/k3s:v1.31.4-k3s1</code> (Kubernetes v1.31.4). A later release that names a newer k3s uses it the next time the cluster is started from stopped, with the same volume. (Not tried: no release has changed it yet.)</p>
+<p><strong><code>keg k8s delete</code></strong> removes the container, the volume and the kubeconfig: everything in the cluster is gone. The k3s image stays in Keg's store; <code>keg rmi rancher/k3s:v1.31.4-k3s1</code> removes it.</p>
+<p><strong>What it takes.</strong> Idle, with only its own pods: about 660 MB of memory, around 2% of one processor and 105 processes (<code>keg stats</code>); 245 MB in its volume, and the 70 MB image. Each image you load adds its size.</p>
+<p><strong>Logs.</strong> <code>keg logs keg-k8s</code> is k3s's own output: the place to look when it does not start.</p>
+<h2 id="security-plainly">Security, plainly</h2>
+<ul>
+<li><strong>The cluster's container is privileged</strong>: every capability and cgroups of its own, so that it can run containers. What runs in it can do to the node what root can. On a Mac the node is Keg's Linux VM, so that is root in the VM, which holds every container and volume Keg has; on a Linux server it is root on the server. Only a person can start it.</li>
+<li><strong>The kubeconfig is cluster-admin</strong>, and with it anyone can run a privileged pod: holding the file is as good as root on the node. Keep it as you would an SSH key.</li>
+<li><strong>The API is published on the node's loopback only</strong> (<code>127.0.0.1</code>, port 6443 or the next free one). On a Mac, Keg's forwarder opens it on your Mac's loopback; other machines cannot reach it. On a Linux server, only programs on the server reach it; from elsewhere, use an SSH tunnel to the server's port 6443 (not tried).</li>
+<li>Containers on Keg do not see the kubeconfig unless a folder holding it is given to them.</li>
+</ul>
+<h2 id="coding-agents">Coding agents</h2>
+<p>Every <code>keg k8s</code> command is a person's. On the agent's socket, Keg refuses an agent <code>start</code>, <code>stop</code>, <code>delete</code>, <code>kubectl</code> and <code>load</code>, because each runs something in the cluster's container; <code>info</code> tells an agent only what it may read, without where the API is reached.</p>
+<p>The cluster itself is not held to Keg's rules for agents: what an agent may do there is whatever the kubeconfig it holds allows, and Keg's own kubeconfig allows everything. An agent running on your computer as you can read <code>~/.keg/k8s/kubeconfig.yaml</code>. If an agent should work in the cluster, give it a kubeconfig of its own, with a Role limited to a namespace, made with kubectl; do not hand it Keg's.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong><code>keg k8s start</code> says the cluster stopped as it started.</strong> <code>keg logs keg-k8s</code> says why. With Keg 0.12.0 a start could fail with <code>cgroup ["kubepods"] has some missing controllers</code>, when Keg asked the cluster whether it was ready at the moment k3s was setting up its cgroups; this release waits for k3s to begin first. Run <code>keg k8s start</code> again.</li>
+<li><strong>kubectl says <code>Unable to connect to the server</code>.</strong> The kubeconfig may name a port that leads somewhere else, which Keg 0.12.0 did when another program held 6443. Run <code>keg k8s stop</code> and <code>keg k8s start</code> to write it again, and compare with <code>keg k8s info</code>.</li>
+<li><strong>A pod is <code>ErrImagePull</code> or <code>ImagePullBackOff</code> on an image you built.</strong> The cluster does not have it: <code>keg k8s load IMAGE</code>. If it is tagged <code>latest</code>, give it <code>imagePullPolicy: IfNotPresent</code>.</li>
+<li><strong><code>ctr: wrong diff id calculated on extraction</code>.</strong> That is an image built by Keg, written out by <code>keg save</code> of 0.12.0 or earlier: Keg's store names a built image's base layers in a way containerd refuses. This release's <code>keg save</code> and <code>keg k8s load</code> write it as containerd expects.</li>
+<li><strong><code>port-forward</code> says <code>bind: address already in use</code>.</strong> Something on your computer has that port; choose another (<code>8081:80</code>).</li>
+<li><strong><code>keg k8s kubectl apply -f app.yaml</code> says the path does not exist.</strong> Keg 0.12.0 passed the path to the container; this release sends the file. Several files are not sent: pipe them in, as above.</li>
+<li><strong>Right after a start, pods show their old state.</strong> For a few seconds the cluster reports what it last knew; <code>kubectl -n NAMESPACE rollout status deployment/NAME</code> waits until they really run.</li>
+</ul>
+<h2 id="what-is-not-there">What is not there</h2>
+<ul>
+<li><strong>An ingress.</strong> k3s's Traefik is off, because ports 80 and 443 of the node are Keg's. Use <code>port-forward</code>, or a LoadBalancer Service and <code>--publish</code>.</li>
+<li><strong>NodePorts from your computer</strong>, unless published one by one with <code>--publish</code>.</li>
+<li><strong>More than one node.</strong> It is one k3s server, and nothing joins it.</li>
+<li><strong>GPUs.</strong> Nothing passes a GPU to the cluster.</li>
+<li><strong>Images shared with Keg's store.</strong> Each is brought over with <code>keg k8s load</code>.</li>
+</ul>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Writing a service for Keg · Keg docs</title>
+<meta name="description" content="Writing a service for Keg: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Write a service</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service" aria-current="page">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="writing-a-service-for-keg">Writing a service for Keg</h1>
+<p>A service is a program Keg runs in a container on its node, beside your work. It is told of what happens on the node, it can write events of its own, set timers, and keep data. It can do only what a person allowed when they installed it, item by item.</p>
+<p>Two real services are given as examples with this documentation: <code>extensions/nats</code>, which puts the node's events in a NATS stream, and <code>extensions/query</code>, which keeps them in DuckDB and answers SQL. Copy <code>extensions/nats</code> to begin: it is the smaller of the two. Most of what follows was learned writing them.</p>
+<h2 id="the-folder">The folder</h2>
+<p>A service is a folder with a <code>keg.service.toml</code>, its manifest, and what it runs: a <code>Dockerfile</code> to build, or an image named by digest.</p>
+<pre class="toml"><code>name = &quot;tally&quot;
+version = &quot;0.1.0&quot;
+build = &quot;.&quot;
+command = [&quot;node&quot;, &quot;index.js&quot;]
+port = 8230
+listens = [&quot;work.*&quot;]
+emits = [&quot;counted&quot;, &quot;summary&quot;]
+asks = [&quot;timers:set&quot;]
+binds = [
+  { name = &quot;data&quot;, to = &quot;volume&quot; },
+  { name = &quot;key&quot;, to = &quot;secret:TALLY_KEY&quot; },
+]</code></pre>
+<h3 id="each-key-and-its-limit">Each key, and its limit</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>The service's name. Its events, subjects and container are named by it.</td>
+<td>A lowercase letter, then up to 30 lowercase letters, digits and dashes. Not a name Keg uses (<code>keg</code>, <code>work</code>, <code>gate</code>, <code>service</code>, <code>console</code>, <code>checks</code> and others).</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Yours to choose.</td>
+<td>1 to 40 characters.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>The image to run, by digest: <code>ref@sha256:&lt;64 hex&gt;</code>.</td>
+<td>From a registry on the internet, never a private address. Not with <code>build</code>.</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>The folder, within the service's own, to build with its <code>Dockerfile</code>. <code>"."</code> is the folder itself.</td>
+<td>Never outside the folder. Not with <code>image</code>.</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>What to run in the image.</td>
+<td>At most 32 entries.</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>The port of its page, if it has one.</td>
+<td>1024 or above, and free.</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td>The stage of the work it belongs to, shown with it in <code>keg system ls</code> and the console.</td>
+<td><code>build</code>, <code>test</code>, <code>ship</code> or <code>all</code>; <code>all</code> if left out.</td>
+</tr>
+<tr>
+<td><code>publish</code></td>
+<td>Other ports it listens on. Each is asked for.</td>
+<td>1024 or above, free, at most 32.</td>
+</tr>
+<tr>
+<td><code>memory_mb</code></td>
+<td>Its memory.</td>
+<td>256 if left out, at most 1024.</td>
+</tr>
+<tr>
+<td><code>listens</code></td>
+<td>The types of event it is told of: an exact type, or a prefix ending <code>.*</code>.</td>
+<td>At most 32. Never <code>*</code>, a <code>delivery.</code> type, an <code>app.</code> type but <code>app.bound</code>, <code>check.requested</code>, or its own types.</td>
+</tr>
+<tr>
+<td><code>emits</code></td>
+<td>The types it writes, each under its name: <code>counted</code> is written as <code>tally.counted</code>.</td>
+<td>Lowercase words joined by dots, at most four; at most 32.</td>
+</tr>
+<tr>
+<td><code>asks</code></td>
+<td>Grants beyond what the rest gives.</td>
+<td>Only <code>work:read</code> and <code>timers:set</code>.</td>
+</tr>
+<tr>
+<td><code>binds</code></td>
+<td>What it is handed, by a name of its own: <code>volume</code>, <code>secret:&lt;NAME&gt;</code>, or <code>app-events:&lt;app&gt;:&lt;pattern&gt;</code>. An app's events with <code>token = true</code> give the app a token for the service (below). With <code>from_start = true</code> the service is also sent every event of those types the app still keeps, from the first, once a person allows it (the install question says so). Each port of <code>publish</code> allowed is a binding too, named <code>port-&lt;port&gt;</code>.</td>
+<td>One volume at most; at most 32. A name may not begin <code>port-</code>. <code>token</code> and <code>from_start</code> only on an app's events.</td>
+</tr>
+<tr>
+<td><code>network</code></td>
+<td><code>"internet"</code> asks for the public internet.</td>
+<td>Left out, it reaches nothing but its socket.</td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>A file of its folder that says how an app uses it, such as <code>README.md</code>. Copied as it is installed, and handed to each piece of work whose app it is bound to, at <code>/keg/services/&lt;name&gt;/README.md</code>, for the agent to read.</td>
+<td>A plain file inside the folder, not a link, at most 256 KiB of text.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The manifest is at most 64 KiB. A key Keg does not know is refused by name: there is no <code>env</code>, <code>volumes</code>, <code>secrets</code>, <code>network</code> other than <code>internet</code>, <code>privileged</code> or <code>user</code>. <code>writes</code> and <code>asks = ["check:run"]</code> are refused too: only Keg's own checks write evidence in this version.</p>
+<h3 id="what-each-ask-allows">What each ask allows</h3>
+<p>A person installing it is asked each of these in turn, in Keg's words. Nothing is ticked for them that reaches past the service's socket.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Ask</th>
+<th>Allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listens:&lt;pattern&gt;</code></td>
+<td>Being told of every event on the node of that type.</td>
+</tr>
+<tr>
+<td><code>emits:&lt;type&gt;</code></td>
+<td>Writing <code>&lt;name&gt;.&lt;type&gt;</code> events, which other services may be told of.</td>
+</tr>
+<tr>
+<td><code>asks:work:read</code></td>
+<td>Reading every piece of work on the node: its files, brief, changes and notes, and the names of every environment's secrets, never their values.</td>
+</tr>
+<tr>
+<td><code>asks:timers:set</code></td>
+<td>Setting timers for its own types (those in <code>emits</code>).</td>
+</tr>
+<tr>
+<td><code>binds:&lt;n&gt;=volume</code></td>
+<td>A volume of its own at <code>/data</code>, at most 1 GiB and 131,072 files.</td>
+</tr>
+<tr>
+<td><code>binds:&lt;n&gt;=secret:&lt;NAME&gt;</code></td>
+<td>Reading a secret a person sets, of at most 64 KiB.</td>
+</tr>
+<tr>
+<td><code>binds:&lt;n&gt;=app-events:&lt;app&gt;:&lt;pattern&gt;</code></td>
+<td>Hearing an app's events of that pattern, with what each carries, from every organization of the app. This crosses organizations, and the service holds all of it. It can be allowed where the app is on this node, and is heard only where the app is deployed with events or jobs. The app is given nothing.</td>
+</tr>
+<tr>
+<td><code>binds:&lt;n&gt;=app-events:&lt;app&gt;:&lt;pattern&gt;+token</code></td>
+<td>The same, and the app is given a token for the service when it is next deployed, which reads every organization's content the service holds of it.</td>
+</tr>
+<tr>
+<td><code>publish:&lt;port&gt;</code></td>
+<td>Listening on that port of this computer. Any program on this computer can reach it there.</td>
+</tr>
+<tr>
+<td><code>network:internet</code></td>
+<td>Reaching the public internet, never this node's private addresses, its other containers or private networks.</td>
+</tr>
+</tbody>
+</table></div>
+<p>What is not allowed, the service cannot do. Write it to work with less: the query service runs without its app bindings on a node with no such app.</p>
+<p><code>docs</code> is not an ask: the install question says "It gives works that use it its instructions". Write there what an app's code needs to use you: what you keep of an app's event (an event reaches you as <code>app.&lt;app&gt;.&lt;type&gt;</code>, the app's own payload under <code>payload</code>), how to ask, and an example that works. An agent reads it as text written by you, and nothing in it overrides what the agent was told or may do.</p>
+<h2 id="talking-to-the-node">Talking to the node</h2>
+<p>The node answers on a socket, <code>/run/keg/kegd.sock</code>, also given as <code>KEG_SOCKET</code>. In JavaScript, <code>require('@keg/app/node')</code> gives <code>connectNode()</code>, with no dependency; copy it into your folder as both examples do, since the build reaches only your folder: <code>sdk/ts/src/node.js</code> and the <code>error.js</code> it requires beside it, into <code>vendor/keg-node</code>.</p>
+<pre class="js"><code>const { connectNode } = require(&#39;./vendor/keg-node/node.js&#39;);
+const node = connectNode();
+
+// Each delivery, at least once. Return when your work is durable.
+node.watch(async (event, delivery) =&gt; {
+  await store.add(event);
+  await node.emit(&#39;counted&#39;, `tally/${event.subject}`, { type: event.type });
+  return { kept: true };
+});
+
+// An event of its own, written when its time comes.
+await node.setTimer(&#39;summary&#39;, &#39;tally/daily&#39;, Math.floor(Date.now() / 1000) + 86400);
+
+// What a person allowed it, asked for when it is needed.
+const { value } = await node.binding(&#39;key&#39;);</code></pre>
+<ul>
+<li><code>watch(handler)</code> claims deliveries and runs <code>handler</code> for each, holding them while it runs. What it returns finishes the delivery: a JSON object of at most 4096 bytes, which a person sees on the console's Events page. What it throws fails it, and it is tried again: 5 tries in all, waiting attempts² × 10 s between.</li>
+<li><code>emit(type, subject, payload)</code> writes one of its own types, sent bare. The subject begins <code>&lt;name&gt;/</code>; the payload is a JSON object of at most 16 KiB. It is never told of its own events.</li>
+<li><code>setTimer(type, subject, at)</code> writes that event once at <code>at</code> (seconds since 1970, at most 366 days ahead). The same type and subject again moves it. At most 1000 at once. <code>unsetTimer(type, subject)</code> unsets one.</li>
+<li><code>binding(name)</code> answers <code>{kind: "volume", path}</code>, <code>{kind: "secret", value}</code>, <code>{kind: "publish", port}</code> or <code>{kind: "app-events", app, types, origins}</code>, with <code>token</code> where the bind says <code>token = true</code>. Ask for a secret each time it is needed: it is never in the environment or on disk, and a person may change it. <code>token</code> is what the node made for your service and that app, and gives the app's own servers as <code>KEG_SERVICE_&lt;NAME&gt;_TOKEN</code> when the app is next deployed (with your page's address in a browser as <code>KEG_SERVICE_&lt;NAME&gt;_URL</code>, and the app's name as <code>KEG_APP</code>). It reads all of that app's content you hold, every organization's, so take it only from a program, never from a page. The app's server makes from it a token for one organization (<code>serviceToken(name, { org, ttl })</code> of <code>@keg/app/service</code>) and hands that to its page, which asks you from the browser (whoever holds a token for one organization can use it until it expires: it is not bound to an origin, so keep its <code>ttl</code> short): an app's containers cannot reach a service's page in this version (a path limited to the bound app's own containers is for later).</li>
+</ul>
+<p>The protocol underneath, for another language, is in <code>PROTOCOL.md</code>.</p>
+<h2 id="the-walls">The walls</h2>
+<p>A service runs with:</p>
+<ul>
+<li>No network but its socket, unless it asked for the internet and was allowed it. Other containers on the node cannot reach it, nor it them.</li>
+<li>No capabilities, even as root, and no way to gain one. Run as a user of your own anyway (<code>USER node</code>).</li>
+<li>One processor, its memory (256 MB unless it asks, at most 1024), 512 processes, and a writable layer and volume of 1 GiB each.</li>
+<li>Only its socket folder, read only, at <code>/run/keg</code>, and its volume at <code>/data</code>. Its environment is <code>KEG_SOCKET</code> alone. (An app whose events it is bound to with <code>token = true</code> is given, in the app's own environment, the token the node made for the service: <code>KEG_SERVICE_&lt;NAME&gt;_TOKEN</code>.)</li>
+<li>On its socket, at most 16 connections and 8 requests being answered at once.</li>
+<li>At most 20 events written and 20 timers set a second, after as many as 100 of each at once. Past that it is answered 429, with how many seconds to wait in <code>Retry-After</code>. Wait as told.</li>
+</ul>
+<p>A service that stops by itself is started again, after 1, 2, 4, 8 and 16 seconds. After five restarts in five minutes it is left failed, with its last line, until a person starts it.</p>
+<h2 id="in-a-check">In a check</h2>
+<p>An app whose events you are bound to may name you in a check (<code>services: [query]</code> beside <code>db: true</code>). Your service is then started a second time, for that check alone, and removed when it ends:</p>
+<ul>
+<li>From the image you were installed with, with the same walls, memory and processes, but no port published and no internet, even if you were allowed it. It is reached at an address of its own, given to you as <code>KEG_ADDRESS</code>, on your ports; <code>hostAllowed</code> answers that address too.</li>
+<li>With empty state: a volume of its own, empty, at <code>/data</code>.</li>
+<li>With made-up secrets: each secret you are bound to has a value made for that check. Start without the real one.</li>
+<li>Told of the check database's events alone, as <code>app.&lt;app&gt;.&lt;type&gt;</code> from the environment <code>check</code>, in order, one at a time; nothing of the node's.</li>
+<li>Your binding to the app's events gives a token made for that check, and no <code>origins</code>. The check's code calls you with it from the server side, as <code>KEG_SERVICE_&lt;NAME&gt;_TOKEN</code> at <code>KEG_SERVICE_&lt;NAME&gt;_URL</code>: take a token for the whole app from a request with no <code>Origin</code>, as you would.</li>
+<li>It writes no events and sets no timers: those calls are refused there.</li>
+</ul>
+<p>So: start with empty state and secrets you have never seen, without the internet, and say plainly in your log why if you cannot. A check of one that cannot start fails, with your last line. A check names at most four services, and at most two checks on a node have instances at once.</p>
+<h2 id="building-it">Building it</h2>
+<p>A node builds services from their folders only once a person turns that on (<code>keg system builds on</code>). A service that names its image by digest installs without it.</p>
+<ul>
+<li>Name every image by digest, in the <code>Dockerfile</code> too: <code>FROM node:22-alpine@sha256:...</code>. A build starts only from images in a registry.</li>
+<li>Install packages from a lock file, with no scripts: <code>npm ci --omit=dev --ignore-scripts</code>.</li>
+<li>Keep a <code>.dockerignore</code> with <code>node_modules</code> and your tests, so what is built is what you meant.</li>
+<li>A build takes at most 15 minutes, writes at most 2 GiB, has at most 200 steps, and keeps 1 MiB of each step's output and 8 MiB in all. Its steps reach the public internet, never the node's private addresses. An image pulled is at most 4 GiB to download and 8 GiB unpacked, in 10 minutes.</li>
+<li>Keep it small. The two examples are under 150 MB.</li>
+</ul>
+<h2 id="delivery-is-at-least-once">Delivery is at least once</h2>
+<p>The node may give you an event twice: after a crash, a lease that ran out, or a restart. So:</p>
+<ul>
+<li>Be idempotent. Key what you keep by the event's <code>id</code>. The NATS service publishes each with its id as <code>Nats-Msg-Id</code>, so the stream keeps it once; the query service keeps each id once.</li>
+<li>Finish only once your work is durable: written, committed, acknowledged. Throw if it is not, and it is tried again.</li>
+<li>An event you can never keep (too large, a time out of range) is not worth failing five times. Finish it saying why, as <code>{kept: false, refused: "..."}</code>.</li>
+<li>One subject is handled at a time: what happens to one thing comes in order. Do not wait on another subject's delivery inside a handler.</li>
+</ul>
+<h2 id="bounding-what-you-store">Bounding what you store</h2>
+<p>Your volume is 1 GiB, and nothing frees it for you.</p>
+<ul>
+<li>Decide what you keep and for how long, and remove the oldest yourself. The query service keeps 30 days and at most 384 MiB; the NATS stream holds at most 768 MiB and drops its oldest.</li>
+<li>Leave room for your database's own files, and do not spill to disk.</li>
+<li>If a write fails for want of room, make room in that place, by your rule, and try again. Do not delete anything for any other error.</li>
+<li>Bound every answer you give and every value in it.</li>
+</ul>
+<h2 id="a-published-port-or-a-page">A published port, or a page</h2>
+<p>A port of this computer is open to every program on it: other users' programs, any container a person runs with no port of its own, and any web page a browser has open, which can send requests to <code>127.0.0.1</code>.</p>
+<ul>
+<li>Require a credential for anything that is not public. Have a person set it as a secret (<code>keg system secret &lt;name&gt; &lt;NAME&gt;</code>), compare it in constant time, and never write it to your log or your page.</li>
+<li>Check <code>Host</code>. Answer only <code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code> and names under <code>.keg.localhost</code>, so a site that points its own name here cannot read you. <code>hostAllowed(host)</code> in the node client does this.</li>
+<li>Refuse requests another site's page made. Take what changes or reads data as a <code>POST</code> with a header of your own (the query service asks for <code>X-Keg-Query: 1</code>), which a page cannot send without asking the browser first, and refuse a request whose <code>Sec-Fetch-Site</code> is <code>cross-site</code> or <code>same-site</code>.</li>
+<li>Ask for a credential for anything that carries an app's content, of a page and a program alike. An <code>Origin</code> stops browsers, not programs: a program may send any, so it is never a credential.</li>
+<li>Never hand a credential that spans an app's organizations to a browser. The app's token (<code>token = true</code> on the bind, then <code>token</code> in the binding) reads every organization's content: take it only from a request no browser made (no <code>Origin</code>, and <code>Sec-Fetch-Site</code> absent or <code>none</code>). A page is answered only with a token for one organization that the app's server made with it for a few minutes (<code>serviceToken</code> of <code>@keg/app/service</code>; the form is in <code>docs/PROTOCOL.md</code>): check its mac in constant time, its expiry and its app, and answer that organization's content alone. The query service keeps each organization's events in a database of its own, so nothing else can be read with one.</li>
+<li>If an app's page must read you, trust it as the app's only by the exact origins the node gives with the app's binding (<code>origins</code>), asked again from time to time, never a name that looks like the app's, and ask it for a token for one organization besides.</li>
+<li>A service whose readers are people, as NATS's are, asks for no token: its readers' credential reads every organization's events, and is for a person who may see all of them (an operator), never for the app's users.</li>
+<li>Let only the service write. The NATS service publishes with a password made at each start, in an account of its own; readers connect with a password a person sets, in an account of theirs, and can read but not publish.</li>
+</ul>
+<h2 id="install-look-remove">Install, look, remove</h2>
+<pre class="sh"><code>keg system builds on                  # once, if it is built from its folder
+keg system install ./tally            # asks each item; or --allow ID, --allow all
+keg system secret tally TALLY_KEY     # each secret it reads
+keg system start tally
+keg system ls                         # what it was allowed, and how it is
+keg system decline tally              # stop offering what was left out
+keg events --type tally.counted       # what it wrote
+keg events timers                     # what it set
+keg system rm tally                   # keeps its volume
+keg system rm tally --data            # and its volume</code></pre>
+<p>The console's Keg services page does the same: "Install from a folder…" shows each ask, what is approved, and what is not set yet, and sets a secret in a password field (sent to the node, and never shown again); "Stop asking" stops offering what a person left out, until the service is installed again with different asks (the node compares the manifest installed, not its folder; installing it again still asks); Events shows its deliveries, what they returned, and its timers.</p>
+<h2 id="checklist">Checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Images named by digest, in the manifest or the <code>Dockerfile</code>.</label></li>
+<li><label><input type="checkbox" /><code>npm ci --ignore-scripts</code> from a lock file; <code>.dockerignore</code> keeps out <code>node_modules</code> and tests.</label></li>
+<li><label><input type="checkbox" />Runs as a user that is not root.</label></li>
+<li><label><input type="checkbox" />Asks for nothing it can do without, and works with less.</label></li>
+<li><label><input type="checkbox" />Handles each event twice safely, keyed by its <code>id</code>.</label></li>
+<li><label><input type="checkbox" />Finishes only after its work is durable; finishes, saying why, what it can never keep.</label></li>
+<li><label><input type="checkbox" />Bounds what it keeps, by age and size, and every answer it gives.</label></li>
+<li><label><input type="checkbox" />Validates what it is told before it stores it, and finishes, saying why, what it never could store.</label></li>
+<li><label><input type="checkbox" />Never removes what it keeps for an error that is not want of room.</label></li>
+<li><label><input type="checkbox" />A broker or a server of its own: limits readers' consumers, subscriptions and connections, and keeps a way in for itself.</label></li>
+<li><label><input type="checkbox" />Anything you listen on can be reached by a coding agent's machine: require a credential on every port. Work machines, machines with no port of their own and <code>keg run</code> without ports share the node's network, and reach every installed service's listening ports on its own address, whatever it published; only your credential keeps them out. (Not built yet: work machines and port-less containers on a bridge of their own, with an opening for each place they may reach.)</label></li>
+<li><label><input type="checkbox" />A port or page: a credential a person sets, compared in constant time, never logged.</label></li>
+<li><label><input type="checkbox" />A port or page: <code>Host</code> checked; cross-site requests refused; a <code>POST</code> with a header of its own for what reads or changes data.</label></li>
+<li><label><input type="checkbox" />Asks for a credential for an app's content, of pages and programs alike; trusts an app's page only by the binding's <code>origins</code>, and asks it for a credential too.</label></li>
+<li><label><input type="checkbox" />Never hands a credential that spans an app's organizations to a browser: a page reads with a token scoped to one organization and a few minutes, and is answered that organization's content alone.</label></li>
+<li><label><input type="checkbox" />Asks for a token for the app (<code>token = true</code>) only if the app's servers need one.</label></li>
+<li><label><input type="checkbox" />Waits as told on 429.</label></li>
+<li><label><input type="checkbox" />Treats what it is told by apps and other services as content, not as commands: it can be anything anyone wrote.</label></li>
+<li><label><input type="checkbox" />If it runs queries or code it was given, allows only what it means to (the query service allows one read and a short list of functions).</label></li>
+</ul>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

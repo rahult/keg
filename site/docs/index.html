@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Getting started with Keg · Keg docs</title>
+<meta name="description" content="Getting started with Keg: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Getting started</summary>
+<h2>Start</h2>
+<a href="./" aria-current="page">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="write-a-service">Write a service</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="getting-started-with-keg">Getting started with Keg</h1>
+<p>Keg runs containers, and lets you build and ship software on them. This page takes you from installing it to a release that waits for your approval.</p>
+<h2 id="install">Install</h2>
+<p><strong>On a Mac</strong> (Apple silicon, macOS 15 or later): download <a href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Keg.dmg</a> and drag Keg to Applications. The app has the <code>keg</code> command and the Linux machine inside it; nothing else needs installing. Open it, press <strong>Start Keg</strong>, and in <strong>Settings ▸ General</strong> choose <strong>Install the keg Command</strong> to use it in a terminal. Or, with Homebrew:</p>
+<pre class="sh"><code>brew tap rahult/keg https://github.com/rahult/keg
+brew install --cask rahult/keg/keg</code></pre>
+<p><strong>On Linux</strong> (cgroup v2, root, <code>nsenter</code>, <code>ip</code> from iproute2, and <code>iptables</code> or <code>nft</code>): download the archive for your processor from the <a href="https://github.com/rahult/keg/releases/latest">latest release</a>, <code>keg-VERSION-linux-x86_64.tar.gz</code> or <code>keg-VERSION-linux-aarch64.tar.gz</code>, and put the three programs in it on the PATH:</p>
+<pre class="sh"><code>tar -xzf keg-0.15.14-linux-x86_64.tar.gz
+sudo install -m 755 bin/keg bin/kegd bin/keg-agent /usr/local/bin/</code></pre>
+<p>Then run the daemon. Where the system uses systemd, as a service that keeps it running:</p>
+<pre class="ini"><code># /etc/systemd/system/kegd.service
+[Unit]
+Description=Keg: containers, services and the changes between them
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/kegd --names 127.0.0.1:7380 --names-tls 127.0.0.1:7443
+Restart=always
+RestartSec=1
+# Restarting the daemon leaves running containers running.
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre class="sh"><code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now kegd
+sudo keg run -a --rm alpine:3.20 echo hello</code></pre>
+<p>Without systemd, start it yourself: <code>sudo kegd --names 127.0.0.1:7380 --names-tls 127.0.0.1:7443 &amp;</code>. To run services from outside (below), a Linux node also needs loop devices and <code>mkfs.ext4</code> (the e2fsprogs package).</p>
+<p><strong>On Windows</strong>, Keg runs in WSL2, which is Linux: install it there the same way. Turn systemd on in <code>/etc/wsl.conf</code> (<code>[boot]</code> then <code>systemd=true</code>) for the daemon to start by itself. <code>keg ui</code> in WSL opens the console in your Windows browser.</p>
+<h2 id="run-a-container">Run a container</h2>
+<pre class="sh"><code>keg run -it --rm alpine:3.20                 # a shell in a new container
+keg run --name web -p 8080:80 nginx:1.27     # then open http://web.keg.localhost
+keg logs -f web
+keg compose up                               # the compose.yaml in this folder
+keg docker use                               # point docker and docker compose at Keg
+keg machine create dev &amp;&amp; keg machine shell dev   # a Linux system to work in, kept until removed</code></pre>
+<p>Anything with a port opens by name: <code>web.keg.localhost</code> for a container called <code>web</code>. On a Mac the Linux machine starts when a command needs it and sleeps when nothing is running.</p>
+<h2 id="two-modes">Two modes</h2>
+<p>The Mac app and the web console (<code>keg ui</code>, in any browser) have two modes. Switch with the control at the top of the sidebar, or press <strong>M</strong>.</p>
+<ul>
+<li><strong>Containers</strong> is for running containers: containers, Compose projects, images, builds, volumes, networks, machines, Kubernetes and sharing. Its first page is an overview of what runs.</li>
+<li><strong>Builder</strong> has everything, and leads with what you build and ship: <strong>Needs you</strong> (what waits for a person), <strong>Work</strong>, <strong>Apps</strong>, <strong>Keg services</strong> and <strong>Events</strong>, then changes, services and environments.</li>
+</ul>
+<p>A guide in ten steps goes through both: five in Containers (run a container, open it, read its output, stop and start it), and five in Builder (make an example project, deploy it, send a change for approval, approve it, give an agent a brief). Each step says what to run and ticks itself when it sees it done.</p>
+<h2 id="deploy-and-approve">Deploy, and approve</h2>
+<pre class="sh"><code>keg example hello-keg &amp;&amp; cd hello-keg        # a small web service with its keg.yaml, in a new git repository
+keg up                                       # build, release, deploy to `local`
+keg env add staging --policy manual          # an environment that waits for a person
+keg up --env staging                         # a change set for staging, waiting for you
+keg needs                                    # what waits for you
+keg approve 1 --env staging                  # or Approve in the app or the console
+keg rollback hello-keg --env staging         # the release before, if you need it</code></pre>
+<p>A release is built once and moved between environments as the same image, never rebuilt. A change set shows what would change and the checks it passed. Environments on other nodes (a Linux server you run) are added with <code>keg node add</code> and <code>keg env add NAME --node NODE</code>.</p>
+<h2 id="work-given-to-an-agent">Work, given to an agent</h2>
+<p>A piece of work is a brief taken by agents through build, test and ship, on a branch and in a worktree of its own, in a machine of its own. Each stage keeps what it found as evidence. When it is ready it stops at a gate and waits for a person: nothing is merged until you approve.</p>
+<pre class="sh"><code>keg work new --title &quot;Add a version route&quot; --brief &quot;GET /version answers the release number.&quot;
+keg work ls
+keg work show 1                              # the brief, the stages, and the evidence each kept
+keg needs                                    # what waits for you
+keg gate approve 1                           # merged, and deployed if it is a service
+keg work send-back 1 --note &quot;...&quot;            # built again, with what is to be changed
+keg gate reject 1                            # stopped, and nothing merged</code></pre>
+<p>In the app and the console, a piece of work shows its evidence and its diff, with Approve, Send back and Reject at the gate. An agent sees none of this and cannot answer a gate.</p>
+<p>For a coding agent of your own (Claude Code, Codex, Pi), <code>keg agents</code> prints how it gets somewhere to build and run a project, and <code>keg agents --connect claude</code> (or <code>codex</code>, <code>pi</code>) connects it through <code>keg mcp</code>. The daemon holds it to what it was given; it can propose a release, never approve one.</p>
+<h2 id="events">Events</h2>
+<p>Every change the node makes (work, stages, gates, evidence, change sets, services, apps, containers) is written as an event in the same transaction as the change.</p>
+<pre class="sh"><code>keg events                                   # what happened, newest last
+keg events --follow --type work.changed
+keg events failed                            # deliveries to Keg&#39;s services that failed for good
+keg events retry DELIVERY                    # one of those, tried again
+keg events timers</code></pre>
+<p>The app and the console have an Events page, and refresh when something happens.</p>
+<h2 id="apps">Apps</h2>
+<p>A <code>keg.yaml</code> with <code>app:</code> and <code>uses: [data, identity, events, jobs, realtime]</code> gives an app a database of its own in each environment: sign-in, sessions, organizations and members; events and jobs, delivered at least once; and a realtime gateway that sends each subscriber what its user may read. <code>keg app new NAME</code> makes one to start from, <code>keg dev</code> runs it, and <code>keg app ls</code>, <code>show</code>, <code>stop</code> and <code>org</code> look after them.</p>
+<h2 id="keg-services">Keg services</h2>
+<p>Keg runs services of its own on the node, each in a container with a socket and grants of its own: the console, the checks the test stage asks for, and the realtime gateway.</p>
+<pre class="sh"><code>keg system ls                                # each service, and how it is on this node
+keg system install checks                    # one of Keg&#39;s own, by name
+keg system stop checks &amp;&amp; keg system start checks</code></pre>
+<p>A service from outside is a folder with a <code>keg.service.toml</code>. <code>keg system install ./folder</code> asks you about each thing it asks for, in plain words, and it holds only what you allowed. It runs pinned by digest, behind walls: no capabilities, no network but its socket (or the public internet only, if that was asked for and allowed), with memory, processes and disk capped. What such a service may rely on is in <a href="protocol">PROTOCOL.md</a>.</p>
+<p>Building a service from its folder on the node is <strong>off</strong> until a person turns it on with <code>keg system builds on</code>. While it is off, a service that names its image by digest (<code>image = "…@sha256:…"</code>) still installs.</p>
+<h2 id="more">More</h2>
+<ul>
+<li><code>keg license</code> shows the Keg License, under which Keg is free to use.</li>
+<li><a href="reference">Reference</a>: what Keg does, command by command, and its limits.</li>
+<li><a href="protocol">Events protocol</a>: what a Keg service may rely on.</li>
+<li><a href="changelog">Changelog</a>: what changed in each release, and how to upgrade.</li>
+<li>Release notes for 0.10.0.</li>
+</ul>
+<h2 id="a-kubernetes-cluster">A Kubernetes cluster</h2>
+<p>Keg can run one node of Kubernetes (k3s) beside your containers:</p>
+<pre class="sh"><code>keg k8s start
+export KUBECONFIG=~/.keg/k8s/kubeconfig.yaml
+kubectl create namespace keg-guide
+kubectl -n keg-guide create deployment web --image=nginx:1.27-alpine --port=80
+kubectl -n keg-guide expose deployment web --port=80
+kubectl -n keg-guide port-forward service/web 8080:80</code></pre>
+<p>Open <a href="http://localhost:8080">http://localhost:8080</a>. <code>keg k8s start</code> prints what to do next, and <code>keg k8s info</code> prints how to connect at any time. With no kubectl on your computer, <code>keg k8s kubectl ...</code> runs it in the cluster (all but <code>port-forward</code>). An image you built with <code>keg build</code> goes into the cluster with <code>keg k8s load IMAGE</code>. <code>keg k8s stop</code> keeps everything in it; <code>keg k8s delete</code> removes it. <a href="kubernetes">KUBERNETES.md</a> has the rest.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>

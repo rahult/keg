@@ -821,6 +821,78 @@ on, and:
   is passed on to the end of the connection, and no request after it is
   sent on.
 
+### A public service (experimental, `public-services`)
+
+A service whose `keg.yaml` says `public: true` under `run`, and has a
+`port`, is answered to the world by the node's front door at
+`https://SERVICE.<the node's public name>`, from the moment a deploy of
+it is serving and until a deploy whose definition no longer says so. The
+front door ends TLS, with a certificate got for that name as a share's
+is, and passes the connection to the service's port as it is.
+
+- Only on a node started with `--public-domain`, and only while
+  `public-services` is on. Otherwise the line is read and nothing is
+  public.
+- The name is the service's own. If another environment's service has
+  it, or something is shared under it, the environment's name is added
+  (`SERVICE-ENV`); the node's log says which.
+- A service that is not running is not answered. There is no sign-in in
+  front of a public service: it is the service's to ask who is calling.
+
+```yaml
+service: web
+image: example/web
+run:
+  port: 8080
+  public: true
+```
+
+### A member's invitation
+
+`keg node invite NAME --member` issues an invitation for a person who
+uses the node and does not decide who else is let in. Its requests are a
+person's in everything but this: asking for an invitation, the list of
+them or the withdrawal of one, and changing whose node it is
+(`/v1/account`), are refused with `forbidden`. It cannot have a port
+opened at the node for a share. A node keeps at most 200 invitations.
+
+A member's invitation keeps someone from being handed these by the
+node. It is no wall between people: a member runs containers as a person
+does, and Keg's containers are not a sandbox for someone set on getting
+out of one. Do not give one to someone you would not let run a container
+on the node.
+
+### A folder sent to be built (experimental, `remote-builds`)
+
+A node whose processor is not this one's builds what it is sent, since
+what is built here would not run there.
+
+- `PUT /v1/contexts/ID`, the body a gzipped tar of the folder. ID is 32
+  hex characters the sender makes up; one already there is refused. A
+  person's or a member's to send, never an agent's.
+- `POST /v1/services/up` with `"sent": "ID"` builds from that folder, in
+  place of `context`, and removes it when the up ends, however it ends.
+  One never built from is removed after an hour, and all of them when
+  the node starts.
+
+What is taken: files, folders and symbolic links only; no path that is
+absolute or has `..` in it; nothing written through a link; a link only
+up as far as the folder itself and then down, never `..` after a name;
+modes kept to read, write and execute; at most 2 GiB and 200,000
+entries, and never into the last 2 GiB of the node's disk. Anything
+else refuses the whole folder, and nothing of it is left.
+
+A long name, or a note before an entry, is 64 KiB at most, and the whole
+is counted as it is unpacked, so a few bytes sent cannot become more
+than a folder may be.
+
+The sending node sends only what the build reads: the folder that is
+built from, less what the `.dockerignore` there leaves out (never the
+Dockerfile or the ignore file), the `keg.yaml`, and an app's
+`migrations`. Nothing else beside them in the folder is sent. An ignore
+file that is there and cannot be read stops the send. It sends only when
+the other node's processor, as its `GET /v1/ping` says, is not its own.
+
 ### HTTP/2 and gRPC through the names
 
 A service whose `keg.yaml` says `run.protocol: h2c` (its port speaks
