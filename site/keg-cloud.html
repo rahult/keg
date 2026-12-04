@@ -13,20 +13,19 @@
 <meta property="og:image" content="https://runkeg.com/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Run it on your Mac. Ship it when you say. Two kegs joined by a line, with a release waiting between them.">
+<meta property="og:image:alt" content="Keg: Run and build your systems anywhere, beside the Mac app in Builder mode">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 
-<div class="green">
-<header class="top wrap">
+<div class="bar"><header class="top wrap">
   <a class="brand" href="./"><svg viewBox="0 0 54 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="27" cy="9" rx="19" ry="6"/><path d="M8 9C1 24 1 40 8 55c8 7 30 7 38 0 7-15 7-31 0-46M16 26l9 7-9 7M28 43h10"/></svg>Keg</a>
   <nav aria-label="Pages">
     <a class="far" href="./#run">Containers</a>
@@ -35,12 +34,13 @@
     <a href="keg-cloud.html" aria-current="page">Keg Cloud</a>
     <a href="https://docs.runkeg.com/">Docs</a>
   </nav>
-  <a class="btn main" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
-</header>
-<main id="main" class="wrap" style="padding-bottom:var(--gap)">
-  <div class="hero-words">
+  <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
+</header></div>
+<main id="main">
+<div class="wrap">
+  <div class="opening">
     <h1>A server with Keg already on it.</h1>
-    <div class="split" style="align-items:end">
+    <div class="split low">
       <div class="stack">
         <p class="lead">Keg Cloud runs a Linux machine for you, called an instance. You deploy to it from your project's folder, the way you deploy at home.</p>
         <div class="actions">
@@ -54,7 +54,6 @@ keg up --env shop
 <span class="o">https://storefront.shop.runkeg.dev</span></pre>
     </div>
   </div>
-</main>
 </div>
 
 <section class="band" id="now">
@@ -71,17 +70,17 @@ keg up --env shop
         <tr><th scope="row">Instances</th><td data-of="Every account">Use one that a team you are in has</td><td data-of="Early access">Make your own, where it is turned on for your account</td></tr>
       </tbody>
     </table>
-    <div class="stack" style="margin-top:40px">
+    <div class="stack">
       <p class="lead">To make your own instance, write to <a href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">contact@runkeg.com</a> from the address you sign in with, and say what you want to run.</p>
       <div class="actions"><a class="btn" href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">Request early access</a></div>
     </div>
   </div>
 </section>
 
-<section class="band amber">
+<section class="band">
   <div class="wrap">
     <div class="head"><h2>What you can do with an instance</h2></div>
-    <div class="trio" style="margin-top:0">
+    <div class="trio">
       <div>
         <h3>Deploy to it</h3>
         <p>It is an environment like any other. <code>keg up</code> sends your project, and a release you send is applied at once, with no approval step.</p>
@@ -125,7 +124,7 @@ keg up --env shop
       <p class="lead">Only what is here, only from a computer you signed in, and only until you sign it out.</p>
       <p class="soft">Accounts are still an experimental feature of Keg. Signing in turns it on for that computer. <code>keg account logout</code> takes the computer off your list.</p>
     </div>
-    <dl class="more" style="columns:1">
+    <dl class="more one">
       <div><dt>Told at sign-in, then every five minutes</dt><dd>The computer's name, whether it is a Mac or Linux and its processor, Keg's version, how many containers it has and how many run.</dd></div>
       <div><dt>Never told</dt><dd>What the containers are: no names, no images, no files.</dd></div>
       <div><dt>Without an account</dt><dd>Keg tells Keg Cloud nothing at all, and everything on your own machines works.</dd></div>
@@ -133,17 +132,18 @@ keg up --env shop
   </div>
 </section>
 
-<section class="band dark">
+<section class="band">
   <div class="wrap stack">
     <h2>Start on your own machine</h2>
     <p class="lead">Everything begins with Keg on a Mac or Linux. It is free to use, and you can add Keg Cloud later.</p>
     <div class="actions">
-      <a class="btn" style="background:var(--lager);border-color:var(--lager);color:var(--stout)" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
+      <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
       <a class="btn plain" href="./#install">Install on Linux</a>
     </div>
   </div>
-</section>
-<footer class="foot wrap">
+</section></main>
+
+<footer class="page-end"><div class="foot wrap">
   <div>
     <p class="soft">Copyright © 2026 Rahul Trikha. Free to use under the <a href="https://github.com/rahult/keg/blob/main/LICENSE.md">Keg License</a>.</p>
   </div>
@@ -154,7 +154,7 @@ keg up --env shop
     <a href="https://cloud.runkeg.com/">Sign in to Keg Cloud</a>
     <a href="https://github.com/rahult/keg/issues">Report a problem</a>
   </nav>
-</footer>
+</div></footer>
 
 </body>
 </html>

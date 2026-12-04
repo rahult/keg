@@ -13,20 +13,19 @@
 <meta property="og:image" content="https://runkeg.com/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Run it on your Mac. Ship it when you say. Two kegs joined by a line, with a release waiting between them.">
+<meta property="og:image:alt" content="Keg: Run and build your systems anywhere, beside the Mac app in Builder mode">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 
-<div class="hero" id="hero">
-<header class="top wrap">
+<div class="bar"><header class="top wrap">
   <a class="brand" href="./"><svg viewBox="0 0 54 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="27" cy="9" rx="19" ry="6"/><path d="M8 9C1 24 1 40 8 55c8 7 30 7 38 0 7-15 7-31 0-46M16 26l9 7-9 7M28 43h10"/></svg>Keg</a>
   <nav aria-label="Pages">
     <a class="far" href="#run">Containers</a>
@@ -35,16 +34,17 @@
     <a href="keg-cloud.html">Keg Cloud</a>
     <a href="https://docs.runkeg.com/">Docs</a>
   </nav>
-  <a class="btn main" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
-</header>
-<main id="main" class="wrap">
-  <div class="hero-words">
-    <h1>Run it on your Mac. Ship it when you say.</h1>
-    <div class="hero-side">
+  <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
+</header></div>
+<main id="main">
+<div class="wrap">
+  <div class="opening">
+    <h1>Run and build your systems <em>anywhere.</em></h1>
+    <div class="opening-side">
       <p class="lead">Keg runs your containers, with no Docker underneath. Give a coding agent the work, read what it did, and approve the release for a server you own.</p>
       <div>
         <div class="actions">
-          <a class="btn main" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
+          <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
           <a class="btn plain" href="#install">Install on Linux</a>
         </div>
         <p class="release">Keg 0.15.14 · 3 December 2026 · <a href="https://github.com/rahult/keg/releases/tag/v0.15.14">What is new</a></p>
@@ -52,48 +52,7 @@
     </div>
   </div>
 
-  <section class="line" aria-label="Try approving a release">
-    <div class="keg here">
-      <svg viewBox="0 0 220 262" aria-hidden="true">
-        <clipPath id="c1"><path d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/></clipPath>
-        <path class="inside" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/>
-        <g clip-path="url(#c1)"><g class="beer"><rect x="0" y="66" width="220" height="200"/><path d="M0 52h220v16c-18 12-37-4-55 3s-36 8-55 0-37-6-55 1-37 6-55-3z"/></g></g>
-        <path class="face" d="M72 118l34 26-34 26M118 178h36"/>
-        <ellipse class="shell" cx="110" cy="30" rx="80" ry="22"/>
-        <path class="shell" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202"/>
-      </svg>
-      <p><b>Your Mac</b>storefront, release 5</p>
-    </div>
-    <div class="pipe before" aria-hidden="true"></div>
-    <div class="ask" id="ask">
-      <div aria-live="polite">
-        <p class="state" id="state">Waiting for you</p>
-        <h2 id="what">Release 5 of storefront, to production</h2>
-        <ul id="why">
-          <li>The image check passed.</li>
-          <li>Nothing changes in production until a person approves.</li>
-        </ul>
-      </div>
-      <div class="actions">
-        <button class="btn" id="yes" type="button">Approve and deploy</button>
-        <button class="btn plain" id="no" type="button">Reject</button>
-        <button class="btn plain" id="again" type="button" hidden>Start again</button>
-      </div>
-    </div>
-    <div class="pipe after" aria-hidden="true"></div>
-    <div class="keg there">
-      <svg viewBox="0 0 220 262" aria-hidden="true">
-        <clipPath id="c2"><path d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/></clipPath>
-        <path class="inside" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/>
-        <g clip-path="url(#c2)"><g class="beer"><rect x="0" y="66" width="220" height="200"/><path d="M0 52h220v16c-18 12-37-4-55 3s-36 8-55 0-37-6-55 1-37 6-55-3z"/></g></g>
-        <path class="face" d="M72 118l34 26-34 26M118 178h36"/>
-        <ellipse class="shell" cx="110" cy="30" rx="80" ry="22"/>
-        <path class="shell" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202"/>
-      </svg>
-      <p><b>Your server</b><span id="there">nothing released yet</span></p>
-    </div>
-  </section>
-</main>
+<img class="shot" src="screenshots/containers.png" width="1320" height="860" alt="Containers running in the Keg app for Mac">
 </div>
 
 <section class="band" id="run">
@@ -143,14 +102,14 @@ keg run --name web -p 8080:80 nginx:1.27
   </div>
 </section>
 
-<section class="band dark" id="agents">
+<section class="band" id="agents">
   <div class="wrap">
     <div class="split">
       <div class="stack">
         <h2>Hand an agent the work. Keep the decision.</h2>
         <p class="lead">Write a brief. Agents take it through build, test and ship, on a branch and in a Linux machine of its own, and your folder stays as it is.</p>
         <p class="soft">Each stage keeps what it found. Then the work stops and waits. Approve it and it is merged and deployed. Send it back with a note and it is built again. Or reject it, and nothing is merged.</p>
-<pre class="cmd" style="background:#3a2014" tabindex="0">keg work new --title "Add a version route" \
+<pre class="cmd" tabindex="0">keg work new --title "Add a version route" \
   --brief "GET /version answers the release number."
 keg needs            <span class="c"># what waits for you</span>
 keg gate approve 1</pre>
@@ -233,9 +192,52 @@ keg promote storefront --from local --to production
 keg approve 1 --env production    <span class="c"># or Approve in the app</span>
 keg rollback storefront --env production</pre>
   </div>
+  <div class="wrap">
+  <section class="line" id="approve" aria-label="Try approving a release">
+    <div class="keg here">
+      <svg viewBox="0 0 220 262" aria-hidden="true">
+        <clipPath id="c1"><path d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/></clipPath>
+        <path class="inside" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/>
+        <g clip-path="url(#c1)"><g class="beer"><rect x="0" y="66" width="220" height="200"/><path d="M0 52h220v16c-18 12-37-4-55 3s-36 8-55 0-37-6-55 1-37 6-55-3z"/></g></g>
+        <path class="face" d="M72 118l34 26-34 26M118 178h36"/>
+        <ellipse class="shell" cx="110" cy="30" rx="80" ry="22"/>
+        <path class="shell" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202"/>
+      </svg>
+      <p><b>Your Mac</b>storefront, release 5</p>
+    </div>
+    <div class="pipe before" aria-hidden="true"></div>
+    <div class="ask" id="ask">
+      <div aria-live="polite">
+        <p class="state" id="state">Waiting for you</p>
+        <h3 id="what">Release 5 of storefront, to production</h3>
+        <ul id="why">
+          <li>The image check passed.</li>
+          <li>Nothing changes in production until a person approves.</li>
+        </ul>
+      </div>
+      <div class="actions">
+        <button class="btn" id="yes" type="button">Approve and deploy</button>
+        <button class="btn plain" id="no" type="button">Reject</button>
+        <button class="btn plain" id="again" type="button" hidden>Start again</button>
+      </div>
+    </div>
+    <div class="pipe after" aria-hidden="true"></div>
+    <div class="keg there">
+      <svg viewBox="0 0 220 262" aria-hidden="true">
+        <clipPath id="c2"><path d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/></clipPath>
+        <path class="inside" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/>
+        <g clip-path="url(#c2)"><g class="beer"><rect x="0" y="66" width="220" height="200"/><path d="M0 52h220v16c-18 12-37-4-55 3s-36 8-55 0-37-6-55 1-37 6-55-3z"/></g></g>
+        <path class="face" d="M72 118l34 26-34 26M118 178h36"/>
+        <ellipse class="shell" cx="110" cy="30" rx="80" ry="22"/>
+        <path class="shell" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202"/>
+      </svg>
+      <p><b>Your server</b><span id="there">nothing released yet</span></p>
+    </div>
+  </section>
+  </div>
 </section>
 
-<section class="band green" id="cloud">
+<section class="band" id="cloud">
   <div class="wrap split">
     <div class="stack">
       <h2>No server? Keg Cloud runs one for you.</h2>
@@ -278,7 +280,7 @@ keg up --env shop
   </div>
 </section>
 
-<section class="band" style="padding-top:0" id="more">
+<section class="band" id="more">
   <div class="wrap">
     <div class="head"><h2>Also in the keg</h2></div>
     <dl class="more">
@@ -298,7 +300,7 @@ keg up --env shop
   </div>
 </section>
 
-<section class="band amber" id="install">
+<section class="band" id="install">
   <div class="wrap">
     <div class="head">
       <h2>Free to use. No account, no telemetry.</h2>
@@ -326,8 +328,9 @@ brew install --cask rahult/keg/keg</pre>
       </div>
     </div>
   </div>
-</section>
-<footer class="foot wrap">
+</section></main>
+
+<footer class="page-end"><div class="foot wrap">
   <div>
     <p>Keg 0.15.14 · 3 December 2026</p>
     <p class="soft">Copyright © 2026 Rahul Trikha. Free to use under the <a href="https://github.com/rahult/keg/blob/main/LICENSE.md">Keg License</a>.</p>
@@ -339,19 +342,19 @@ brew install --cask rahult/keg/keg</pre>
     <a href="https://cloud.runkeg.com/">Sign in to Keg Cloud</a>
     <a href="https://github.com/rahult/keg/issues">Report a problem</a>
   </nav>
-</footer>
+</div></footer>
 
 <script>
-// The release in the hero: approve it, reject it, start again.
+// The release to approve: approve it, reject it, start again.
 (() => {
-  const $ = (id) => document.getElementById(id), hero = $("hero");
+  const $ = (id) => document.getElementById(id), line = $("approve");
   const say = (state, what, lines, there) => {
     $("state").textContent = state; $("what").textContent = what; $("there").textContent = there;
     $("why").replaceChildren(...lines.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
   };
   const first = ["Waiting for you", $("what").textContent, [...$("why").children].map((li) => li.textContent), $("there").textContent];
   const settle = (cls) => {
-    hero.classList.remove("out", "no"); if (cls) hero.classList.add(cls);
+    line.classList.remove("out", "no"); if (cls) line.classList.add(cls);
     $("yes").hidden = $("no").hidden = !!cls; $("again").hidden = !cls;
     (cls ? $("again") : $("yes")).focus({ preventScroll: true });
   };
