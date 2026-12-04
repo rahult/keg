@@ -61,7 +61,7 @@ The Mac app and the web console (`keg ui`, in any browser) have two modes, and a
 - [The Keg skill for coding agents](docs/AGENT-SKILL.md).
 - [Writing a service](docs/WRITE-A-SERVICE.md), with two to read and copy in [`extensions/`](extensions/): NATS and a query service.
 - [The vault](docs/VAULT.md), [Kubernetes](docs/KUBERNETES.md), and [workspaces and the connector door](docs/WORKSPACES.md) for a chat app on your own server.
-- Release notes for [0.14.0](docs/releases/notes-0.14.0.md), [0.13.0](docs/releases/notes-0.13.0.md), [0.12.1](docs/releases/notes-0.12.1.md), [0.12.0](docs/releases/notes-0.12.0.md), [0.11.1](docs/releases/notes-0.11.1.md) and [0.11.0](docs/releases/notes-0.11.0.md).
+- [Latest release notes](https://github.com/rahult/keg/releases/latest) and [all releases](https://github.com/rahult/keg/releases).
 
 ## This repository
 
