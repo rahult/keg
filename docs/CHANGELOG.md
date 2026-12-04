@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+## [0.15.15] — 2026-12-04
+
+### Fixed
+- **A service that names an image is deployed from an Apple silicon Mac to an x86 node**, and the other way. This node fetched the image for its own processor and sent it, which the other node could not run ("no image for platform linux/amd64"). The other node is now handed the definition and fetches the image for itself, as it already builds what is built from a folder.
+- **Mac app: Stop asks first.** Stop in the sidebar, and Stop Keg in the menu bar, stopped Keg and every container in it at one press. Each now says how many containers stop, and Return keeps Keg running.
+- **Who approves is said only where it is known.** For an environment on another node, whose rule is that node's, the console's Changes and Services and the Mac app's Environments said a person approves, also where changes were applied automatically.
+- **Roll back is in view in the console's Services.** The map beside the table pushed it, and the container, past the edge at ordinary window sizes. The table has the full width, the map is a switch away (List, Map), and environments with nothing in them are one short list.
+- **Mac app: no reading is not shown as zero.** Until a container's first reading, its charts said 0.0%, 0 bytes and 0 processes. They say … as the console does.
+- **Mac app: the account menu is whole.** A name that came after the window was drawn was cut off at its edge.
+- **Console: small text is dark enough to read.** Times, chart labels and notes were 3.25:1 on white; they are over 4.5:1, in light and dark.
+- **A build's secrets are names, or the definition is refused.** `build.secrets` in a `keg.yaml`, which an agent may have written, could name an entry with shell commands in it, and Needs you then showed a `keg vault grant` command with them to copy. Such a definition is refused, and one already waiting is not listed.
+- **Console: Needs you opens when a service waits for something of the vault.** It is listed with the way to the vault.
+
+### Changed
+- **Home leads with what is waiting**, by name and with the way to each, in the console and the Mac app, then the services deployed. The guide leads only until the node runs something of yours; then it is one line at the end of the page, opened with a press.
+- **The console has a Settings page**, in both modes: the account, how a Mac's VM rests, building add-ons from folders, and what is experimental, each a switch with what it does under it. They were at the foot of Keg services.
+- **Keg services are called Add-ons** in the console and the Mac app, as one row away was Services. `keg system` is as it was. One not installed says what it asks for in sentences in the console too.
+- **Builder's Run group starts folded**, in both. One you opened or folded yourself stays as you left it.
+- **The console's main action is filled**, one to a page.
+- **A change is approved beside what it is about**, in the Mac app and the console: the question is first in the change, not in the toolbar, and what waits is first in the list. It says whether a release is replaced, and promises a rollback only where there is an earlier one. Reject asks first in the Mac app too.
+- **`NodeInfo` has `network`**, a node's address on Keg's private network (`https://100.64.x.y:port`), taken only in 100.64.0.0/10. A node without one is dialled as before. See docs/PROTOCOL.md.
+
+### Experimental
+- **`private-network`: a person's own Keg on Keg's private network.** Where Keg Cloud says an instance is on the network, `keg cloud connect` turns the feature on, has this node join the network once (`PUT /v1/network`, with what Keg Cloud gives), and keeps the instance's address there with the node. The node then dials it there first, through Tailscale's client run in userspace (refusing anything inbound, offering no proxy, reached by kegd alone through its socket in a folder only root can open; it keeps one port of its own for the network's nodes, which answers nothing else), and at the public address, once, when no connection is made there or what answers there is not the instance; an address found to be another node's is forgotten. The client is fetched from Tailscale and checked against the hash Keg Cloud gives before anything of it is unpacked or run; the key to join with is never kept or logged. Where the node cannot join, an instance open on its public port is connected as before, and one that is not fails, saying why. `GET /v1/network` says whether the node is on it; `DELETE /v1/network`, or turning the feature off, logs out and forgets it. Tried only in the tests, with a pretend client. See docs/EXPERIMENTAL.md.
+
 ## [0.15.14] — 2026-12-03
 
 ### Changed

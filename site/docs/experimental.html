@@ -87,7 +87,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 keg settings experimental on accounts  # turn one on: a person&#39;s to do
 keg settings experimental off accounts # turn it off: what it made is kept
 keg settings experimental on all       # every one, each after what it needs; `off all` turns every one off</code></pre>
-<p>The console has them on its Keg services page, under Experimental features, with Turn all on…; the Mac app in Settings, under Experimental, with All Experimental Features at the top. An agent can read which are on (<code>keg agents</code> says which are off) but cannot turn one on.</p>
+<p>The console has them on its Settings page, under Experimental, with Turn all on…; the Mac app in Settings, under Experimental, with All Experimental Features at the top. An agent can read which are on (<code>keg agents</code> says which are off) but cannot turn one on.</p>
 <p>A refusal of one that is off says so, the same everywhere:</p>
 <pre><code>accounts is experimental and off on this node: a person turns it on with `keg settings experimental on accounts` or in Settings › Experimental</code></pre>
 <h2 id="the-features">The features</h2>
@@ -103,6 +103,11 @@ keg settings experimental on all       # every one, each after what it needs; `o
 <tr>
 <td><code>accounts</code></td>
 <td>Sign in to a Keg account in a browser (<code>keg account login</code>, or Sign In in the Mac app's settings), ask who is signed in (<code>keg account whoami</code>) and sign out. The node checks the sign-in itself, keeps who its owner is, and is listed with the account's other nodes at cloud.runkeg.com, which it tells every five minutes that it is there (its name, version and how many containers it has; nothing of what they are). The console and the Mac app show who is signed in. An account is optional, and nothing is allowed or refused by it yet. Also <code>keg cloud new [NAME]</code> and <code>keg cloud rm NAME</code>, which make and remove an instance of your own at Keg Cloud where it has turned that on for the account; <code>keg cloud ls</code> and <code>keg cloud connect NAME</code>, for an instance Keg Cloud runs for the account, whose way in is good for a week and asked for again by <code>keg up</code>; and <code>keg cloud adopt</code>, by which a node made for an account takes its owner once. See KEG-CLOUD.md.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>private-network</code></td>
+<td>Keg's private network (new in 0.15.15). Where Keg Cloud says an instance is on it, <code>keg cloud connect</code> turns this on, has the node join the network once, and the node then reaches that instance there first, and at its public address only when no connection can be made there. Tailscale's client is fetched from Tailscale, checked against the hash Keg Cloud gives before anything of it is unpacked or run, and run in userspace, refusing anything inbound and offering no proxy: nothing can dial the network through it but kegd, through its socket in a folder only root can open, and containers, agents' machines and <code>keg --node-url</code> have none of it. It keeps one port of its own open, for the network's own nodes, which answers nothing to anything else, and with shields up nothing to them either; on a Linux server that port is reachable from wherever the server's firewall lets it be. A renewal of an instance's way in before <code>keg up</code> never joins the network. Turned off, the node logs out, stops the client and forgets its state, which no other feature does: joining again takes <code>keg cloud connect</code>. See <a href="protocol#kegs-private-network-experimental-private-network">PROTOCOL.md</a>.</td>
 <td></td>
 </tr>
 </tbody>
@@ -199,10 +204,10 @@ keg settings sleep deep on         # the VM is powered off while nothing runs</c
 <li><strong>quiet</strong> (was <code>quiet-sleep</code>): the VM sleeps after its idle minute even with containers running, when none has used the processor in that minute; a connection to any of them wakes it. A container that does something on a timer of its own does it late.</li>
 <li><strong>deep</strong> (was <code>deep-sleep</code>): the VM is powered off after its idle minute when nothing runs at all, and holds none of the Mac's memory; the next command starts it again in about a quarter of a second. What was only in its memory is gone at the next start.</li>
 </ul>
-<p>They are in the Mac app's Settings, under General, and on the console's Keg services page. <code>GET</code> and <code>PUT /v1/system/settings</code> carry them as <code>quiet_sleep</code> and <code>deep_sleep</code>.</p>
+<p>They are in the Mac app's Settings, under General, and on the console's Settings page. <code>GET</code> and <code>PUT /v1/system/settings</code> carry them as <code>quiet_sleep</code> and <code>deep_sleep</code>.</p>
 <h2 id="turning-one-on-and-off">Turning one on and off</h2>
 <ul>
-<li>Turned off, a feature stops and keeps what it made. Turned on again, it is as it was.</li>
+<li>Turned off, a feature stops and keeps what it made. Turned on again, it is as it was. <code>private-network</code> is the exception: off, the node leaves the network and keeps nothing of it but the client's programs.</li>
 <li>A feature that needs another is turned on only once that one is, and turning one off turns off what needs it too, and says so.</li>
 </ul>
 <h2 id="how-a-feature-stops-being-experimental">How a feature stops being experimental</h2>

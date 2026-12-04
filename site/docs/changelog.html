@@ -83,8 +83,35 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <main>
 <h1 id="changelog">Changelog</h1>
 <h2 id="unreleased">[Unreleased]</h2>
-<h2 id="01514--2026-12-03">[0.15.14] — 2026-12-03</h2>
+<h2 id="01515--2026-12-04">[0.15.15] — 2026-12-04</h2>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>A service that names an image is deployed from an Apple silicon Mac to an x86 node</strong>, and the other way. This node fetched the image for its own processor and sent it, which the other node could not run ("no image for platform linux/amd64"). The other node is now handed the definition and fetches the image for itself, as it already builds what is built from a folder.</li>
+<li><strong>Mac app: Stop asks first.</strong> Stop in the sidebar, and Stop Keg in the menu bar, stopped Keg and every container in it at one press. Each now says how many containers stop, and Return keeps Keg running.</li>
+<li><strong>Who approves is said only where it is known.</strong> For an environment on another node, whose rule is that node's, the console's Changes and Services and the Mac app's Environments said a person approves, also where changes were applied automatically.</li>
+<li><strong>Roll back is in view in the console's Services.</strong> The map beside the table pushed it, and the container, past the edge at ordinary window sizes. The table has the full width, the map is a switch away (List, Map), and environments with nothing in them are one short list.</li>
+<li><strong>Mac app: no reading is not shown as zero.</strong> Until a container's first reading, its charts said 0.0%, 0 bytes and 0 processes. They say … as the console does.</li>
+<li><strong>Mac app: the account menu is whole.</strong> A name that came after the window was drawn was cut off at its edge.</li>
+<li><strong>Console: small text is dark enough to read.</strong> Times, chart labels and notes were 3.25:1 on white; they are over 4.5:1, in light and dark.</li>
+<li><strong>A build's secrets are names, or the definition is refused.</strong> <code>build.secrets</code> in a <code>keg.yaml</code>, which an agent may have written, could name an entry with shell commands in it, and Needs you then showed a <code>keg vault grant</code> command with them to copy. Such a definition is refused, and one already waiting is not listed.</li>
+<li><strong>Console: Needs you opens when a service waits for something of the vault.</strong> It is listed with the way to the vault.</li>
+</ul>
 <h3 id="changed">Changed</h3>
+<ul>
+<li><strong>Home leads with what is waiting</strong>, by name and with the way to each, in the console and the Mac app, then the services deployed. The guide leads only until the node runs something of yours; then it is one line at the end of the page, opened with a press.</li>
+<li><strong>The console has a Settings page</strong>, in both modes: the account, how a Mac's VM rests, building add-ons from folders, and what is experimental, each a switch with what it does under it. They were at the foot of Keg services.</li>
+<li><strong>Keg services are called Add-ons</strong> in the console and the Mac app, as one row away was Services. <code>keg system</code> is as it was. One not installed says what it asks for in sentences in the console too.</li>
+<li><strong>Builder's Run group starts folded</strong>, in both. One you opened or folded yourself stays as you left it.</li>
+<li><strong>The console's main action is filled</strong>, one to a page.</li>
+<li><strong>A change is approved beside what it is about</strong>, in the Mac app and the console: the question is first in the change, not in the toolbar, and what waits is first in the list. It says whether a release is replaced, and promises a rollback only where there is an earlier one. Reject asks first in the Mac app too.</li>
+<li><strong><code>NodeInfo</code> has <code>network</code></strong>, a node's address on Keg's private network (<code>https://100.64.x.y:port</code>), taken only in 100.64.0.0/10. A node without one is dialled as before. See docs/PROTOCOL.md.</li>
+</ul>
+<h3 id="experimental">Experimental</h3>
+<ul>
+<li><strong><code>private-network</code>: a person's own Keg on Keg's private network.</strong> Where Keg Cloud says an instance is on the network, <code>keg cloud connect</code> turns the feature on, has this node join the network once (<code>PUT /v1/network</code>, with what Keg Cloud gives), and keeps the instance's address there with the node. The node then dials it there first, through Tailscale's client run in userspace (refusing anything inbound, offering no proxy, reached by kegd alone through its socket in a folder only root can open; it keeps one port of its own for the network's nodes, which answers nothing else), and at the public address, once, when no connection is made there or what answers there is not the instance; an address found to be another node's is forgotten. The client is fetched from Tailscale and checked against the hash Keg Cloud gives before anything of it is unpacked or run; the key to join with is never kept or logged. Where the node cannot join, an instance open on its public port is connected as before, and one that is not fails, saying why. <code>GET /v1/network</code> says whether the node is on it; <code>DELETE /v1/network</code>, or turning the feature off, logs out and forgets it. Tried only in the tests, with a pretend client. See docs/EXPERIMENTAL.md.</li>
+</ul>
+<h2 id="01514--2026-12-03">[0.15.14] — 2026-12-03</h2>
+<h3 id="changed-1">Changed</h3>
 <ul>
 <li><strong>What was experimental is part of Keg.</strong> Workspaces, the connector door, previews, a workspace's git remotes, the SSH door, <code>keg setup server</code>, model providers of your own, the vault's uses by hand, mail and its sender's verdict, webhooks, an organisation's tools, member roles, <code>keg app check</code>, self-hosting, public services and building on the node a service runs on (<code>remote-builds</code>) are on on every node, with nothing to turn, and their commands and pages are there for everyone. None does anything until it is used. <code>keg settings experimental on NAME</code> for one of them says so and changes nothing; <code>off</code> is refused. Only <code>accounts</code> is experimental still. A node where a person had turned one of them off keeps it off, listed, until they turn it on. See docs/EXPERIMENTAL.md.</li>
 <li><strong>How a Mac's VM sleeps is two ordinary settings</strong>, where <code>quiet-sleep</code> and <code>deep-sleep</code> were experimental: <code>keg settings sleep quiet|deep on|off</code>, the Mac app's Settings under General, and the console's Keg services page. Each is as the node had it, off unless you turned it on.</li>
@@ -96,7 +123,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Volumes say their size</strong>, in <code>GET /v1/volumes</code> (<code>size</code>, measured at most once a minute), the Mac app and the console; and pressing a volume or a network shows it in full under its list.</li>
 <li><strong>The sidebar shows the disk beside the memory</strong>, in the Mac app and the console.</li>
 </ul>
-<h3 id="fixed">Fixed</h3>
+<h3 id="fixed-1">Fixed</h3>
 <ul>
 <li><strong>Removing unused images no longer stops at one a release still needs.</strong> A name a release or a machine is held to was listed as unused, the node refused to remove it ("is the name a release or a machine is held to"), and the Mac app stopped there, leaving the rest. The node now says which names are held (<code>held</code> on each image), the console and the Mac app count them as in use and do not offer to remove them, and a removal of several carries on past one that is refused.</li>
 <li><strong>Mac app: Share in Sharing opens its sheet.</strong> It did nothing. With no other node, or nothing running that has a port, the sheet now says so, where the button was greyed out.</li>
@@ -105,25 +132,25 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong><code>keg cloud connect</code> leaves what is yours.</strong> An instance named after an environment or a node you already have (<code>production</code>, <code>local</code>, another server) is refused, where connecting it replaced yours.</li>
 <li><strong>Keg Cloud: an instance that can no longer be connected says so</strong>, in red, on its panel and on the list, with the one thing to do (replace it), where it showed commands that were refused.</li>
 </ul>
-<h3 id="experimental">Experimental</h3>
+<h3 id="experimental-1">Experimental</h3>
 <ul>
 <li><strong><code>accounts</code>: who is signed in is shown, and your instances are in Keg.</strong> The console (<code>keg ui</code>) and the Mac app show who is signed in in the corner of the window, with signing in and out and a way to Keg Cloud. A new Cloud section lists the instances Keg Cloud runs for your account and your teams, with their state: one press connects an instance as a node and an environment here (what <code>keg cloud connect</code> does), another opens Keg's console for it. An instance that can no longer be connected says so. On the command line, <code>keg cloud ls --json</code> lists them for a program, and <code>keg cloud console NAME</code> opens an instance's console.</li>
 </ul>
 <h2 id="01513--2026-12-03">[0.15.13] — 2026-12-03</h2>
-<h3 id="experimental-1">Experimental</h3>
+<h3 id="experimental-2">Experimental</h3>
 <ul>
 <li><strong><code>remote-builds</code>: a service is built on the node it runs on, when that node's processor is not this one's.</strong> <code>keg up --env NAME</code>, where NAME lives on another node with another processor (an Apple silicon Mac to an x86 server), sends the folder there; that node builds it and deploys it. The same command and the same keg.yaml. What the folder's <code>.dockerignore</code> leaves out is not sent. The same processor: built here and the image sent, as before. Turned on at both nodes. The whole folder is sent each time, up to 2 GiB and 200,000 files; a build that is handed secrets from the vault is built on this node only; a link that points out of the folder is refused by the other node.</li>
 </ul>
-<h3 id="changed-1">Changed</h3>
+<h3 id="changed-2">Changed</h3>
 <ul>
 <li><strong>Keg Cloud: x86 instances.</strong> A plan can be met by the x86 machine of its size where no ARM one is to be had. Offered only where Keg Cloud is told to offer it and with a Keg that builds what it is sent (this release); the ARM machine is made where both are in stock. See docs/KEG-CLOUD.md.</li>
 </ul>
 <h2 id="01512--2026-12-02">[0.15.12] — 2026-12-02</h2>
-<h3 id="fixed-1">Fixed</h3>
+<h3 id="fixed-2">Fixed</h3>
 <ul>
 <li><strong>A program that is not root can open its own output again by name</strong>, as it can on Docker: an image like <code>nginxinc/nginx-unprivileged</code>, whose logs are links to <code>/dev/stderr</code>, was refused ("Permission denied") and ended as it started. Its output now goes through a pipe that is its user's; the node's own file of the log stays root's.</li>
 </ul>
-<h3 id="changed-2">Changed</h3>
+<h3 id="changed-3">Changed</h3>
 <ul>
 <li><strong>An image mirror on the node's own machine is reached without TLS</strong>: <code>KEG_DOCKER_MIRROR=127.0.0.1:5000</code> (or <code>localhost</code>) names a cache kept beside the node, as a registry on this machine already is. Any other mirror is reached over TLS as before, and what arrives is checked against its digest either way.</li>
 </ul>
@@ -141,7 +168,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Public services (experimental, <code>public-services</code>)</strong>: a service whose definition says <code>public: true</code> under <code>run</code> is answered to the world over HTTPS at a name of its own under the node's public name (<code>https://SERVICE.&lt;node's name&gt;</code>), from its deploy there until a deploy that no longer says so. Only on a node started with <code>--public-domain</code>; the certificate is got as a share's is. Nothing is public that does not say so.</li>
 <li><strong>A member's invitation</strong>: <code>keg node invite NAME --member</code> issues a person's invitation that cannot issue, list or withdraw invitations, or change whose node it is or how it is set. For someone who uses a node that another decides who is let in to; not a wall, since a member still runs containers. <code>keg node invitations</code> says which are a member's.</li>
 </ul>
-<h3 id="changed-3">Changed</h3>
+<h3 id="changed-4">Changed</h3>
 <ul>
 <li><strong>A node keeps at most 200 invitations.</strong> The next <code>keg node invite</code> is refused until one is withdrawn, so that the list of them can always be read by whoever must decide which to withdraw.</li>
 <li><strong>Keg Cloud: teams.</strong> An instance is for an account or a team. A team's members connect to its instances, each by a way in of their own (a member's, on an instance made with this release), its admins stop and start them, and when someone is taken out of the team every way in is withdrawn within minutes and those who remain connect again. Who is an admin of Keg Cloud is said at Clerk. See docs/KEG-CLOUD.md.</li>
@@ -164,30 +191,30 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Keg accounts (experimental, <code>accounts</code>)</strong>: <code>keg account login</code> signs the command line in to a Keg account in a browser; <code>keg account whoami</code> says who is signed in, as Keg Cloud's server confirms it; <code>keg account logout</code> signs out. An account is optional. The sign-in is kept in <code>~/.keg/account.json</code>, readable by its owner alone, and no password is seen by Keg. The site is at runkeg.com, accounts at cloud.runkeg.com; the app's update address and the cask name runkeg.com from this release (earlier copies keep asking keg.rahultrikha.com, which still answers). See docs/KEG-CLOUD.md.</li>
 <li><strong>Self-host (experimental, <code>self-host</code>)</strong>: a list of open source apps to run on your own node, in the Mac app, in the console (Containers mode in both) and as <code>keg selfhost</code>. Seven to begin with (Vaultwarden, AFFiNE, Super Productivity, Memos, Uptime Kuma, Excalidraw, Actual Budget); each is installed with one press, given a port and its secrets by the node, and opened at <code>NAME.keg.localhost</code>. An app is a recipe, a Compose file with an <code>x-keg</code> block; a registry is a list of recipes at an https address (<code>keg selfhost registry add</code>), and a recipe of your own is installed with <code>keg selfhost install -f</code>. A recipe names images and builds nothing, mounts only volumes of its own, and reads only its own settings. Installed apps start again with the node. <code>Scripts/selfhost-registry.py</code> makes a registry to publish from a folder of recipes. See docs/SELF-HOST.md.</li>
 </ul>
-<h3 id="changed-4">Changed</h3>
+<h3 id="changed-5">Changed</h3>
 <ul>
 <li><strong>Keg's site is runkeg.com.</strong> The app asks <code>runkeg.com/appcast.xml</code> for its updates from this release, and the app's messages, the <code>keg</code> command and the Homebrew cask name runkeg.com. Earlier copies keep asking keg.rahultrikha.com, which answers as before.</li>
 <li><strong>The version on the site and in the install steps</strong> is written by <code>Scripts/stamp-site.sh</code> at each release; it had said 0.15.1 through six releases.</li>
 </ul>
 <h2 id="0157--2026-12-01">[0.15.7] — 2026-12-01</h2>
-<h3 id="changed-5">Changed</h3>
+<h3 id="changed-6">Changed</h3>
 <ul>
 <li><strong>The Mac's VM starts in about 0.22 s</strong> (a quarter of a second in 0.15.6). A stop now closes the data disk, and a disk closed cleanly is not checked again at the next start: that check was 40 ms of every start, because a container starting as the stop was asked for kept a file open and the disk was only ever synced. After a crash, or the VM being killed, it is checked as before. The agent makes the container bridge while it clears the last run's folders, the Mac's folders are shared while the disk mounts, and the helper asks a starting VM for its first connection every 2 ms.</li>
 <li><strong>The Mac's VM is smaller</strong>: its kernel 14.6 MB (15.2 in 0.15.6; the firmware's NVDIMM table, the crypto API's tests of itself at each start and FIPS mode are out of it), and Keg's own programs in it a seventh smaller (kegd 19 MB where it was 22), which is 5.5 MB of memory the VM no longer holds.</li>
 </ul>
-<h3 id="fixed-2">Fixed</h3>
+<h3 id="fixed-3">Fixed</h3>
 <ul>
 <li><strong>The console writes a size under a thousand bytes whole</strong>: a container's network rate read "70.07007007007007 bytes/s".</li>
 <li><strong>A stop of the Mac's VM left the data disk's journal open</strong> when a container was starting as it was asked. Nothing was lost (the disk was synced, and the next start replayed the journal), but every start paid for it.</li>
 </ul>
 <h2 id="0156--2026-11-30">[0.15.6] — 2026-11-30</h2>
-<h3 id="fixed-3">Fixed</h3>
+<h3 id="fixed-4">Fixed</h3>
 <ul>
 <li><strong>On a Mac, a command run in a container ran in the VM's own files (0.15.5 only).</strong> <code>keg exec</code>, <code>docker exec</code>, a container's health check and a command in a machine joined the container's processes and network but stood in the Linux machine's own filesystem, with the container's under <code>/newroot</code>: a program only the image has was "not found", a health check that ran one failed and its container was unhealthy, and what such a command wrote went to the machine's memory, not the container. 0.15.5 stopped copying the system at each start and entered it without making it the root of the machine's mounts; it is now moved there first. Containers started with <code>run</code> were not affected. Update, then Stop Keg and Start Keg.</li>
 <li><strong>The Mac app's and the console's memory meter counted what the VM had handed back to macOS as in use (0.15.5 only)</strong>, so an idle VM read as nearly full, in red. What the balloon holds is no longer counted.</li>
 <li><strong>A container cannot open the VM's own kind of socket</strong> (AF_VSOCK), the door between Keg's VM and the Mac: one could reach what the Mac listens on for the VM, such as an SSH agent shared with <code>keg vm start --ssh-agent</code>. Docker's default filter refuses it too. A privileged container, which is root on the node by design, still can.</li>
 </ul>
-<h3 id="changed-6">Changed</h3>
+<h3 id="changed-7">Changed</h3>
 <ul>
 <li><strong>The Mac's VM answers in about a quarter of a second</strong> (0.3 s in 0.15.5): the kernel's waits for a grace period end at once, and kegd listens on the Mac's virtio sockets itself, where a <code>socat</code> was started for every connection (a request through to the node 0.29 ms, from 0.8).</li>
 <li><strong>The Mac's VM's kernel is 15.2 MB</strong> (16.4): network cards, NVDIMM, hotplug and consoles it never has are taken out.</li>
@@ -199,7 +226,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><code>Scripts/check-mac-vm.sh</code>, which a release now passes on a Mac first.</li>
 </ul>
 <h2 id="0155--2026-11-30">[0.15.5] — 2026-11-30</h2>
-<h3 id="changed-7">Changed</h3>
+<h3 id="changed-8">Changed</h3>
 <ul>
 <li><strong>Keg on a Mac is faster and lighter.</strong> Measured on one Mac, with the <code>docker</code> command: <code>docker run --rm alpine true</code> takes about 21 ms (47 before), a container's whole life through the Docker API about 4 ms (61 before), and the VM answers 0.27 s after <code>keg vm start</code> (0.6 to 0.8 s before). What changed: a start no longer waits for the network link of the container before it to be taken away; <code>--network none</code> is a network of its own with only loopback, not a link on the bridge; a container is said to have ended before its files are forced to disk; the node starts without waiting for DHCP; the system is no longer copied at every start. <code>docs/PERFORMANCE.md</code> has every figure, and what was tried and not kept.</li>
 <li><strong>The Mac's VM runs a kernel of Keg's own.</strong> Linux 6.18.35 as kernel.org publishes it, with Kata Containers' configuration and patch, one patch of Keg's, and the hardware a Mac's VM never has taken out: 16 MB where the kernel before was 30. It is built with each release from <code>vm/kernel</code>, and its source, patches and configuration are in the release's GPL source. The system image is packed with LZ4 (<code>initramfs.cpio.lz4</code>).</li>
@@ -211,19 +238,19 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Every experimental feature at once.</strong> <code>keg settings experimental on all</code> (and <code>off all</code>), All Experimental Features in the Mac app's Settings, Turn all on… in the console.</li>
 <li><strong>Sleep while containers are quiet</strong> (experimental, <code>quiet-sleep</code>): the Mac's VM sleeps after its idle minute even with containers running, when none has used the processor or the network in it; a connection to any of them wakes it in a few milliseconds.</li>
 </ul>
-<h3 id="fixed-4">Fixed</h3>
+<h3 id="fixed-5">Fixed</h3>
 <ul>
 <li><strong>Clean Up in the Mac app could do nothing.</strong> In an app that had run for a while the Clean Up… button opened nothing. It no longer opens a sheet at all.</li>
 <li><strong>The Mac's VM could stay awake for minutes with nothing running</strong>: a look the VM's helper takes at the node was counted as work.</li>
 </ul>
 <h2 id="0154--2026-11-30">[0.15.4] — 2026-11-30</h2>
-<h3 id="fixed-5">Fixed</h3>
+<h3 id="fixed-6">Fixed</h3>
 <ul>
 <li><strong>A Mac VM is never started while its disk is being moved.</strong> <code>keg vm disk --path</code> refused a running VM, but a <code>keg vm start</code> (or the app's Start Keg) during the copy booted the VM on the old disk, and what it wrote would have been lost once the move let the old disk go. The move and a start now take the same lock: a start says it is waiting and boots on the moved disk once the move is done, and a move refuses while a start is going.</li>
 <li><strong>The Builds list and a build's steps count alike.</strong> The list counted the steps that add files (RUN, COPY, ADD), a build's steps every step, so one build read "4, 3 from the cache" in the list and "5 ran, 3 from the cache" beside its log. Both now say what the steps that add files came to ("1 ran, 3 from the cache"); the rest (FROM, ENV, WORKDIR, CMD and the like) are drawn and counted as settings, in the console and the Mac app.</li>
 </ul>
 <h2 id="0153--2026-11-30">[0.15.3] — 2026-11-30</h2>
-<h3 id="fixed-6">Fixed</h3>
+<h3 id="fixed-7">Fixed</h3>
 <ul>
 <li><strong>The threads chart and the events strip fill their width once things are quiet.</strong> Each used to run from the oldest thread or event to now, so a burst of work a day ago was squeezed into its first bar. While a thread is still going the chart still runs to now; otherwise it, and the strip, end at the last thing that happened, and say when that was.</li>
 <li><strong>A log line's time is read when its date is written with slashes</strong>, as Go's log, nginx and NATS write it (<code>2026/11/27 09:29:39</code>), in the console and the Mac app; such lines used to be counted as "Earlier".</li>
@@ -242,7 +269,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 </ul></li>
 <li><strong>A build's log says how long each step took:</strong> <code> ---&gt; took 1.2 s</code> after each step's output.</li>
 </ul>
-<h3 id="fixed-7">Fixed</h3>
+<h3 id="fixed-8">Fixed</h3>
 <ul>
 <li>A reply's chunks are put back together as bytes, so a page or a log cut inside a character is no longer garbled.</li>
 <li>The Mac app's Members… button says whose members it opens.</li>
@@ -259,7 +286,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong><code>keg app check [NAME]</code></strong> (experimental <code>app-check</code>) runs a project's check as a piece of work's gate does, with its own database and a fake model, on a read-only copy of the folder, outside a piece of work.</li>
 <li><strong>Agents:</strong> <code>thread.waitFor</code> and <code>thread.listen</code> take <code>match</code>, so a thread waits for the event about its own ticket and nothing else wakes it; a thread's own tools read the event that started or woke it (<code>keg.actor_thread_event</code>); a thread an emitted event starts outlives the emitter, held to its lineage (one budget, at most 100 threads, stopped with its root); <code>keg.actor_thread_agent()</code>; a wait is written on the thread as a <code>wait</code> event, and a wake says who woke it; an agent may ask no model with <code>max_usd 0</code>.</li>
 </ul>
-<h3 id="fixed-8">Fixed</h3>
+<h3 id="fixed-9">Fixed</h3>
 <ul>
 <li><strong>Disks.</strong> A disk path given before a node's first start is used, never replaced by a new file on the internal disk; a start refuses a link to nothing and says why. The Mac's free space is checked (a warning under 10 GB, no start under 2 GB) and shown while the node runs. A node whose disk went read-only or failing says so first among its warnings and takes no new work, rather than answering every write with a raw I/O error.</li>
 <li><strong>Security, from an outside review before release:</strong> a lineage stops whatever its root's state, and only as far as the stopper may read; a job's events count against the lineage of the thread that enqueued it; a feature turned off reaches every app database (numbered tellings, each with a time limit, retried and named to the person if one cannot be told); every invisible character is written out, one to one, and a secret cut by an ask's 200 characters is hidden; at a node with no public name, one sender or a web page cannot stop hook deliveries; <code>KEG_TEST_MAIL_DNS</code> is honoured only by a build for tests; <code>keg app check</code> reads only inside its project and its machines are the node's.</li>
@@ -288,7 +315,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>A workspace may be given the model.</strong> <code>keg workspace model NAME on --usd-per-day N</code> (a person's) gives each new command in it <code>OPENAI_BASE_URL</code>, <code>ANTHROPIC_BASE_URL</code> and a token of its own as the SDKs' key, so an agent framework in a workspace asks the model with nothing set by hand. Its wall allows the node's door at one address and port and nothing else of the node's; it spends as <code>workspace:NAME</code>, held to its own ceiling. <code>off</code>, a stop, and its owner revoked each end it.</li>
 <li><strong>An agent's step through an SDK is counted for its organization.</strong> The compatible endpoints take <code>Keg-Claim</code> as the native path does, sent as one of the SDK's default headers, so per-organization ceilings hold for it too.</li>
 </ul>
-<h3 id="fixed-9">Fixed</h3>
+<h3 id="fixed-10">Fixed</h3>
 <ul>
 <li><strong>Security: <code>keg sandbox</code> is walled to the internet.</strong> It ran on the node's own network, where it reached whatever the node listens on at its loopback (its API, the model's door, a database). An agent's sandbox, and a person's by default, now reach the internet alone; a person who wants the node's network says <code>keg sandbox --host-network</code>.</li>
 <li><strong>Security: a container's wall is never opened to a loopback or link-local address.</strong> <code>egress_allow</code> refuses <code>127.0.0.0/8</code>, <code>169.254.0.0/16</code> (where a cloud server's metadata gives out its credentials), <code>::1</code> and <code>fe80::/10</code>, in a sentence that says why.</li>
@@ -329,7 +356,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong><code>docker load</code>, <code>docker save</code> and <code>docker import</code> work once <code>docker</code> talks to Keg.</strong> They were answered "Keg does not do saving and loading images". An archive is read and written by the same code as <code>keg load</code> and <code>keg save</code> (an OCI layout in a tar, which Docker 25 and later writes; gzipped or not), each layer checked against its digest as it is stored. <code>docker import - NAME &lt; files.tar</code> makes an image of one layer from a tar's files; from an address is not done. One image is saved at a time. An archive or an import is at most 32 GiB.</li>
 <li><strong><code>keg version</code></strong> says this program's version and build, the node's, and whether the two were built from the same sources. <code>keg --version</code> says only this program's.</li>
 </ul>
-<h3 id="changed-8">Changed</h3>
+<h3 id="changed-9">Changed</h3>
 <ul>
 <li>A work's round that ran out of its model allowance part way ends with a commit marked PARTIAL at the tip of its branch, and says the command that raises the limit and <code>keg work retry N</code>.</li>
 <li>An app's database keeps the hash of each capability file applied to it. A file that changed since (possible only between builds, before a release) is refused at the next deploy in a sentence that says what to do, never skipped.</li>
@@ -339,7 +366,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li>A step that threw because the day's model allowance is spent sleeps until it resets, rather than being left ready for ever.</li>
 <li>A <code>changes</code> tool no one approved writes nothing on the thread (it wrote a <code>tool.call</code> and a <code>tool.error</code>).</li>
 </ul>
-<h3 id="fixed-10">Fixed</h3>
+<h3 id="fixed-11">Fixed</h3>
 <ul>
 <li><strong>Security: the connector door, before it is opened to the internet.</strong> From an independent review. A page another site sends your browser to can no longer swap the sign-in you are watching: each sign-in has a waiting page of its own, the browser's cookie is never replaced while it holds one, and a page shows only its own code. Strangers can no longer take every place a sign-in or a registration waits in: they are counted by network (an IPv4 /24, an IPv6 /48; an IPv4 caller seen as an IPv6 address is counted as the IPv4 address it is), sixty sign-ins may wait, each network holds at most three of them, and the last places are kept for networks that hold none. Short of a sign-in that would wait for you, a stranger is answered alike whether the door is open or shut: an app may register either way, which lets nobody in, and a sign-in begins only while it is open. And an app already let in renews its token however many strangers hold the door's connections. <strong>Apps sign in by registering:</strong> the door no longer offers client documents (an app naming itself by a document's address on claude.ai or chatgpt.com, which the node would fetch) unless you turn them on with <code>keg access door --client-documents on</code>, so by default the node fetches no address a stranger chose. Claude, ChatGPT, Claude Code and Grok all register when documents are not offered.</li>
 <li><strong>A tar made on a Mac is imported, loaded and pulled.</strong> <code>docker import</code>, <code>docker load</code>, <code>keg load</code> and every other way an image's layer is unpacked failed on a tar the Mac's own <code>tar</code> wrote ("failed to unpack"), because such a tar names an attribute on every file (<code>com.apple.provenance</code>) that Linux has no place for, and one attribute that could not be written failed the file. Of the attributes a layer names, Keg now writes a file's capabilities (<code>security.capability</code>) and passes over the rest. <strong>Security:</strong> a layer could also name <code>trusted.overlay.*</code> on a file, which is Keg's own to write; it is no longer taken from a layer.</li>
@@ -384,7 +411,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong><code>keg app threads</code>: an app's agents' threads, for the node's person.</strong> <code>keg app threads &lt;app&gt; [--env E] [--failed | --waiting] [--agent A]</code> lists them newest first, with steps, tool calls and spend; <code>keg app threads show &lt;app&gt; &lt;id&gt;</code> shows a thread's events, who wrote each, and its model calls' requests (<code>--json</code> whole); <code>keg app threads stop &lt;app&gt; &lt;id&gt;</code> stops one and its children; <code>keg app threads start &lt;app&gt; &lt;agent&gt; --org &lt;id&gt; --input '{…}'</code> starts one as yourself. Read on a transaction that only reads, with every secret the node holds hidden; every text of a thread is printed escaped (a control, escape, bidi or unseen character written out, each line bounded, a text shown line by line), as work evidence is; agents and services are refused (<code>GET|POST /v1/apps/&lt;app&gt;/threads</code>, <code>GET /v1/apps/&lt;app&gt;/threads/&lt;id&gt;?after=&amp;wait=</code>, <code>POST …/&lt;id&gt;/stop</code>).</li>
 <li><strong><code>Scripts/agents-checklist.sh</code></strong>: the twelve-factor checklist of agents on Keg, each row with the end-to-end tests that prove it (<code>--list</code> shows them, and which are not built yet).</li>
 </ul>
-<h3 id="changed-9">Changed</h3>
+<h3 id="changed-10">Changed</h3>
 <ul>
 <li><strong>Every secret already set is in the vault after the upgrade, with nothing typed again.</strong> On its first start a node takes an environment's secrets in as <code>&lt;service&gt;/&lt;env&gt;/&lt;NAME&gt;</code>, an installed service's as <code>service/&lt;service&gt;/&lt;NAME&gt;</code>, each with the one grant it had, in one transaction, each read back before the old row is let go. <code>keg secret set|ls|rm</code> and <code>keg system secret</code> go on working and say on standard error the vault commands they stand for. <code>keg secret set</code> and <code>keg system secret</code> read the value as <code>keg vault set</code> does, from the terminal unseen or from standard input; a value given as an argument, which other programs can see in the list of processes and which stays in the shell's history, is still taken, with a line on standard error saying so and how to pipe it in instead, never the value. Going back to 0.12 is not supported once the vault has been written to.</li>
 <li><strong>An app can no longer write an event of Keg's: <code>keg.emit</code> refuses a type that begins <code>keg.</code></strong> (capability file <code>015_keg_types.sql</code>, for every app that uses events or jobs). Keg writes <code>keg.thread.started</code> and <code>keg.thread.finished</code> itself, and realtime, bound services and the console take them as Keg's word; an app could forge them with any payload and audience. Upgrading: no client of Keg's and no documented pattern emits a <code>keg.</code> type; an app that did is refused at its next emit of one after the deploy that applies the file, and renames it.</li>
@@ -394,7 +421,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <ul>
 <li><strong>A piece of work no longer reads its project's <code>.env</code>.</strong> On a node with no model key, a work's agent was given the provider's key from the project's <code>.env</code>; now the round is refused before anything runs, saying <code>keg assistant setup --env-file &lt;path to a .env&gt;</code>. No part of Keg reads a project's <code>.env</code> by itself: the assistant, a work's agent and an app's <code>model</code> binding reach models only through the gateway. The recipe's <code>key</code> line is no longer read.</li>
 </ul>
-<h3 id="fixed-11">Fixed</h3>
+<h3 id="fixed-12">Fixed</h3>
 <ul>
 <li><strong>A model call that fails is on its thread at what it cost, and counts toward the agent's bounds.</strong> The app's door puts <code>spend_micro</code> on an <code>error</code> line (the settled spend, or what was held), as on <code>done</code>; <code>keg.model</code> adds up every attempt a retry made and keeps it on every failure, <code>output_invalid</code> among them; <code>thread.model</code> writes it on <code>model.output</code>; and a <code>model.output</code> with an error counts as an error in a row. An agent whose model kept answering what was not asked was recorded at $0 and looped until the app's daily ceiling; it now stops at its <code>max_usd</code> or <code>max_errors_in_a_row</code>.</li>
 <li><strong>One service can no longer take or shut another's door to the model.</strong> "An app is one service" now holds whatever the app uses, <code>model</code> among them, and is checked before any handle is made or forgotten: a service B that names app <code>desk</code>, made of service A, is refused, and A's token goes on working. A deploy of B with <code>uses: [model]</code> had replaced A's handle (B then spent as the app), and one without it had deleted A's handle even when the deploy was refused after.</li>
@@ -422,7 +449,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong><code>keg docker restore</code> puts back what <code>docker</code> talked to before <code>keg docker use</code></strong>: the context that was current, and the keg context taken away again when <code>keg docker use</code> made it. Running <code>keg docker use</code> twice still goes back to what was there first. The app has Put docker Back as It Was.</li>
 </ul>
 <h2 id="0121--2026-11-24">[0.12.1] — 2026-11-24</h2>
-<h3 id="fixed-12">Fixed</h3>
+<h3 id="fixed-13">Fixed</h3>
 <ul>
 <li><strong>A Linux container no longer takes over a second to start, or to answer, after many containers end at once.</strong> Taking a link off the node's bridge holds the kernel's network lock for a whole RCU grace period, and a start needs that lock to make its network namespace and its link: after <code>keg rm -f</code> of 140 containers the next start waited 570–800 ms, and one in a few runs answered its first request after 1,056 ms, because its port on the bridge did not yet pass traffic and the first connection was tried again a second later. Containers that end are now cleared away one link at a time, each network namespace kept until its link has gone so the kernel never takes many away in one hold, a start connecting is let go first, and a container with its own address starts only once its port passes traffic. After the same removal the slowest start answered in 290 ms and none over a second (three runs, 300 starts). The density run's "one start over 1 s" was this.</li>
 <li><strong>A request no longer waits for SQLite to copy its log back to the disk.</strong> The commit that took the control database's log past a thousand pages copied it back itself, waiting for the disk while holding the one connection every request needs; a container's start waited from 100 ms to 1.7 s for it. A connection of its own does it now, at most every ten seconds. 600 starts with 100 present: slowest 70 ms (254 ms before); without a published port, 21 ms.</li>
@@ -474,11 +501,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><p><strong>A first round's tests are said against its base.</strong> At a first round's gate there was no earlier count, so a round that added no tests looked like any other ("47 tests as printed"). <code>keg work show</code>, the console's work page and the Mac app's now say a first round's count against what the branch it merges into was last checked with, the last round of the latest work merged into it in the same project: "e2e: 47 tests as printed, as on main: no new tests", or "unit: 9 tests as printed (main had 5, as work 12 was checked)". <code>GET /v1/work/&lt;id&gt;/base-tests</code>.</p></li>
 <li><p><strong><code>keg vm disk --path &lt;folder&gt;</code>: the Mac's VM disk on another volume.</strong> The data disk lived only in Keg's own folder, and a link made by hand was the only way to put it elsewhere. Now, while the VM is stopped, <code>keg vm disk --path &lt;folder&gt;</code> moves it there (a rename on the same volume; on another, only what it holds is copied, hole for hole, and the old file goes once the new one is whole), leaving a link in Keg's folder, which the VM opens through. The disk's folder and any folder containers may write to (shared with <code>keg vm share</code> or <code>--share</code>, or an agent's workspace) never meet: the disk is not moved into one, below one, or into a folder holding one, and a folder is not shared, or made an agent's workspace, where it is in the disk's folder or holds it (Keg's own folder included); paths are compared through links, whatever their case, and by the device and inode of each folder, so a folder reached by a firmlink (<code>/System/Volumes/Data/Users/…</code>) is the folder it leads to. The link in Keg's folder is replaced in one step, made under a name of its own and renamed over the old, so the VM never finds no disk there; the disk is put in its new folder before the old is let go; and <code>keg vm disk --path</code> with Keg's own folder moves the disk back there, in the link's place. A running VM is refused. <code>keg vm disk</code> says where it is. A link made by hand is taken the same way, and a VM whose linked disk's folder is not there (a volume not connected) no longer starts on a new, empty disk: it says so and stops.</p></li>
 </ul>
-<h3 id="changed-10">Changed</h3>
+<h3 id="changed-11">Changed</h3>
 <ul>
 <li><strong>What a person approves is what is merged.</strong> Approving a work deployed the work's own build even when the branch it merges into had gained commits meanwhile, so <code>local</code> and the environment approved into ran code without them, and Keg only said so. Now a work that is behind its base cannot be approved: the gate says how far behind it is and offers <strong>Bring up to date</strong> (<code>keg work update &lt;N&gt;</code>, a person's alone), which merges the base into the work's branch in its machine, runs its checks again on the combined code, builds and runs it in <code>local</code> and asks again; approving that merges and deploys the build of what was merged. If the work's copy cannot be made again once its branch has moved, the branch goes back to where it was, so the work is still asked about as it was and can be brought up to date again. The files in conflict are said in the console and the Mac app as in the round's note, at most 20 and with any character that would turn the text around written out (the Mac app said "brought up to date" even when the work had gone back to its agent); so are the work's diff, its branch, its base and its evidence, wherever a work's files, branches or summaries are shown. Where the base and the work conflict, the work goes back to its agent for a round, with the files in conflict as the round's note and the merge begun in its directory. In the console's Needs you and work page, and the Mac app's.</li>
 </ul>
-<h3 id="fixed-13">Fixed</h3>
+<h3 id="fixed-14">Fixed</h3>
 <ul>
 <li><strong>Security: the node ends a command in a work's machine at its time limit itself.</strong> The limit rested on a <code>timeout</code> program inside the machine, which an agent could replace; now the node stops the machine a little past the command's time, whatever is inside it, and the machine starts again when it is next used. A round's door to the model closes with it.</li>
 <li><strong>On a Mac, short connections to an app are no longer closed without an answer.</strong> At 20–40 callers at once, 1–16% of connections to any app, on <code>localhost:&lt;port&gt;</code> and on its name, were closed with nothing sent: the VM's relay listened with socat's queue of 5 not-yet-taken connections, and a virtio socket refuses the sixth at once. It now queues 1024, the VM's helper asks again for up to 3 seconds when the VM refuses (and says in <code>helper.log</code> how many it had to), and the Mac's forwarder waits up to 2 seconds for the helper's socket in the same way and says in <code>forward.log</code> any connection it could not pass on. Each connection was also held half a second after its answer (socat's linger), so a caller that waits for the close, as <code>Connection: close</code> does, waited that long, and an answer slower than half a second to a caller that had half-closed was cut off unsent: the VM's relay is now <code>keg vm-relay</code>, which passes each direction to its end, tells the caller at once when the app has finished, and closes the connection 0.5 s later only if the caller has not. 40 callers at once to SupportDesk went from 75 to 400–900 answers a second, none lost. Under sustained load the time each connection took also rose, run after run (41 to 427 ms at 40 callers), and fell only once the load had stopped for a while: every relayed connection asks the node which ports are open, and the node read the whole of <code>/proc/net/tcp</code> for each machine to find the ports it listens on, a table that holds every connection that has ended and waits out its TIME_WAIT, about one per request for a minute. With 5,500 of them a single caller's request took 10 ms where it took 3. The node now asks the kernel for listening sockets alone (netlink), whatever has ended. The forwarder and the VM's helper raise their limit of open files from the Mac's 256 to 10,240 as they start (about 60 streams of events or websockets used to reach it), wait and try again when out of open files rather than closing the caller with nothing sent, and the helper no longer spins when it cannot take a connection. Needs the VM image of this release.</li>
@@ -510,11 +537,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>A Go client for an app on Keg, <code>sdk/go</code>.</strong> The package <code>keg</code> is <code>@keg/app</code> for a Go server, on <code>pgx/v5</code> and the standard library alone: <code>Connect</code> (<code>DATABASE_URL</code>), <code>SignUp</code>, <code>SignIn</code>, <code>SignOut</code>, <code>Organizations</code>, <code>Tx(ctx, session, organization, fn)</code> and <code>As(ctx, fn)</code> for the session a context carries, held to the app's policies; in a transaction <code>Emit</code> with <code>To(Organization()|Roles(...)|Users(...))</code> and <code>About</code> (an audience made any other way is refused), <code>Events</code> read a page at a time with the JavaScript client's own statements and planner settings, so a page far back is read from the feed's index as the first is (a test on a node reads page 2,000 of 120,000 events with no node of its plan reading more than a page), <code>Enqueue</code> with <code>RunAt</code> and <code>AsUser</code>, <code>Once</code>; <code>Job</code> and <code>Work</code> with its handler run in the job's transaction as the system or the user, a panic or an error rolling it back and the job tried again; <code>ServiceFor</code> and <code>ServiceToken</code>, byte for byte the JavaScript client's tokens (checked against its own output); <code>RealtimeFor</code>, what a page hands <code>@keg/app/browser</code>'s <code>subscribe</code>, and <code>Subscribe</code>, the same stream read from Go; <code>HostAllowed</code>; <code>*keg.Error</code> with the same codes; <code>Public</code>, an error as a caller outside the app may be told it, never Postgres's text; and <code>Sessions</code>, a request's session put in its context for any handler on net/http, Connect's among them. <code>@keg/app</code>'s own tests are its integration tests, run against an app's database where <code>DATABASE_URL</code> is set. <code>kegrpc</code>, a module of its own so an app that does not speak gRPC takes in nothing of gRPC, gives a unary and a stream interceptor that put the caller's session in the context (from <code>authorization</code> and <code>keg-organization</code>, or a verifier of the app's own) and refuse a call without one, Keg's and Postgres's errors as gRPC statuses, a health service that asks the database, and gRPC beside HTTP/1.1 on the one port Keg gives an app. <code>sdk/go/example/goprobe</code> is a Go app built with it: a 16 MB image from scratch, about 16 MB resident at rest.</li>
 <li><strong><code>keg app new --go NAME</code></strong> writes a Go app to start from: <code>keg.yaml</code>, a Dockerfile that builds a static binary onto an empty image, <code>go.mod</code> and <code>go.sum</code> that build as the folder is, a server that answers <code>/healthz</code>, a migration, and Keg's Go client in <code>third_party/keg</code> (never <code>vendor/</code>, which Go takes for its own).</li>
 </ul>
-<h3 id="changed-11">Changed</h3>
+<h3 id="changed-12">Changed</h3>
 <ul>
 <li><strong>Events of one transaction are read in the order they were emitted.</strong> They share their time, and a feed (<code>keg.my_events</code> by <code>(at, id)</code>, <code>db.events()</code>) gave them in the order of their random ids: the same at every read, but not the order they happened in. An event's id is now made in order (the transaction's time, then when in it the event was emitted, then random bits), so <code>(at, id)</code> is the order emitted, with nothing that reads it changed: the view, its indexes, how deep a page is read, and <code>db.events({ before })</code>, whose cursor is the last event's id, so a cursor handed out before still works. Keg's relay carries a transaction's events to NATS and the query service in that order too. Events written before keep their ids and their order. Capability file 011 changes one column's default.</li>
 </ul>
-<h3 id="fixed-14">Fixed</h3>
+<h3 id="fixed-15">Fixed</h3>
 <ul>
 <li><strong>Security: an app cannot name a variable the node sets.</strong> An app's <code>run.env</code> or <code>needs.secrets</code> could name <code>KEG_APP</code>, a service's <code>KEG_SERVICE_&lt;NAME&gt;_TOKEN</code>/<code>_URL</code>, <code>KEG_REALTIME_URL</code>, <code>DATABASE_URL</code> or <code>PORT</code>; the release was given both, its own first, and a program reads whichever of two it finds first. A deploy that names a variable beginning <code>KEG_</code>, or <code>DATABASE_URL</code> or <code>PORT</code> where the node gives them, is now refused, saying which; the node's value is the only one.</li>
 <li><strong>A work's question, and its record once merged, say when <code>local</code> does not run the merged branch.</strong> What runs in <code>local</code> (and what approving deploys) is the work's own build; when the branch it merges into has commits it does not (another work merged meanwhile), approving left <code>local</code> without them until <code>keg dev -d</code>, and said nothing. <code>keg needs</code>, the console's Needs you and the work's page now say how many commits the work lacks and the one command that runs the branch as merged (<code>keg dev -d</code> in the project); after the merge, <code>keg work show</code> says it again. Keg does not rebuild the branch by itself: that is a build of the person's project, theirs to start. The gate's <code>behind</code> field carries it (<code>GET /v1/needs</code>).</li>
@@ -570,7 +597,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>A disk nearly full is said.</strong> From 85% full the console's first page, <code>keg system ls</code> and <code>keg vm status</code> say so and how to free space; at 95% a build or a <code>keg pull</code> is refused before it writes anything, with how to free space, rather than failing part way. <code>keg vm status</code> shows how much the disk image takes on the Mac beside what the node uses of it.</li>
 <li><strong>A cleanup knows what works were handed and what their checks ran against.</strong> Storage counts the files handed to pieces of work as a kind of its own ("Files handed to works"); they go when their work is cleared, once nothing has them, and never before, and a finished work's item counts them. A check's own instance of a service and its volume are kept while the check has them; one that has ended and that its check no longer has goes with the checks' throwaway containers.</li>
 </ul>
-<h3 id="changed-12">Changed</h3>
+<h3 id="changed-13">Changed</h3>
 <ul>
 <li><strong>The Mac's Linux machine is smaller and starts sooner.</strong> Its image is made of only what the machine runs, from a root of its own (<code>RUNTIME_PACKAGES</code> in <code>Scripts/build-vm.sh</code>, which says who needs each), where it was the whole container Keg is built in, with its C compiler, binutils, make, Perl and rsync: 17 MB to download where it was 62, and 50 MB in the VM's memory where it was 189. On an Apple M4, six boots of each: the API answers 0.8 s after <code>keg vm start</code> (median; 1.4 s before), and the VM uses about 160 MB where it used about 300. It ships 36 Alpine packages where it shipped 71, and 13 sources under the GPL or LGPL where it shipped 29 (3 of them under version 3, where it was 11: no cpio, make, rsync, gmp, mpfr, mpc, libidn2 or libunistring); the GPL source a release carries for them is 43 MiB where it was 225. A throwaway node ran on it every path that runs a program of the image: a published port, a container as another user, <code>keg build</code>, Compose with a named volume, Keg's own services, a service from outside built behind walls on spaces of a fixed size (<code>extensions/query</code>), shared folders, an app on the shared Postgres, a piece of work's machines, Rosetta, the SSH agent, Docker's API, and a stop and start with its data kept. The release checks the image holds no compiler or build tool and stays under 20 MiB packed, 56 MiB unpacked.</li>
 <li><strong>On an agent's credential, <code>keg machine shell NAME -- &lt;command&gt;</code> and <code>keg sandbox</code> work.</strong> They opened a session, which an agent may not; they now run the command to its end through the calls an agent has (as <code>keg_machine_run</code> and <code>keg_sandbox</code> do), with its output and exit status. An agent's machine shell runs one command at a time; its sandbox has nothing of the computer in it. <code>keg machine create</code> on an agent's credential asks the Mac to share nothing, as <code>keg_machine_create</code> does: the folder must be one the node gives to agents.</li>
@@ -586,7 +613,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>A name in <code>local</code> that is an app's service is that service's, and never a person's container of the same name</strong>: while the service has no port, the name leads nowhere.</li>
 <li><strong>The install question says what is true</strong> of a service bound to an app's events: that it holds every organization's content of what it hears, who may read it, what a token for the app is for and when it is given, and that a published port is reached by any program on this computer.</li>
 </ul>
-<h3 id="fixed-15">Fixed</h3>
+<h3 id="fixed-16">Fixed</h3>
 <ul>
 <li><strong>Two nodes on one Mac no longer hand out each other's addresses.</strong> Each node's VM serves names on 7380 and 7443, and the Mac's forwarder only logged when one was taken there, so the second node's <code>KEG_REALTIME_URL</code>, its apps' origins, its console link and its "Try it" and "Open" links led to the first node, with what they carried (a signed-in user's session token, the console's link). Now a port of Keg's own that another program holds on the Mac is opened on the next free one (kept in <code>~/.keg/runtime/mac-ports.json</code>, so links stay the same), the forwarder tells the node what leads to it (<code>PUT /v1/reach</code>, a person's alone), and the node hands out only that, and nothing before it is told. <code>keg vm status</code> says which ports the node got and why. A port asked for by number is never moved: <code>keg ps</code>, <code>keg ports</code> and the console say when the Mac does not reach it. An app keeps an address it was given until it is next deployed, which <code>keg app show</code> and the console say. See "Where a node is reached" in <code>docs/PROTOCOL.md</code>.</li>
 <li>The Mac app no longer ticks, for a person installing a service from outside again, what reaches past its socket (a port of this computer, the internet), as the command line and the console do not. It did in 0.10.0.</li>
@@ -621,7 +648,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>The Mac app</strong> has the same two modes and guide, and new sections: Needs you (pinned, with its count), Work with Approve, Send back and Reject at a gate, Keg services with the question of what each asks, Apps, and Events.</li>
 <li><strong>The source of the GPL and LGPL software in Keg</strong>, the kernel and the Alpine packages of the Linux machine, is published with each release, as <code>keg-&lt;version&gt;-gpl-source-kernel.tar.xz</code> and <code>keg-&lt;version&gt;-gpl-source-packages.tar</code> (<code>Scripts/gpl-source.sh</code> makes them from the image built).</li>
 </ul>
-<h3 id="changed-13">Changed</h3>
+<h3 id="changed-14">Changed</h3>
 <ul>
 <li>What a request names as a number (a CPU limit, a timeout, a duration, a recipe's minutes) is refused or held at its most when it is too large to hold, never a panic; a release build checks every sum for overflow.</li>
 <li>A panic while the control database is held fails that request alone: the node goes on.</li>
@@ -629,7 +656,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>A Dockerfile or <code>.dockerignore</code> larger than 1 MiB is refused</strong>, before more of it is read, by every build: a service's, and a person's own <code>keg build</code>, <code>keg up</code> and <code>docker build</code> alike.</li>
 <li><strong>What a request sends is held to a size.</strong> A request to the Keg API, the console or the Docker API whose body is JSON is read to 1 MiB (evidence, whose body is kept to 1 MiB and cut past that, to 8 MiB). A blob or a volume's contents sent to the node is written to disk as it arrives, up to 64 GiB; a build context or an archive sent into a container through the Docker API, up to 16 GiB. A request past its limit, whether it says so or turns out so, is answered 413 with a sentence that says the limit, and its connection is closed as soon as that answer is sent, so nothing more it sent is read, as a body or as a request.</li>
 </ul>
-<h3 id="fixed-16">Fixed</h3>
+<h3 id="fixed-17">Fixed</h3>
 <ul>
 <li>One request could make kegd, or <code>keg ui</code> and <code>keg files mount</code>, end: the HTTP library they use read what was left of a body it did not need into one buffer as large as the request said it was. It is kept in the repository now (<code>crates/vendor/tiny_http</code>), changed so that it reads what is left a few KiB at a time, and closes the connection instead when more than 1 MiB is left.</li>
 <li>An app's events waited, and the relay that reads them dropped its connection and tried again, whenever two transactions that write were open at once past the last one to end.</li>
@@ -677,12 +704,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>The console, laid out as the Mac app is</strong>: the same sidebar and sections, a toolbar with back and forward, the container list with the chosen container's charts, output, files and terminal below it, and Kubernetes pods and services.</li>
 <li><strong>The console as a service of the node.</strong> <code>keg ui</code> now has Keg run its own console in a container (<code>keg-console</code>), made from the keg command itself with nothing fetched, and opens it at <code>console.keg.localhost</code> with a link that is the person's alone. It stays up until <code>keg ui --stop</code>. <code>keg ui --local</code> serves it from the command as before, as does a node that cannot run it.</li>
 </ul>
-<h3 id="changed-14">Changed</h3>
+<h3 id="changed-15">Changed</h3>
 <ul>
 <li><strong>Requires macOS 15 or later</strong> on Apple silicon (0.8 required macOS 26).</li>
 <li>The app updates itself as before, through the same feed; an installed 0.8 is offered 0.9. Containers, images and settings of 0.8 are not carried over: they belonged to Apple's <code>container</code> tool, which 0.9 does not use.</li>
 </ul>
-<h3 id="fixed-17">Fixed</h3>
+<h3 id="fixed-18">Fixed</h3>
 <ul>
 <li>A node with a public name did not answer at that name itself, only at the names under it, so whatever else held the port answered with a certificate of its own and browsers warned. The node now has a certificate for its own name and says there what it is.</li>
 <li>A certificate that could not be got for a share was not asked for again for six hours. It is now asked for after two minutes, then ten, then thirty.</li>
@@ -698,22 +725,22 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li>The 0.8 app and everything particular to it: Cooper, managed agents and traces, the app catalogue, Dev Containers, the health score, the embedded terminal, the <code>keg://</code> links and its own command-line client.</li>
 </ul>
 <h2 id="084--2026-10-01">[0.8.4] — 2026-10-01</h2>
-<h3 id="changed-15">Changed</h3>
+<h3 id="changed-16">Changed</h3>
 <ul>
 <li><strong>Settings, redesigned around a sidebar</strong> — the seven-toolbar-tab preferences window is now a NavigationSplitView settings window in the macOS System Settings idiom: a grouped sidebar (General / Runtime / Features) with an orange attention badge on Apple Containers when the boot kernel is unregistered, and panes of stacked groups. Rows use the convergent anatomy from the reference apps (Linear, Buffer, Vercel, Railway): label + one-line description with the control trailing right, hairline separators in 10pt-radius cards, status cards crowning each pane with the primary action in a trailing header slot, and destructive actions quarantined in red-tinted danger groups at the bottom. Every group carries a one-sentence explanatory caption; About gains website/repository/releases links and a copyable version. Removes the NSView frame hack (window gets a proper default size), the fixed 140/280 label/control grid, and the per-tab layout inconsistencies it papered over (two copy idioms, GroupBox outlier, AnyView-erased status cards, hand-rolled boot-kernel dot layout). Conventions documented in DESIGN.md §18.</li>
 </ul>
 <h2 id="083--2026-09-28">[0.8.3] — 2026-09-28</h2>
-<h3 id="changed-16">Changed</h3>
+<h3 id="changed-17">Changed</h3>
 <ul>
 <li><strong>Settings, rebuilt for consistency</strong> — every tab now renders from one shared component layer (<code>SettingsComponents.swift</code>): a single labeled-row grid (fixed 140pt label / 280pt control columns), one status display (colored dot + headline + detail + action), one caption style, one spacing rhythm, and one clipboard idiom. Previously each of the seven tabs invented its own layout — five different label-column widths, three caption styles, six hand-rolled status rows — so the same kind of control sat differently on every tab. The conventions are documented in DESIGN.md §18; the orphaned Supaglue integrations view (384 lines, unwired since the agents stack went dormant) is removed.</li>
 </ul>
-<h3 id="fixed-18">Fixed</h3>
+<h3 id="fixed-19">Fixed</h3>
 <ul>
 <li><strong>Settings window fits its content</strong> — it no longer adopts the main window's width; it opens at 720×640, sized for the grouped form, still centered over the main window.</li>
 <li><strong>Gateway app addresses are clickable</strong> — the <code>*.keg</code> hostnames in Settings → Gateway (App addresses and Custom routes) are now links that open <code>http://&lt;name&gt;.keg:8080</code> in the browser, instead of read-only text.</li>
 </ul>
 <h2 id="082--2026-09-23">[0.8.2] — 2026-09-23</h2>
-<h3 id="fixed-19">Fixed</h3>
+<h3 id="fixed-20">Fixed</h3>
 <ul>
 <li><strong>Opening a container's Logs no longer crashes the app</strong> — picking Logs from the tab dropdown of a running container quit Keg outright, via two independent faults on the same path: the log-follow task parked on a <code>Duration</code> (<code>Task.sleep(for: .seconds(Int.max))</code>) that overflows the concurrency runtime's clock math and traps seconds after the tab opens; and the view's toolbar items were declared from inside the inspector column, which throws inside AppKit's NSToolbar insertion on macOS 26 the moment the tab mounts. The level filter, Follow toggle, Copy All, Clear, and the search field are now an inline control row inside the Logs view; the Files tab's Upload/Refresh and the Environment tab's variable search moved inline for the same reason — inspector-embedded views no longer touch the window toolbar at all.</li>
 </ul>
@@ -722,7 +749,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Boot-kernel auto-repair</strong> — builds on 0.7.1's one-click repair: Keg now installs the recommended kernel by itself when it finds no default registered (once per session; the manual repair buttons in the Run sheet, Health panel, and Settings stay for retries). The repair also heals the start path — with no kernel registered the runtime aborts <code>container system start</code> at an interactive install prompt that can never be answered, which read as a mysterious start failure after every <code>brew upgrade container</code>; Keg now detects that abort, repairs, and retries Start on its own.</li>
 </ul>
 <h2 id="081--2026-09-22">[0.8.1] — 2026-09-22</h2>
-<h3 id="fixed-20">Fixed</h3>
+<h3 id="fixed-21">Fixed</h3>
 <ul>
 <li><strong>Image sizes respect the configured data location</strong> — the Images list (and the Docker API's size field) read the store from the Data Location set in Settings instead of always assuming the default (<code>~/Library/Application Support/com.apple.container</code>). On machines that keep container data on another volume, every image silently showed only its compressed download size (nginx:latest: ~62 MB) instead of its real on-disk footprint — compressed blobs plus the unpacked ext4 snapshot (~1.42 GB). Default-location installs were unaffected.</li>
 </ul>
@@ -734,7 +761,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Thinking-model support</strong> on the remote path — request-side <code>reasoning_effort</code> (low/medium/high, sent only when explicitly chosen since providers reject unsupported values); response-side reasoning is separated from the answer whether the server streams <code>reasoning_content</code>/<code>reasoning</code> fields or the model inlines <code>&lt;think&gt;</code> tags, including tags split across stream chunks. Thinking renders as a collapsible section; "Off" neither requests nor shows it. Provider-specific switches (Qwen <code>enable_thinking</code>, temperature, <code>max_tokens</code>) go through an Advanced <em>Extra Request JSON</em> field merged last into every request.</li>
 <li>Cooper's knowledge base covers its own backends (new <code>agent_backend</code> topic), and the guide documents the fallback.</li>
 </ul>
-<h3 id="fixed-21">Fixed</h3>
+<h3 id="fixed-22">Fixed</h3>
 <ul>
 <li>Remote-path robustness: context-overflow replies retry with a hard-trimmed history that never leaves tool results orphaned from their calls (the message shape providers reject); 429s back off exponentially; 401/404/5xx surface the server's own error message with actionable copy.</li>
 </ul>
@@ -755,7 +782,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Honest lists</strong> — container/image lists carry truth-in-listing subtitles, an All|Running segmented filter with visible counts, and chips that say what they do; volumes can be created from the UI; Compose guards against a stale or missing compose-file path.</li>
 <li><strong>User guide</strong> — a twelve-page plain-Markdown docs set (<code>docs/guide/</code>) covering every app area, linked from the website and in-app help.</li>
 </ul>
-<h3 id="fixed-22">Fixed</h3>
+<h3 id="fixed-23">Fixed</h3>
 <ul>
 <li>A wedged container runtime is survivable and diagnosable: CLI operations run bounded, the runtime reports <code>.unresponsive</code> with backoff instead of hanging the UI, and the Health panel surfaces diagnostics with one-click recovery.</li>
 <li>The Cooper panel's "Open Apple Intelligence Settings" now opens the Siri &amp; Apple Intelligence pane (the old anchor landed on General on macOS 27).</li>
@@ -774,7 +801,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>CI on a real Mac</strong> (<code>.github/workflows/contract.yml</code>): the 21-check Docker CLI contract suite on a self-hosted <code>macos-container-runtime</code> runner on every push/PR.</li>
 <li><strong>Homebrew cask</strong> (<code>Casks/keg.rb</code>) ready for submission; installs the app and puts <code>keg</code> on PATH.</li>
 </ul>
-<h3 id="fixed-23">Fixed</h3>
+<h3 id="fixed-24">Fixed</h3>
 <ul>
 <li><strong>The crash class behind months of flakiness — XPC fd double-close</strong>: Apple's <code>XPCMessage.set(FileHandle)</code> <em>closes the descriptor after transfer</em>. Every stdio fd Keg handed to <code>createProcess</code>/<code>bootstrap</code> died in-process, and our later closes (or FileHandle deinit) landed on recycled fd numbers — killing CLI pipe reads (NSException) and NIO sockets (EBADF write preconditions) at random. Stdio now transfers dup'ed fds in non-owning FileHandles; our originals close once, at the right time. Verified: 20/20 rapid <code>docker run</code> with exact exit codes, 10× exec loop, full contract suite green repeatedly.</li>
 <li>Hijacked-connection writes are serialized on the channel's event loop; error responses to HEAD carry no body (Go client connection poisoning); directory stat mode carries Go's <code>ModeDir</code> bit so <code>docker cp</code> resolves destinations correctly.</li>
@@ -807,7 +834,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <li><strong>Launch at login</strong> (Settings → Docker API) via SMAppService, with socket cleanup on quit — a stale bound socket makes every Docker client hang instead of failing fast.</li>
 <li>New dependencies: NIOHTTPTypesHTTP1 (swift-nio-extras) and ContainerizationOS (containerization 0.42.0, matching apple/container 1.3.1) for the hijack channel and exec resize.</li>
 </ul>
-<h3 id="fixed-24">Fixed</h3>
+<h3 id="fixed-25">Fixed</h3>
 <ul>
 <li><strong>Docker API errors now carry proper statuses</strong>: typed Keg errors map to Docker's HTTP semantics (404 for missing containers/images/webhooks, 400 for bad requests) instead of blanket 500s — <code>keg exec</code> and the docker CLI both surface real messages now; exec create validates container existence up front.</li>
 <li><strong>Stale-socket guard hardened</strong>: the launch-time liveness probe before unlinking <code>~/.keg/docker.sock</code> now waits 2s instead of 300ms — a slow moment on the owner's side (test hosts, heavy load) can no longer cause a live app's Docker API socket to be unlinked.</li>

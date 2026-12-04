@@ -893,6 +893,90 @@ Dockerfile or the ignore file), the `keg.yaml`, and an app's
 file that is there and cannot be read stops the send. It sends only when
 the other node's processor, as its `GET /v1/ping` says, is not its own.
 
+### Keg's private network (experimental, `private-network`)
+
+A node joins Keg's private network for `keg cloud connect`, where Keg
+Cloud says the instance is on it, and then reaches a node on it there
+first.
+
+- `PUT /v1/network`, what Keg Cloud's `POST /api/network/join` answered,
+  as it is: `{"server", "key", "version", "sha256": {"x86_64",
+  "aarch64"}, "hostname"}`. A person's at the node's own socket, or the
+  console's: never an agent's, a service's, a member's, the read tier's or
+  a request from another machine (`forbidden`). Refused
+  (`invalid_request`), before anything is fetched, unless `server` is
+  `https://net.runkeg.com`, `version` is three numbers and at least
+  `1.106.0`, each hash 64 lowercase hex, `hostname` is `n-` and 12
+  lowercase hex, and the key 1 to 200 of `A-Z a-z 0-9 - _`. The node
+  fetches `https://pkgs.tailscale.com/stable/tailscale_VERSION_ARCH.tgz`
+  for its own processor (60 MiB at most), checks its SHA-256 against the
+  one for its processor before anything of it is unpacked, takes only the
+  plain files `tailscaled` and `tailscale` from its folder (a link, a path
+  that leaves the folder, either twice, refuse the whole), and keeps them
+  under `<root>/network/VERSION/`, checked again before each use; once
+  joined, other releases there are removed. It runs `tailscaled
+  --no-logs-no-support --tun=userspace-networking
+  --statedir=<root>/network/state --socket=<root>/network/tailscaled.sock
+  --port=0`, which offers no proxy (it keeps one port of its own, chosen
+  by it, for the network's own nodes, which answers nothing to anything
+  else, and with shields up nothing to them either; on a Linux server it
+  is reachable from wherever the server's firewall lets it be), and joins
+  with `tailscale up
+  --login-server=https://net.runkeg.com --auth-key=file:FILE
+  --hostname=HOSTNAME --accept-dns=false --shields-up --timeout=60s`, the
+  key in a file only root reads, removed however it ends. `<root>/network`
+  is root's alone (0700). The key is never kept, logged or said back, not
+  even in what the client said when it refused. A node on the network
+  already answers as it is, and the key is not used; one whose client does
+  not say in time whether it is on it is refused (`wrong_state`, try
+  again), never joined afresh. A join that fails leaves what the node had
+  before it as it was. Answers as `GET`.
+- `GET /v1/network`: `{"joined": bool, "address": "100.64.x.y" | null,
+  "version": "1.106.0" | null}`, from what the client said of itself in the
+  last 30 seconds (asked again at once after a join, a leave or a start).
+  Joined only where `tailscale status --json` says `BackendState` is
+  `Running` and `tailscale debug prefs` says `ShieldsUp` is `true` and
+  `ControlURL` is `https://net.runkeg.com`; anything else, or anything
+  that cannot be read, is not joined. A person's to ask, as
+  `PUT`.
+- `DELETE /v1/network`: the node logs out, stops the client and removes
+  its state. Turning `private-network` off does the same; a join waiting
+  its turn as it is turned off is refused. Answers as `GET`.
+- The client is started again when the node starts, from the state it
+  keeps (no new key), and told again to refuse anything inbound
+  (`tailscale set --shields-up=true`); started again after it ends, waiting 5
+  seconds, then 10, and so on up to 5 minutes while it keeps ending; and
+  goes with the node: on Linux it is killed when the node ends, however
+  it ends.
+- `NodeInfo` (`POST /v1/nodes`, `GET /v1/nodes`) has `network`, the
+  node's address there as `https://A.B.C.D:PORT`, taken only with the host
+  in 100.64.0.0/10. While this node is on the network, kegd dials such a
+  node at `network` first, through its client's socket: `tailscale
+  --socket=<root>/network/tailscaled.sock nc A.B.C.D PORT`, its
+  environment cleared, the connection carried on its standard input and
+  output. No connection was made where it ends before anything comes
+  back, or nothing comes back within 5 seconds; then, and where what
+  answered there fails in TLS (the address is another node's now), kegd
+  dials `url`, once, with the same TLS, which answers as the node or
+  fails. Nothing is sent on a connection whose TLS failed. A node whose
+  way over the network failed is dialled at `url` for the next minute.
+  Where the network's answer was not the node and `url`'s was, `network`
+  is forgotten for that node, and the log says to run `keg cloud connect`
+  again; where `url` did not answer either, the error says so. The TLS is
+  the same either way: the invitation's authority, the name `keg-node`.
+  A share through such a node is dialled the same way. Only kegd dials
+  through the client: not `keg --node-url`, and not a container or an
+  agent's machine, which share the node's network but find no proxy and
+  cannot open the socket. The client does not end by itself where
+  nothing answers at the address: it is killed at the 5 seconds.
+- `keg cloud connect` and `keg cloud new` join; the renewal of a way in
+  before `keg up` never turns the feature on, joins or asks Keg Cloud for
+  a key: an instance open on 7480 is renewed at its public address, and a
+  private one is left as it is, saying to run `keg cloud connect NAME`.
+  For a private instance, the node joins before its way in is collected;
+  if joining fails, nothing is collected, and a feature the command turned
+  on is turned off again.
+
 ### HTTP/2 and gRPC through the names
 
 A service whose `keg.yaml` says `run.protocol: h2c` (its port speaks
