@@ -3,56 +3,38 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.15</title>
-            <pubDate>Fri, 04 Dec 2026 14:48:45 +1100</pubDate>
+            <title>0.15.16</title>
+            <pubDate>Fri, 04 Dec 2026 19:16:56 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>50</sparkle:version>
-            <sparkle:shortVersionString>0.15.15</sparkle:shortVersionString>
+            <sparkle:version>51</sparkle:version>
+            <sparkle:shortVersionString>0.15.16</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.15 deploys from an Apple silicon Mac to an x86 server whatever the service is made of, puts your own Keg on Keg's private network, and reworks Home, Settings and how a change is approved.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.16 is a security release: it holds a team member's invitation to a short list, keeps agents out of the node's own files, and shows your Keg Cloud account and instances in the console however it is served.
+
+## Security
+
+- **A member's invitation is held to a short list.** A member (`keg node invite --member`, which Keg Cloud gives a team's people) may see what runs, deploy from their own computer, promote, roll back and read the logs of deployed services, on that node's environments. Everything else is refused, and so is any call added later. **Members lose:** approving change sets, deploying a service with no port, containers, machines, workspaces, the vault, the assistant, settings, and reaching other nodes through this one.
+- **The node keeps your Keg Cloud sign-in only while no one else has been let in.** Making a full or a member's invitation forgets the sign-in and ends it at Keg's sign-in; `keg node invite` says so.
+- **An agent reaches no file of the node's own.** A machine's folders are mounted without following links, so a folder swapped for a link gives nothing.
+- **What opens the console is kept sealed** in the vault, and the console is told only its hash.
+- **Only the person at the node's own socket gets into Keg's own service containers.**
+
+## Added
+
+- **Experimental (`accounts`): the console shows who is signed in and their Keg Cloud instances however it is served**, with the command that connects one.
+- **The console's Coding agents page is there however the console is served**, with the commands for Claude Code, Codex and Pi.
 
 ## Fixed
 
-- **A service that names an image is deployed from an Apple silicon Mac to an x86 node**, and the other way. The Mac fetched the image for its own processor and sent it, which the other node could not run. The other node now fetches the image for itself, as it already builds what is built from a folder.
-- **Mac app: Stop asks first.** Stop in the sidebar and Stop Keg in the menu bar stopped Keg and every container at one press. Each now says how many containers stop.
-- **Who approves is said only where it is known.** For an environment on another node, the console and the Mac app said a person approves, also where changes were applied automatically.
-- **Roll back is in view in the console's Services** at ordinary window sizes.
-- **Mac app: no reading is not shown as zero.** Until a container's first reading its charts say … and not 0.
-- **Console: small text is dark enough to read**, in light and dark.
-- **A build's secrets are names, or the definition is refused.**
-- **Console: Needs you opens when a service waits for something of the vault.**
+- **`keg up` to another node says where the service answers there**, not this computer's `localhost`.
 
-## Changed
+## Keg Cloud
 
-- **Home leads with what is waiting**, by name and with the way to each, in the console and the Mac app, then the services deployed.
-- **The console has a Settings page**: the account, how a Mac's VM rests, building add-ons from folders, and what is experimental.
-- **Keg services are called Add-ons** in the console and the Mac app. `keg system` is as it was.
-- **A change is approved beside what it is about**: the question is first in the change, and what waits is first in the list. It says whether a release is replaced, and promises a rollback only where there is an earlier one.
-- **Builder's Run group starts folded.** One you opened or folded yourself stays as you left it.
-
-## Experimental
-
-Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
-
-- **`private-network`** is new. Where Keg Cloud says an instance is on Keg's private network, `keg cloud connect NAME` has this node join it, once, and reach the instance there: the same command, then `keg up --env NAME`.
-  - The node fetches the network's client (Tailscale's, open source) once, checks it against a hash before anything is unpacked or run, and joins Keg's own server and no other.
-  - Only the node uses the network. It offers no proxy; containers, agents and services cannot reach it or join it. What comes in from the network is refused.
-  - While an instance still answers on its public address, a deploy falls back to it if the network cannot be reached.
-  - Rough: new. The client keeps one port of its own open, which answers nothing to anything but the network's own nodes. A build handed secrets from the vault, and an image that exists only on this node, still cannot go to a node of another processor.
-- **`accounts`** is as it was.
-
-Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
-
-## Upgrading from 0.15.14
-
-- `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
-- No capability files are new; nothing changes in an app's database.
-
-See [runkeg.com](https://runkeg.com) for more.
+Already live at cloud.runkeg.com: an instance you make finishes being made without an admin looking; a removed instance's name is held for 120 days for anyone but its previous owner; letting a chat app in needs its code typed; requests are limited for each account; and an instance is marked when someone who had a way in leaves its team.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.15/Keg-0.15.15.zip" length="40781841" type="application/octet-stream" sparkle:edSignature="3sfyPAsp9LTXNB3DAcW/gipgRCKvvfEtV2BomU5wHf5wB/4iRlUxybdznipYDdlM9ZXJ+eWBRqpssdXuuTdzBw=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.16/Keg-0.15.16.zip" length="40899846" type="application/octet-stream" sparkle:edSignature="QODBuZ4w+W8RQIooAiT3sxwITSR8x/ouTaOcm65JHXva19JXtGlzhWyn1VOwCTDPeUSoTAMAnbRl4Cg8e6RNDQ=="/>
         </item>
     </channel>
 </rss>

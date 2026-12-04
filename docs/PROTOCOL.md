@@ -850,17 +850,120 @@ run:
 ### A member's invitation
 
 `keg node invite NAME --member` issues an invitation for a person who
-uses the node and does not decide who else is let in. Its requests are a
-person's in everything but this: asking for an invitation, the list of
-them or the withdrawal of one, and changing whose node it is
-(`/v1/account`), are refused with `forbidden`. It cannot have a port
-opened at the node for a share. A node keeps at most 200 invitations.
+uses the node and does not decide who else is let in: a team's people at
+Keg Cloud are given one. A member sees what runs, deploys from their own
+computer and rolls back, and nothing else. Every other route, one added
+later among them, is refused (`forbidden`), however its path is written;
+so is the same call made for a member by Keg's tools (the read tier) or by
+a confirmation. The list is `keg_api::member_may`:
 
-A member's invitation keeps someone from being handed these by the
-node. It is no wall between people: a member runs containers as a person
-does, and Keg's containers are not a sandbox for someone set on getting
-out of one. Do not give one to someone you would not let run a container
-on the node.
+- `GET /v1/ping`, `/v1/whoami`, `/v1/system/experimental`, `/v1/ports`;
+- what runs and what changed: `GET /v1/envs`, `/v1/services`,
+  `/v1/services/current`, `/v1/changesets`, `/v1/changesets/ID` and
+  `/v1/events`, each of an environment on this node only;
+- `GET /v1/containers/NAME/logs` of a deployed service's container alone;
+- deploying: `PUT /v1/contexts/ID` and `POST /v1/services/up` with
+  `sent` (what `keg up` to an environment of another node sends), or
+  `GET /v1/blobs/DIGEST/exists`, `PUT /v1/blobs/DIGEST`, `POST
+  /v1/images/import` and `POST /v1/services/deploy` (an image built on
+  their computer); `POST /v1/services/promote` and `/v1/services/rollback`.
+
+Each of these is held to more:
+
+- an environment that lives on another node is refused: this node reaches
+  it with its own way in, which is a person's;
+- `services/up` builds from the folder sent and nothing outside it, links
+  followed, behind the walls of a build no person here wrote (its own
+  address and not the node's network, its own space, limits of time and
+  size), with only what was granted to the service's builds since each
+  entry was last set, and tags it `keg.local/member/SERVICE:build`, never
+  a person's `keg.local/SERVICE:build`;
+- a release a member proposes (`up`, `deploy`) has a port, so it runs on
+  an address of its own, never the node's network, each time it starts;
+- an image a member imports may take a name no image has, one that names
+  that very image, or one a member's import took last; never one a
+  person's image has;
+- a body, a definition or an environment that cannot be read or looked up
+  is refused, not let through.
+
+A member cannot ask for invitations, the account, the network, the doors,
+SSH access, the vault (not even the names in it), other nodes, Keg's
+services, settings, containers, Compose, images but an import, volumes,
+machines, workspaces, sandboxes, pieces of work, the assistant or the
+tools, checks, cleanup, Kubernetes, shares or exposures, or approve or
+reject a change set; nor reach the Docker API (`docker.sock`), which is at
+the node alone. A node keeps at most 200 invitations.
+
+A member still runs code of their own on the node, in what they deploy
+and in the steps of its build, and Keg's containers are not a sandbox for
+someone set on getting out of one; a release they deploy is handed what a
+person granted that service in that environment. So a member's invitation
+still counts as letting in someone who could reach what the node keeps:
+the node keeps no Keg Cloud sign-in while one is outstanding (see
+Accounts).
+
+### Keg's own service containers
+
+The console (`keg-console`), Keg's other services (`keg-NAME` for each of
+Keg's own), the services a person installed (`keg-NAME`) and a check's
+(`keg-check-...`) each hold a socket to call the node as that service, at
+`/run/keg`. A way into one is the person's at the node's own socket
+alone. Anyone else, the console itself, an agent, a service, a member,
+another machine, the read tier of Keg's tools and a door's identity, is
+refused (`forbidden`), by its name, its id or the start of its id, however
+the path is written:
+
+- under `/v1/containers/NAME`: `exec`, `attach`, `files`, `file`,
+  `request` (how it was asked for, its environment's values among it),
+  `stop`, `pause`, `resume`, `start`, `restart`, `recreate` and `DELETE`;
+  and anything under it added later. `GET /v1/containers/NAME` and its
+  `detail` (names, never values) are anyone's who may list containers,
+  and its `logs` a person's wherever they are (Keg never prints what
+  opens the console, nor anyone's environment);
+- a proposed change carried out at a person's click (`POST
+  /v1/confirmations/ID/confirm`), held to the same rule as the person who
+  clicked;
+- `/v1/volumes/NAME` and its `contents`, for a service's volume
+  (`keg-service-...`) or a check's;
+- sharing one through another node (`POST /v1/shares`), by whatever its
+  target names: the port is worked out first, and refused where it is
+  Keg's own (what Keg listens on, `keg ui`'s, a port of one of Keg's
+  services or of any installed, or one their containers publish), by
+  number, by `console` or by `NAME.svc`.
+
+This keeps those who do what the person does from changing or stopping
+Keg's own services. It is not a wall around the node's files. The
+console's service and another machine with a full invitation each do
+what the person does: they run containers with any of the node's
+folders (`/` among them), privileged ones, machines with folders of their
+choosing and builds from any folder, and so read what the node keeps,
+the key its vault is sealed with among it. What keeps the person's Keg
+Cloud sign-in from them is that a node keeps none while another machine
+or a member is let in (see Accounts). A member is held to a short list
+besides (see A member's invitation). An agent, a service without the
+person grant, the read tier of Keg's tools and a door's identity reach no
+file of the node's: an agent's machines and builds are held to the
+folders given to agents, never the node's own folder, what is in it or
+what holds it, and a machine's folder is mounted as it was resolved when
+the machine was made, following no link (`mounts_exact`), each time it
+starts.
+
+What opens the console is kept sealed in the vault as Keg's alone
+(`keg/console`), so that the node's database by itself does not give it;
+its container is told only its SHA-256 (`KEG_UI_TOKEN_SHA256`), which
+opens nothing, and the link is given by `POST /v1/system/console`. A
+node that kept it in the clear (`console.token`) takes it in once, and
+the link a person has goes on working.
+
+Nothing shares a namespace with a container: Keg's API takes no `--pid`,
+`--ipc`, `--volumes-from` or `--network container:`, and its Docker API
+makes none of them. The Docker API (`docker.sock`) is the person's at the
+node itself, as the node's own socket is: it is closed to all but the
+node's user, and on a Mac reached from the Mac alone.
+
+`POST /v1/system/console`, which answers with what opens the console, is
+refused to another machine as to a member: `keg ui` against a node it
+reaches from another machine serves the page itself, as `--local` does.
 
 ### A folder sent to be built (experimental, `remote-builds`)
 
@@ -976,6 +1079,143 @@ first.
   For a private instance, the node joins before its way in is collected;
   if joining fails, nothing is collected, and a feature the command turned
   on is turned off again.
+
+### Your Keg account, and Keg Cloud for you (experimental, `accounts`)
+
+**Signing in now lets this node act for you at Keg Cloud until you sign
+out.** Handed the sign-in at its own socket, the node keeps it and, with
+it, lists your instances, connects one and opens its console, as you
+could with `keg cloud`. Signing out (`keg account logout`, or `DELETE
+/v1/account`) ends it at Keg's sign-in and forgets it; turning `accounts`
+off forgets it. Either fails, and says so, where it could not be
+forgotten.
+
+**The node keeps your sign-in only while no one else has been let in to
+it.** An invitation for another machine or a member's (`POST
+/v1/node/invite` without `agent`), not withdrawn and not run out, is
+someone who does what you do there, and so can read what the node keeps:
+its files, its database, the key its vault is sealed with. While one is
+outstanding the node keeps no sign-in, and the `keg` command on your
+computer keeps it and does `keg cloud` itself, as with an older node.
+Making such an invitation forgets a sign-in kept and ends it at Keg's
+sign-in, and the answer says so (`said`, which `keg node invite`
+prints). An agent's invitation does not count: an agent reaches no file of
+the node's. An invitation counts until `keg node revoke` withdraws it or
+its certificate runs out; one made before the node noted when it runs out
+counts until it is withdrawn. An instance at Keg Cloud is made with an
+invitation for Keg Cloud (`keg node invite keg-cloud`), and a team's
+members are let in with members' invitations: it never keeps anyone's
+sign-in.
+
+- `GET /v1/account`: `{"signed_in", "user", "name", "email", "since",
+  "listed", "cloud", "not_kept"?}`. `cloud` is always said: true only
+  while the node keeps a sign-in to act with. A node signed in before it
+  kept one, or whose sign-in Keg's sign-in no longer takes, says false:
+  the console then says "Sign in again to see your instances here" and
+  shows `keg account login`. `not_kept` says why it keeps none where that
+  is for a reason of its own: `others_let_in`, and the console then says
+  that the node has let others in and to use `keg cloud ls` and `keg
+  cloud connect` on your computer, never to sign in again. Nothing secret
+  is in it.
+- Whose node it is is changed at the node alone. `PUT /v1/account` from
+  anyone but a person at the node's own socket (the console, another
+  machine) is taken only for the account that owns the node already: it
+  says again who they are, and the sign-in kept for them is neither ended
+  nor replaced; a token for anyone else, or any token where the node has
+  no owner, is refused (`forbidden`). `DELETE /v1/account` is the person's
+  at the node's own socket or the console's (Sign out); `PUT
+  /v1/account/listing` the person's at the node's own socket alone. From
+  another machine both are refused, and a member is refused all three, as
+  before. `keg account login` and the Mac app reach the node at its own
+  socket, and are answered as before.
+- `PUT /v1/account`, `{"token", "name"?, "refresh_token"?}`. The node
+  checks `token` (RS256 against the sign-in's keys, the issuer, the
+  program, the times) and keeps who it is for, as before. `refresh_token`
+  (1 to 8192 printable ASCII characters, no spaces, or the whole sign-in
+  is refused and nothing changed) is taken
+  only from a person at the node's own socket: from the console, a
+  service, a member, the read tier or another node it is ignored, and the
+  node keeps nothing to act with (`cloud: false`). Kept, the sign-in is
+  sealed in the vault as `keg/account`, which no one reads through the
+  vault's API: not listed, not revealed, exported, imported, granted,
+  removed or set (`not_found` or `invalid_request`), and both tokens are
+  hidden from what the node writes out, as any sealed value is. Nothing
+  of it is in the log, the events, an error or what is printed of it. A
+  new sign-in ends the one kept before at Keg's sign-in (`POST
+  /oauth/token/revoke`) and forgets it. Answers as `GET`, `cloud: true`
+  where it was kept; with others let in, nothing is kept, `cloud: false`
+  and `not_kept: "others_let_in"`. An older command sends no `refresh_token`, and is
+  answered as before.
+- `POST /v1/account/token`: `{"access_token", "expires_at", "user"}`. A
+  person's at the node's own socket alone (`forbidden` to anyone else,
+  the console too). Where the token runs out within 60 seconds, the node
+  first refreshes it at the same sign-in, as the same program, the
+  command does (`POST /oauth/token`, `grant_type=refresh_token`), one
+  refresh at a time. What it is answered is checked as a sign-in is: a
+  token signed by the sign-in, for the same account, and a refresh token
+  of the same shape; the new refresh token replaces the old (where none
+  is given, the old is kept). The sign-in's keys are fetched before the
+  refresh token is spent, so that nothing is asked of anyone between the
+  refresh and keeping what it gave. No console passes this route on: `keg
+  ui` answers it 404 itself, and Keg Cloud's console refuses it. Refused (400 or 401), or answered with
+  anything that does not check out, the node forgets the sign-in and says
+  `signed_out` (401: "sign in again with `keg account login`"); not
+  answered, `cloud_unavailable` (502), and the sign-in is kept.
+- The two holders. A command that handed the node its refresh token, and
+  was answered `cloud: true`, forgets its own copy and asks the node for
+  a token from then on (`POST /v1/account/token`). With rotation, a
+  refresh token is good once: two holders refreshing apart would each end
+  the other's. One holder, refreshing one at a time, cannot. A command
+  that was answered `cloud: false` (a node that is not its own, or an
+  older one) keeps its refresh token and refreshes as it did. A token the
+  node gives for another account than the one the command signed in as
+  is refused.
+- `GET /v1/cloud/instances`: Keg Cloud's `GET /api/instances`, asked with
+  the kept sign-in, answered as `keg cloud ls --json` is: `{"instances":
+  [{"name", "size", "region", "state", "address", "owner", "manage",
+  "console", "connects", "publishes", "codes"}]}`, each text one printable
+  line of 80 characters at most, each of the last five a boolean, and only
+  what is there; an instance whose name is not a plain name is left out.
+- `POST /v1/cloud/instances/NAME/connect`: what `keg cloud connect NAME`
+  does, a person's at the node's own socket alone: it gives the node a way
+  in to another machine, so the console served as a service, whose link
+  anyone who holds it can use, is refused (`forbidden`, saying the command
+  to run) and shows `keg cloud connect NAME` to copy; `keg ui --local` and
+  the Mac app, which reach the node at its own socket, keep the button.
+  The same rules as the command: NAME a plain name (`invalid_request`); an
+  environment or node of that name that is not the instance's is never
+  replaced, and is refused (`wrong_state`) before anything is collected; a
+  private instance is joined first (`private-network` turned on where it
+  was off, and off again where joining fails), the address taken only
+  where it is the instance's own. Answers `{"name", "said": [...]}`, what
+  the command would have printed. The node keeps when the way in runs out
+  (`cloud.expiries`) and, every five minutes while it keeps a sign-in,
+  renews one running out within two days, only for an instance still
+  connected here at its own address, never joining the network or turning
+  it on; one no longer connected is forgotten.
+- `POST /v1/cloud/instances/NAME/console`: `{"url"}`, only
+  `https://console.runkeg.com/#t=` and 64 hex; anything else Keg Cloud
+  names is refused.
+- The instances and an instance's console are a person's, or the
+  console's (a service with the `person` grant); connecting is the
+  person's at the node's own socket alone. None is an agent's, a
+  service's without the grant, a member's, the read tier's, a door's or a
+  request from another node (`forbidden`). With others let in, each of
+  these and `POST /v1/account/token` answer `forbidden`, "this node has let
+  others in, so it does not keep your sign-in: use `keg cloud ls` and `keg
+  cloud connect` on this computer", and a sign-in still kept from before
+  is forgotten and ended. With no sign-in kept, or one Keg Cloud
+  refuses, `signed_out` (401); Keg Cloud not answering, or answering past
+  256 KiB, `cloud_unavailable` (502). Keg Cloud's errors are said in its
+  own words, made one printable line. Off with `accounts`.
+- The node asks `https://clerk.runkeg.com` and `https://cloud.runkeg.com`,
+  public addresses only, each request within 20 seconds from its start to
+  the last byte of its answer, so that a slow server holds up no refresh,
+  sign-out, turning `accounts` off or the console for longer. The kept
+  sign-in is ended at Keg's sign-in after it is forgotten, with nothing
+  else waiting on that. A build for tests alone (never a release) may be
+  started with `KEG_TEST_ACCOUNT_ISSUER` and `KEG_TEST_CLOUD`, `https://`
+  or `http://127.0.0.1:` only; nothing a request says changes either.
 
 ### HTTP/2 and gRPC through the names
 
