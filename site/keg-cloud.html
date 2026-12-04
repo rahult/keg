@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keg Cloud — A server with Keg already on it</title>
+<meta name="description" content="Keg Cloud runs a Linux machine for you with Keg on it, and shows your own computers and your team in one place. In early access. Keg itself never needs an account.">
+<link rel="canonical" href="https://runkeg.com/keg-cloud.html">
+<meta property="og:title" content="Keg Cloud — A server with Keg already on it">
+<meta property="og:description" content="Keg Cloud runs a Linux machine for you with Keg on it, and shows your own computers and your team in one place. In early access. Keg itself never needs an account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://runkeg.com/keg-cloud.html">
+<meta property="og:image" content="https://runkeg.com/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Keg: Run and build your systems anywhere, beside the Mac app in Builder mode">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<div class="bar"><header class="top wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 54 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="27" cy="9" rx="19" ry="6"/><path d="M8 9C1 24 1 40 8 55c8 7 30 7 38 0 7-15 7-31 0-46M16 26l9 7-9 7M28 43h10"/></svg>Keg</a>
+  <nav aria-label="Pages">
+    <a class="far" href="./#run">Containers</a>
+    <a class="far" href="./#agents">Agents</a>
+    <a class="far" href="./#ship">Your server</a>
+    <a href="keg-cloud.html" aria-current="page">Keg Cloud</a>
+    <a href="https://docs.runkeg.com/">Docs</a>
+  </nav>
+  <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
+</header></div>
+<main id="main">
+<div class="wrap">
+  <div class="opening">
+    <h1>A server with Keg already on it.</h1>
+    <div class="split low">
+      <div class="stack">
+        <p class="lead">Keg Cloud runs a Linux machine for you, called an instance. You deploy to it from your project's folder, the way you deploy at home.</p>
+        <div class="actions">
+          <a class="btn" href="https://cloud.runkeg.com/">Sign in to Keg Cloud</a>
+          <a class="btn plain" href="#now">What is open today</a>
+        </div>
+      </div>
+<pre class="cmd" tabindex="0">keg account login
+keg cloud new shop
+keg up --env shop
+<span class="o">https://storefront.shop.runkeg.dev</span></pre>
+    </div>
+  </div>
+</div>
+
+<section class="band" id="now">
+  <div class="wrap">
+    <div class="head">
+      <h2>What is open today</h2>
+      <p class="lead">Keg Cloud is in early access, and nothing is for sale yet.</p>
+    </div>
+    <table class="facts">
+      <thead><tr><td></td><th scope="col">Every account</th><th scope="col">Early access</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Your own computers</th><td data-of="Every account">Each Mac or Linux machine you sign in, whether it is here, and how many containers it runs</td><td data-of="Early access">The same</td></tr>
+        <tr><th scope="row">Your team</th><td data-of="Every account">Invite people by email and give them roles</td><td data-of="Early access">Share an instance with them</td></tr>
+        <tr><th scope="row">Instances</th><td data-of="Every account">Use one that a team you are in has</td><td data-of="Early access">Make your own, where it is turned on for your account</td></tr>
+      </tbody>
+    </table>
+    <div class="stack">
+      <p class="lead">To make your own instance, write to <a href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">contact@runkeg.com</a> from the address you sign in with, and say what you want to run.</p>
+      <div class="actions"><a class="btn" href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">Request early access</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head"><h2>What you can do with an instance</h2></div>
+    <div class="trio">
+      <div>
+        <h3>Deploy to it</h3>
+        <p>It is an environment like any other. <code>keg up</code> sends your project, and a release you send is applied at once, with no approval step.</p>
+        <pre class="cmd" tabindex="0">keg up --env shop</pre>
+      </div>
+      <div>
+        <h3>Put a service on the web</h3>
+        <p>Say so in its <code>keg.yaml</code> and it answers over HTTPS at a name of its own. Nothing is public that doesn't say so.</p>
+        <pre class="cmd" tabindex="0">run:
+  port: 8080
+  public: true</pre>
+      </div>
+      <div>
+        <h3>Open its console</h3>
+        <p>The same Keg console you have at home, for the instance, in your browser.</p>
+        <pre class="cmd" tabindex="0">keg cloud console shop</pre>
+      </div>
+      <div>
+        <h3>Let a chat app code on it</h3>
+        <p>Add the instance to Claude, ChatGPT or Grok as a connector. It works in a workspace there, and you let each app in by the code it shows.</p>
+        <pre class="cmd" tabindex="0">https://mcp.shop.runkeg.dev/mcp</pre>
+      </div>
+      <div>
+        <h3>Share it with a team</h3>
+        <p>Each person gets a way in of their own. When someone leaves the team, every way in is withdrawn within minutes, and those who remain connect again.</p>
+        <pre class="cmd" tabindex="0">keg cloud connect shop</pre>
+      </div>
+      <div>
+        <h3>Remove it</h3>
+        <p>An instance is yours to stop, start and remove. Removing one removes what is on it.</p>
+        <pre class="cmd" tabindex="0">keg cloud rm shop</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>What it knows about your computers</h2>
+      <p class="lead">Only what is here, only from a computer you signed in, and only until you sign it out.</p>
+      <p class="soft">Accounts are still an experimental feature of Keg. Signing in turns it on for that computer. <code>keg account logout</code> takes the computer off your list.</p>
+    </div>
+    <dl class="more one">
+      <div><dt>Told at sign-in, then every five minutes</dt><dd>The computer's name, whether it is a Mac or Linux and its processor, Keg's version, how many containers it has and how many run.</dd></div>
+      <div><dt>Never told</dt><dd>What the containers are: no names, no images, no files.</dd></div>
+      <div><dt>Without an account</dt><dd>Keg tells Keg Cloud nothing at all, and everything on your own machines works.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap stack">
+    <h2>Start on your own machine</h2>
+    <p class="lead">Everything begins with Keg on a Mac or Linux. It is free to use, and you can add Keg Cloud later.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
+      <a class="btn plain" href="./#install">Install on Linux</a>
+    </div>
+  </div>
+</section></main>
+
+<footer class="page-end"><div class="foot wrap">
+  <div>
+    <p class="soft">Copyright © 2026 Rahul Trikha. Free to use under the <a href="https://github.com/rahult/keg/blob/main/LICENSE.md">Keg License</a>.</p>
+  </div>
+  <nav aria-label="More">
+    <a href="https://docs.runkeg.com/">Docs</a>
+    <a href="https://docs.runkeg.com/changelog">Changelog</a>
+    <a href="https://github.com/rahult/keg/releases">Releases</a>
+    <a href="https://cloud.runkeg.com/">Sign in to Keg Cloud</a>
+    <a href="https://github.com/rahult/keg/issues">Report a problem</a>
+  </nav>
+</div></footer>
+
+</body>
+</html>
