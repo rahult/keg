@@ -298,7 +298,7 @@ keg system rm tally                   # keeps its volume
 keg system rm tally --data            # and its volume
 ```
 
-The console's Keg services page does the same: "Install from a folder…"
+The console's Add-ons page does the same: "Install from a folder…"
 shows each ask, what is approved, and what is not set yet, and sets a
 secret in a password field (sent to the node, and never shown again);
 "Stop asking" stops offering what a person left out, until the service

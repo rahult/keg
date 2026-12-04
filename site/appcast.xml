@@ -3,57 +3,56 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.14</title>
-            <pubDate>Thu, 03 Dec 2026 11:19:29 +0000</pubDate>
+            <title>0.15.15</title>
+            <pubDate>Fri, 04 Dec 2026 14:48:45 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>49</sparkle:version>
-            <sparkle:shortVersionString>0.15.14</sparkle:shortVersionString>
+            <sparkle:version>50</sparkle:version>
+            <sparkle:shortVersionString>0.15.15</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.14 makes what was experimental part of Keg, and shows your account and your Keg Cloud instances in the Mac app and the console.
-
-## Changed
-
-- **What was experimental is part of Keg.** Workspaces, the connector door for ChatGPT, Claude and Grok, previews, a workspace's git remotes, the SSH door, `keg setup server`, model providers of your own, the vault's uses by hand, mail, webhooks, an organisation's tools, member roles, `keg app check`, self-hosting, public services and building on the node a service runs on are on on every node, with nothing to turn. Their commands and pages are there for everyone. None does anything until you use it.
-  - `keg settings experimental on NAME` for one of them says it is part of Keg and changes nothing; `off` is refused.
-  - Where you had turned one of them **off**, it stays off: becoming part of Keg does not reopen a door you shut or make public again a service you took back. It is in `keg settings experimental`, to turn on when you want it.
-- **How a Mac's VM sleeps is two ordinary settings**, where `quiet-sleep` and `deep-sleep` were experimental: `keg settings sleep`, the Mac app's Settings under General, and the console's Keg services page. Each is as you had it: off unless you turned it on.
-
-## Added
-
-- **A Coding agents page**, in the Mac app and the console: which of Claude Code, Codex and Pi are on this computer, which have Keg's tools and which have the Keg skill, with a button for each that is missing.
-- **Volumes say their size**, and pressing a volume or a network shows it in full under its list.
-- **The sidebar shows the disk beside the memory.**
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.15 deploys from an Apple silicon Mac to an x86 server whatever the service is made of, puts your own Keg on Keg's private network, and reworks Home, Settings and how a change is approved.
 
 ## Fixed
 
-- **A Compose project whose containers have gone says so**, and is run again from its file. It showed "0 of N running" with nothing to press.
+- **A service that names an image is deployed from an Apple silicon Mac to an x86 node**, and the other way. The Mac fetched the image for its own processor and sent it, which the other node could not run. The other node now fetches the image for itself, as it already builds what is built from a folder.
+- **Mac app: Stop asks first.** Stop in the sidebar and Stop Keg in the menu bar stopped Keg and every container at one press. Each now says how many containers stop.
+- **Who approves is said only where it is known.** For an environment on another node, the console and the Mac app said a person approves, also where changes were applied automatically.
+- **Roll back is in view in the console's Services** at ordinary window sizes.
+- **Mac app: no reading is not shown as zero.** Until a container's first reading its charts say … and not 0.
+- **Console: small text is dark enough to read**, in light and dark.
+- **A build's secrets are names, or the definition is refused.**
+- **Console: Needs you opens when a service waits for something of the vault.**
 
-- **Removing unused images no longer stops at one a release still needs.** Such a name was listed as unused, the node refused to remove it, and the Mac app stopped there. Names a release or a machine is held to are now counted as in use and not offered for removal.
-- **Mac app: Share in Sharing opens its sheet.** It did nothing. With no other node, or nothing running that has a port, the sheet says so.
-- **Mac app: the sidebar no longer shows a section twice.**
-- **`keg cloud connect` leaves what is yours.** An instance named after an environment or a node you already have is refused, where connecting it replaced yours.
+## Changed
+
+- **Home leads with what is waiting**, by name and with the way to each, in the console and the Mac app, then the services deployed.
+- **The console has a Settings page**: the account, how a Mac's VM rests, building add-ons from folders, and what is experimental.
+- **Keg services are called Add-ons** in the console and the Mac app. `keg system` is as it was.
+- **A change is approved beside what it is about**: the question is first in the change, and what waits is first in the list. It says whether a release is replaced, and promises a rollback only where there is an earlier one.
+- **Builder's Run group starts folded.** One you opened or folded yourself stays as you left it.
 
 ## Experimental
 
-Off until you turn it on (`keg settings experimental on accounts`, or Settings › Experimental):
+Off until you turn it on (`keg settings experimental on NAME`, or Settings › Experimental):
 
-- **`accounts`** is the one feature experimental still, and gains:
-  - **Who is signed in, in the corner of the window**, in the Mac app and the console, with signing in and out and a way to Keg Cloud.
-  - **A Cloud section** listing the instances Keg Cloud runs for your account and your teams. One press connects an instance as an environment here; another opens Keg's console for it.
-  - **`keg cloud ls --json`** and **`keg cloud console NAME`**.
+- **`private-network`** is new. Where Keg Cloud says an instance is on Keg's private network, `keg cloud connect NAME` has this node join it, once, and reach the instance there: the same command, then `keg up --env NAME`.
+  - The node fetches the network's client (Tailscale's, open source) once, checks it against a hash before anything is unpacked or run, and joins Keg's own server and no other.
+  - Only the node uses the network. It offers no proxy; containers, agents and services cannot reach it or join it. What comes in from the network is refused.
+  - While an instance still answers on its public address, a deploy falls back to it if the network cannot be reached.
+  - Rough: new. The client keeps one port of its own open, which answers nothing to anything but the network's own nodes. A build handed secrets from the vault, and an image that exists only on this node, still cannot go to a node of another processor.
+- **`accounts`** is as it was.
 
-Graduated: `workspaces`, `door`, `previews`, `workspace-git`, `ssh-door`, `setup-server`, `model-gateway`, `vault`, `mail`, `mail-verdict`, `hooks`, `org-tools`, `member-roles`, `app-check`, `self-host`, `public-services` and `remote-builds`; `quiet-sleep` and `deep-sleep` became settings. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
+Nothing graduated. See [EXPERIMENTAL.md](../EXPERIMENTAL.md).
 
-## Upgrading from 0.15.13
+## Upgrading from 0.15.14
 
 - `keg update`. On a Mac the app updates itself, then **Stop Keg and Start Keg** to run the new node.
-- No capability files are new; nothing changes in an app's database. An app whose database decides by member roles is told once, as the node starts, that they are on.
+- No capability files are new; nothing changes in an app's database.
 
 See [runkeg.com](https://runkeg.com) for more.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.14/Keg-0.15.14.zip" length="40447293" type="application/octet-stream" sparkle:edSignature="iXDznNXTyb9m9AjifBMZQyEjPfJsYFGHFXZzXukKYXFDc49slMsKRgbZVF3+LiPc4wC8eW5uYTQOvV6ryjo9CQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.15/Keg-0.15.15.zip" length="40781841" type="application/octet-stream" sparkle:edSignature="3sfyPAsp9LTXNB3DAcW/gipgRCKvvfEtV2BomU5wHf5wB/4iRlUxybdznipYDdlM9ZXJ+eWBRqpssdXuuTdzBw=="/>
         </item>
     </channel>
 </rss>

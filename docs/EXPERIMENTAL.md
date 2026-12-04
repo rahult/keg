@@ -14,8 +14,8 @@ keg settings experimental off accounts # turn it off: what it made is kept
 keg settings experimental on all       # every one, each after what it needs; `off all` turns every one off
 ```
 
-The console has them on its Keg services page, under Experimental
-features, with Turn all on…; the Mac app in Settings, under Experimental,
+The console has them on its Settings page, under Experimental, with
+Turn all on…; the Mac app in Settings, under Experimental,
 with All Experimental Features at the top. An agent can read
 which are on (`keg agents` says which are off) but cannot turn one on.
 
@@ -30,6 +30,7 @@ accounts is experimental and off on this node: a person turns it on with `keg se
 | Name | What it is | Needs |
 | --- | --- | --- |
 | `accounts` | Sign in to a Keg account in a browser (`keg account login`, or Sign In in the Mac app's settings), ask who is signed in (`keg account whoami`) and sign out. The node checks the sign-in itself, keeps who its owner is, and is listed with the account's other nodes at cloud.runkeg.com, which it tells every five minutes that it is there (its name, version and how many containers it has; nothing of what they are). The console and the Mac app show who is signed in. An account is optional, and nothing is allowed or refused by it yet. Also `keg cloud new [NAME]` and `keg cloud rm NAME`, which make and remove an instance of your own at Keg Cloud where it has turned that on for the account; `keg cloud ls` and `keg cloud connect NAME`, for an instance Keg Cloud runs for the account, whose way in is good for a week and asked for again by `keg up`; and `keg cloud adopt`, by which a node made for an account takes its owner once. See [KEG-CLOUD.md](KEG-CLOUD.md). | |
+| `private-network` | Keg's private network (new in 0.15.15). Where Keg Cloud says an instance is on it, `keg cloud connect` turns this on, has the node join the network once, and the node then reaches that instance there first, and at its public address only when no connection can be made there. Tailscale's client is fetched from Tailscale, checked against the hash Keg Cloud gives before anything of it is unpacked or run, and run in userspace, refusing anything inbound and offering no proxy: nothing can dial the network through it but kegd, through its socket in a folder only root can open, and containers, agents' machines and `keg --node-url` have none of it. It keeps one port of its own open, for the network's own nodes, which answers nothing to anything else, and with shields up nothing to them either; on a Linux server that port is reachable from wherever the server's firewall lets it be. A renewal of an instance's way in before `keg up` never joins the network. Turned off, the node logs out, stops the client and forgets its state, which no other feature does: joining again takes `keg cloud connect`. See [PROTOCOL.md](PROTOCOL.md#kegs-private-network-experimental-private-network). | |
 
 Not experimental, and always on: the vault itself (entries, and grants to
 an app's or a work's service, since 0.13.0), Keg's own model gateway that
@@ -98,13 +99,14 @@ keg settings sleep deep on         # the VM is powered off while nothing runs
   in its memory is gone at the next start.
 
 They are in the Mac app's Settings, under General, and on the console's
-Keg services page. `GET` and `PUT /v1/system/settings` carry them as
+Settings page. `GET` and `PUT /v1/system/settings` carry them as
 `quiet_sleep` and `deep_sleep`.
 
 ## Turning one on and off
 
 - Turned off, a feature stops and keeps what it made. Turned on again, it
-  is as it was.
+  is as it was. `private-network` is the exception: off, the node leaves
+  the network and keeps nothing of it but the client's programs.
 - A feature that needs another is turned on only once that one is, and
   turning one off turns off what needs it too, and says so.
 
