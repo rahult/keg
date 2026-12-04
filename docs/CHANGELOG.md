@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.15.17] — 2026-12-05
+
+### Added
+- **Experimental (`door`): the node makes one door identity for a Keg account, for Keg Cloud.** `POST /v1/access/keg-cloud` with `{account, label, days}` makes a connector named "LABEL via Keg Cloud" for that account the first time, and every time after gives it a new token (good for up to 30 days), ending its earlier ones and keeping its id and its workspaces. It is found again by the account, never by its name; a revoked one is never brought back. The node's person's alone, which Keg Cloud's link to an instance is: refused to members, agents, services and anything let in at a door. It is what Keg Cloud will call an instance's door with for an agent signed in at `https://mcp.runkeg.com/mcp`; it shows in `keg access ls` and ends with `keg access revoke` like any other. See docs/PROTOCOL.md, "Access: who is let in at Keg's doors".
+
+### Changed
+- **The Keg skill and the guide for agents (`keg agents`) tell an agent with nothing of Keg installed how it is connected.** With no `keg` command and no Keg tools, the agent tells the person the one command that connects it to their Keg Cloud instance, `claude mcp add --transport http keg-cloud https://mcp.runkeg.com/mcp` (Codex: `codex mcp add keg-cloud --url https://mcp.runkeg.com/mcp`, then `codex mcp login keg-cloud`), and installs nothing. The address answers once Keg Cloud serves it. The skill also says that `workspace_new`, `run` and `keg_use` mean Keg Cloud's server is connected.
+- **The guide for agents says to check `keg whoami` and use the agent socket.** An agent given only the guide ran plain `keg`, on the person's socket and with their rights. It now runs `keg whoami`, which must say `agent`, and otherwise uses `KEG_SOCKET=~/.keg/runtime-agent.sock` (Mac) or `/var/lib/keg-agent.sock` (Linux), or says so and stops, as the skill already said.
+
+### Fixed
+- **The console served as the node's service no longer asks for this computer's coding agents.** It asked `GET /agents/status`, which only `keg ui --local` answers, and was answered 404 before showing the commands to run. `keg ui` now tells the page how it serves it, and served as a service it does not ask. A page served some other way still asks, as before.
+
 ## [0.15.16] — 2026-12-04
 
 ### Security

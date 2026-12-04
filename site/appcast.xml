@@ -3,38 +3,30 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.16</title>
-            <pubDate>Fri, 04 Dec 2026 19:16:56 +1100</pubDate>
+            <title>0.15.17</title>
+            <pubDate>Sat, 05 Dec 2026 02:42:59 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>51</sparkle:version>
-            <sparkle:shortVersionString>0.15.16</sparkle:shortVersionString>
+            <sparkle:version>52</sparkle:version>
+            <sparkle:shortVersionString>0.15.17</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.16 is a security release: it holds a team member's invitation to a short list, keeps agents out of the node's own files, and shows your Keg Cloud account and instances in the console however it is served.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.17 prepares a node for coding agents that reach it through Keg Cloud, and tells an agent how to get connected.
 
-## Security
+## Experimental
 
-- **A member's invitation is held to a short list.** A member (`keg node invite --member`, which Keg Cloud gives a team's people) may see what runs, deploy from their own computer, promote, roll back and read the logs of deployed services, on that node's environments. Everything else is refused, and so is any call added later. **Members lose:** approving change sets, deploying a service with no port, containers, machines, workspaces, the vault, the assistant, settings, and reaching other nodes through this one.
-- **The node keeps your Keg Cloud sign-in only while no one else has been let in.** Making a full or a member's invitation forgets the sign-in and ends it at Keg's sign-in; `keg node invite` says so.
-- **An agent reaches no file of the node's own.** A machine's folders are mounted without following links, so a folder swapped for a link gives nothing.
-- **What opens the console is kept sealed** in the vault, and the console is told only its hash.
-- **Only the person at the node's own socket gets into Keg's own service containers.**
+- **(`door`, off until turned on) The node makes one door identity for a Keg account, for Keg Cloud.** Keg Cloud asks an instance for it when a person's coding agent connects through Keg Cloud's one address; the identity has the door's tools and its fence, and nothing more. Only the person at the node, or Keg Cloud's own link, may ask; a member, an agent and a service are refused. Asking again gives a new token and ends the old ones and any sign-in said yes to, keeping the identity's workspaces.
 
-## Added
+## Changed
 
-- **Experimental (`accounts`): the console shows who is signed in and their Keg Cloud instances however it is served**, with the command that connects one.
-- **The console's Coding agents page is there however the console is served**, with the commands for Claude Code, Codex and Pi.
+- **The Keg skill and the guide for agents (`keg agents`) tell an agent with nothing of Keg installed how it is connected**: one command for Claude Code, one for Codex.
+- **The guide for agents says to check `keg whoami` and use the agent socket**, so an agent given only the guide does not work with the person's rights.
 
 ## Fixed
 
-- **`keg up` to another node says where the service answers there**, not this computer's `localhost`.
-
-## Keg Cloud
-
-Already live at cloud.runkeg.com: an instance you make finishes being made without an admin looking; a removed instance's name is held for 120 days for anyone but its previous owner; letting a chat app in needs its code typed; requests are limited for each account; and an instance is marked when someone who had a way in leaves its team.
+- **The console served as the node's service no longer asks for this computer's coding agents**, which only `keg ui --local` can answer.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.16/Keg-0.15.16.zip" length="40899846" type="application/octet-stream" sparkle:edSignature="QODBuZ4w+W8RQIooAiT3sxwITSR8x/ouTaOcm65JHXva19JXtGlzhWyn1VOwCTDPeUSoTAMAnbRl4Cg8e6RNDQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.17/Keg-0.15.17.zip" length="40910479" type="application/octet-stream" sparkle:edSignature="MX0u4mLX6+gwz6NIJy+55YBydemrT7gbCfaAl2cwlTMirk1nfTzHsmQj8AjISUi4Ug4Q5qubQvbJecHUX3iCBQ=="/>
         </item>
     </channel>
 </rss>

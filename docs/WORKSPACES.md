@@ -333,6 +333,13 @@ and stops its workspaces. Their folders are kept, yours to remove with
 last identity it let in is revoked, and those that let no one in are
 forgotten when the door closes, with the codes that waited.
 
+An identity named "… via Keg Cloud" is an agent signed in through Keg
+Cloud (`https://mcp.runkeg.com/mcp`, experimental): Keg Cloud made it for
+one Keg account and calls the door with it for that account's agents.
+It is ended with `keg access revoke` like any other; Keg Cloud then
+forgets its token, and makes a new identity only when that account's
+agent asks for the instance again.
+
 ### In the console
 
 `keg ui` has two pages for this, under **Apps you let in**.

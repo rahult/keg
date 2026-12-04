@@ -1272,6 +1272,77 @@ takes a session only as `Authorization: Bearer`. An app that keeps a
 session in a cookie should not count on its name being its own when two
 nodes run on one computer.
 
+## Access: who is let in at Keg's doors (`/v1/access`)
+
+Every route under `/v1/access` is the node's person's alone: the person at
+the node's own socket, or the one service that stands in for them (the
+console's, Keg Cloud's link to an instance). An agent, a service, a
+connector or key let in at a door, and a member are refused with
+`forbidden` (403); a member is refused before the route is read, as
+`keg_api::member_may` lists none of these. The connector door's routes are
+of the experimental `door`; the SSH door's of `ssh-door`; the rest are
+there while either is on. A feature that is off is `experimental_off` (403).
+The shapes are in `keg_api::access`.
+
+| Route | What it does |
+|---|---|
+| `GET /v1/access` | Everyone let in, those that wait, and what each has (`AccessList`). |
+| `GET /v1/access/NAME` | One identity by its name or id, and what it has (`IdentityShown`); `not_found` when there is none. |
+| `POST /v1/access/approve`, `/dismiss` | Answer a connector that waits, by the code its page shows. |
+| `GET /v1/access/door`; `POST /v1/access/name`, `/open`, `/close`, `/keep`, `/client-documents` | The connector door: its name, taking sign-ins for ten minutes, how long a running command keeps a workspace, client documents (`DoorState`). |
+| `POST /v1/access/tokens` | A connector made by hand with a token, for a client that cannot sign in: `{"name", "days"?}` (1 to 366, default 90), answered `AccessTokenMade` once. |
+| `POST /v1/access/keg-cloud` | Keg Cloud's identity for one of its accounts, below. |
+| `POST /v1/access/keys` | A public key as an identity, for Keg's SSH door. |
+| `POST /v1/access/NAME/revoke`, `/rename`, `/forget-redirect` | End an identity (its tokens at once, what it runs, its running workspaces), rename it, or take back a host it may be sent back to. |
+| `GET`, `POST /v1/access/ssh`; `POST /v1/access/ssh/sessions/ID/end` | Keg's SSH door. |
+| `POST /v1/access/previews` | Where previews are answered. |
+
+### An identity for Keg Cloud (experimental, `door`)
+
+Keg Cloud calls an instance's connector door for an agent signed in to
+`https://mcp.runkeg.com/mcp` with the account's own door identity, never
+with its own link. It asks the instance for that identity, through its
+link (which counts as the node's person), with:
+
+```
+POST /v1/access/keg-cloud
+{"account": "user_2abc", "label": "alex@example.com", "days": 30}
+```
+
+- `account`: `user_` and 1 to 64 ASCII letters and digits. A team's id
+  (`org_…`) is refused: identities are per person.
+- `label`: 1 to 40 characters on one line, with none that hide or turn
+  text; trimmed. A new identity is named `LABEL via Keg Cloud`, with a
+  number after it if that name is taken.
+- `days`: 1 to 30; 30 when left out.
+
+The answer, 200, is `AccessTokenMade`, the token shown this once:
+
+```
+{"identity": {"id": "id-…", "name": "alex@example.com via Keg Cloud",
+              "kind": "connector", "state": "active", "approved": 1764806400,
+              "limits": {"workspaces": 5},
+              "says": {"name": "Keg Cloud", "redirect_host": "", "redirect_unknown": false}},
+ "token": "keg_…", "expires": 1767398400, "url": "https://mcp.NAME.runkeg.dev/mcp"}
+```
+
+The identity is found again by `account` among those not revoked, never by
+its name, which the person may change. Found, every token it had ends and
+a new one is given: its id, its name and its workspaces stay. Not found
+(none yet, or only revoked ones), a new one is made: a revoked one is
+never brought back. The token is good at the door's own address (`url`)
+and nowhere else, and is ended like any other with `keg access revoke`.
+The event `access.keg_cloud_identity` says `{identity, account, made,
+days}`, never the token.
+
+Refused: `invalid_request` (400) for an account, label or days as above,
+or a door with no name yet; `forbidden` (403) to anyone but the person or
+the service that stands in for them; `experimental_off` (403) with `door`
+off. A node from before this route answers `not_found` (404), `{"error":
+{"code": "not_found", "message": "the Keg API has no route POST
+/v1/access/keg-cloud"}}`, or `experimental_off` with both doors off;
+`GET /v1/access/keg-cloud` is still an identity's name, as on any node.
+
 ## The app door's claim (`Keg-Claim`)
 
 `POST {KEG_DOOR_URL}/v1/model/calls` takes an optional `Keg-Claim` header:

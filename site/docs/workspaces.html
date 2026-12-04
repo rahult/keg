@@ -317,6 +317,7 @@ keg access show &quot;Claude on my phone&quot;
 keg access revoke &quot;Claude on my phone&quot;
 keg workspace show site           # and what was lately run in it</code></pre>
 <p>Revoking ends that identity's tokens at once, ends what it is running, and stops its workspaces. Their folders are kept, yours to remove with <code>keg workspace rm</code>. A client that registered itself is forgotten when the last identity it let in is revoked, and those that let no one in are forgotten when the door closes, with the codes that waited.</p>
+<p>An identity named "… via Keg Cloud" is an agent signed in through Keg Cloud (<code>https://mcp.runkeg.com/mcp</code>, experimental): Keg Cloud made it for one Keg account and calls the door with it for that account's agents. It is ended with <code>keg access revoke</code> like any other; Keg Cloud then forgets its token, and makes a new identity only when that account's agent asks for the instance again.</p>
 <h3 id="in-the-console">In the console</h3>
 <p><code>keg ui</code> has two pages for this, under <strong>Apps you let in</strong>.</p>
 <p><strong>Access</strong> shows the door (its address, whether it takes sign-ins, with Open for ten minutes and Shut now), those that wait, and everyone let in with what each has: its workspaces, how many run, commands left running, a token made by hand and how long it is good for, and any host you let it keep. From there you rename, revoke, make a token by hand (shown once), and take a kept host back.</p>

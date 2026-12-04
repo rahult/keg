@@ -491,6 +491,75 @@ run:
 </ul>
 <p>A gRPC client dials <code>&lt;app&gt;.keg.localhost:&lt;names port&gt;</code> (grpc-go: <code>passthrough:///</code> and insecure credentials, or TLS trusting <code>keg trust --print</code>). The app's own port (<code>localhost:&lt;port&gt;</code>) reaches it as before.</p>
 <p>Cookies are not kept apart by port: a cookie a page by <code>desk.keg.localhost</code> sets on one node is sent to <code>desk.keg.localhost</code> on every port of the computer, and so to another node's app of the same name. Keg itself sets no cookie: the console keeps what opens it in the page's <code>sessionStorage</code>, which is kept apart by port, and the realtime gateway takes a session only as <code>Authorization: Bearer</code>. An app that keeps a session in a cookie should not count on its name being its own when two nodes run on one computer.</p>
+<h2 id="access-who-is-let-in-at-kegs-doors-v1access">Access: who is let in at Keg's doors (<code>/v1/access</code>)</h2>
+<p>Every route under <code>/v1/access</code> is the node's person's alone: the person at the node's own socket, or the one service that stands in for them (the console's, Keg Cloud's link to an instance). An agent, a service, a connector or key let in at a door, and a member are refused with <code>forbidden</code> (403); a member is refused before the route is read, as <code>keg_api::member_may</code> lists none of these. The connector door's routes are of the experimental <code>door</code>; the SSH door's of <code>ssh-door</code>; the rest are there while either is on. A feature that is off is <code>experimental_off</code> (403). The shapes are in <code>keg_api::access</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /v1/access</code></td>
+<td>Everyone let in, those that wait, and what each has (<code>AccessList</code>).</td>
+</tr>
+<tr>
+<td><code>GET /v1/access/NAME</code></td>
+<td>One identity by its name or id, and what it has (<code>IdentityShown</code>); <code>not_found</code> when there is none.</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/approve</code>, <code>/dismiss</code></td>
+<td>Answer a connector that waits, by the code its page shows.</td>
+</tr>
+<tr>
+<td><code>GET /v1/access/door</code>; <code>POST /v1/access/name</code>, <code>/open</code>, <code>/close</code>, <code>/keep</code>, <code>/client-documents</code></td>
+<td>The connector door: its name, taking sign-ins for ten minutes, how long a running command keeps a workspace, client documents (<code>DoorState</code>).</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/tokens</code></td>
+<td>A connector made by hand with a token, for a client that cannot sign in: <code>{"name", "days"?}</code> (1 to 366, default 90), answered <code>AccessTokenMade</code> once.</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/keg-cloud</code></td>
+<td>Keg Cloud's identity for one of its accounts, below.</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/keys</code></td>
+<td>A public key as an identity, for Keg's SSH door.</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/NAME/revoke</code>, <code>/rename</code>, <code>/forget-redirect</code></td>
+<td>End an identity (its tokens at once, what it runs, its running workspaces), rename it, or take back a host it may be sent back to.</td>
+</tr>
+<tr>
+<td><code>GET</code>, <code>POST /v1/access/ssh</code>; <code>POST /v1/access/ssh/sessions/ID/end</code></td>
+<td>Keg's SSH door.</td>
+</tr>
+<tr>
+<td><code>POST /v1/access/previews</code></td>
+<td>Where previews are answered.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="an-identity-for-keg-cloud-experimental-door">An identity for Keg Cloud (experimental, <code>door</code>)</h3>
+<p>Keg Cloud calls an instance's connector door for an agent signed in to <code>https://mcp.runkeg.com/mcp</code> with the account's own door identity, never with its own link. It asks the instance for that identity, through its link (which counts as the node's person), with:</p>
+<pre><code>POST /v1/access/keg-cloud
+{&quot;account&quot;: &quot;user_2abc&quot;, &quot;label&quot;: &quot;alex@example.com&quot;, &quot;days&quot;: 30}</code></pre>
+<ul>
+<li><code>account</code>: <code>user_</code> and 1 to 64 ASCII letters and digits. A team's id (<code>org_…</code>) is refused: identities are per person.</li>
+<li><code>label</code>: 1 to 40 characters on one line, with none that hide or turn text; trimmed. A new identity is named <code>LABEL via Keg Cloud</code>, with a number after it if that name is taken.</li>
+<li><code>days</code>: 1 to 30; 30 when left out.</li>
+</ul>
+<p>The answer, 200, is <code>AccessTokenMade</code>, the token shown this once:</p>
+<pre><code>{&quot;identity&quot;: {&quot;id&quot;: &quot;id-…&quot;, &quot;name&quot;: &quot;alex@example.com via Keg Cloud&quot;,
+              &quot;kind&quot;: &quot;connector&quot;, &quot;state&quot;: &quot;active&quot;, &quot;approved&quot;: 1764806400,
+              &quot;limits&quot;: {&quot;workspaces&quot;: 5},
+              &quot;says&quot;: {&quot;name&quot;: &quot;Keg Cloud&quot;, &quot;redirect_host&quot;: &quot;&quot;, &quot;redirect_unknown&quot;: false}},
+ &quot;token&quot;: &quot;keg_…&quot;, &quot;expires&quot;: 1767398400, &quot;url&quot;: &quot;https://mcp.NAME.runkeg.dev/mcp&quot;}</code></pre>
+<p>The identity is found again by <code>account</code> among those not revoked, never by its name, which the person may change. Found, every token it had ends and a new one is given: its id, its name and its workspaces stay. Not found (none yet, or only revoked ones), a new one is made: a revoked one is never brought back. The token is good at the door's own address (<code>url</code>) and nowhere else, and is ended like any other with <code>keg access revoke</code>. The event <code>access.keg_cloud_identity</code> says <code>{identity, account, made, days}</code>, never the token.</p>
+<p>Refused: <code>invalid_request</code> (400) for an account, label or days as above, or a door with no name yet; <code>forbidden</code> (403) to anyone but the person or the service that stands in for them; <code>experimental_off</code> (403) with <code>door</code> off. A node from before this route answers <code>not_found</code> (404), <code>{"error": {"code": "not_found", "message": "the Keg API has no route POST /v1/access/keg-cloud"}}</code>, or <code>experimental_off</code> with both doors off; <code>GET /v1/access/keg-cloud</code> is still an identity's name, as on any node.</p>
 <h2 id="the-app-doors-claim-keg-claim">The app door's claim (<code>Keg-Claim</code>)</h2>
 <p><code>POST {KEG_DOOR_URL}/v1/model/calls</code> takes an optional <code>Keg-Claim</code> header: <code>v1.&lt;thread&gt;.&lt;organization&gt;.&lt;0|1&gt;.&lt;expires&gt;.&lt;mac&gt;</code>, as <code>keg.thread_door_claim(thread, token)</code> returns it to the worker that holds the thread (capability 021). <code>&lt;0|1&gt;</code> is whether the thread is a dry run, <code>&lt;expires&gt;</code> seconds since 1970 (five minutes from when it was made), and <code>&lt;mac&gt;</code> the HMAC-SHA256, in hex, of <code>keg-door-claim|&lt;database&gt;|</code> followed by everything before the last dot, under a key the node puts in the app's database (<code>keg.door_key</code>, readable by <code>&lt;db&gt;_keg</code> alone). The key is made anew at each deploy; the door takes a claim signed with the key before it for six minutes after, which is as long as such a claim can still be good, so a step under way across a deploy is not refused. The node gives the key to <code>psql</code> in the Postgres container as a setting of the connection, in that process's environment, as it gives the role's password: Keg's driver runs a command with arguments and an environment and no input.</p>
 <p>The door refuses with 403 <code>forbidden</code> a claim that is not of that shape, whose MAC does not check for that app and environment's database, whose time has passed or is more than six minutes off, or that is for another thread or organization than the call's <code>Keg-Thread</code> or <code>Keg-Organization</code> names. A call with a claim is counted for the claim's organization and held to its ceiling where one is set; a dry run's is counted as an evaluation. A call with no claim is counted under no organization: <code>Keg-Organization</code> alone is never counted.</p>
