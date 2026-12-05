@@ -12,8 +12,9 @@ keg services --env staging
 
 - `keg up` builds the service in `keg.yaml`, makes a release and proposes
   it to an environment as a change set. An environment whose policy is
-  `auto` (`local`, and names beginning `preview`) applies it at once; any
-  other waits for a person.
+  `auto` (`local`, and names beginning `preview`) applies it at once; one
+  whose policy is `person` applies a person's at once and keeps an agent's
+  or a piece of work's for a person; any other waits for a person.
 - A release an agent proposes that needs a database or secrets waits for a
   person even in `local`.
 - `keg promote <service> --from staging --to prod` proposes the exact

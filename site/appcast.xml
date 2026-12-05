@@ -3,30 +3,28 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.17</title>
-            <pubDate>Sat, 05 Dec 2026 02:42:59 +1100</pubDate>
+            <title>0.15.18</title>
+            <pubDate>Sat, 05 Dec 2026 18:51:33 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>52</sparkle:version>
-            <sparkle:shortVersionString>0.15.17</sparkle:shortVersionString>
+            <sparkle:version>53</sparkle:version>
+            <sparkle:shortVersionString>0.15.18</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.17 prepares a node for coding agents that reach it through Keg Cloud, and tells an agent how to get connected.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.18 adds an environment that applies what you deploy by itself and holds what an agent proposes for your approval.
 
-## Experimental
+## Added
 
-- **(`door`, off until turned on) The node makes one door identity for a Keg account, for Keg Cloud.** Keg Cloud asks an instance for it when a person's coding agent connects through Keg Cloud's one address; the identity has the door's tools and its fence, and nothing more. Only the person at the node, or Keg Cloud's own link, may ask; a member, an agent and a service are refused. Asking again gives a new token and ends the old ones and any sign-in said yes to, keeping the identity's workspaces.
+- **A third environment policy, `person`.** `keg env add NAME --policy person` makes an environment where a release a person deploys applies once it passes its checks, and one an agent proposes, or a piece of work built, waits for a person to approve it. `auto` and `manual` are as before, and no environment is changed by updating. The console and the Mac app say the rule in words.
+- **Keg Cloud instances made from this version on use it**, for the instance's own environment and for `local`: an agent that works on an instance through Keg Cloud can build, run and preview, and its release waits in Needs you.
 
 ## Changed
 
-- **The Keg skill and the guide for agents (`keg agents`) tell an agent with nothing of Keg installed how it is connected**: one command for Claude Code, one for Codex.
-- **The guide for agents says to check `keg whoami` and use the agent socket**, so an agent given only the guide does not work with the person's rights.
-
-## Fixed
-
-- **The console served as the node's service no longer asks for this computer's coding agents**, which only `keg ui --local` can answer.
+- **A release keeps who made it when it is promoted or rolled back to.** One an agent proposed that no person approved stays an agent's when a person promotes it, in every environment and on another node, until a person approves that release. So such a release that needs secrets or a database now waits for approval where it is promoted to, where before it applied as the promoting person's.
+- **A release a piece of work built stays the work's on another node**, where before the other node took it as a person's.
+- **What `keg mcp` tells an agent about where its release applies by itself** names the policy, so it stays true for `person` environments.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.17/Keg-0.15.17.zip" length="40910479" type="application/octet-stream" sparkle:edSignature="MX0u4mLX6+gwz6NIJy+55YBydemrT7gbCfaAl2cwlTMirk1nfTzHsmQj8AjISUi4Ug4Q5qubQvbJecHUX3iCBQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.18/Keg-0.15.18.zip" length="40916005" type="application/octet-stream" sparkle:edSignature="fLOH1VwjTiWR65eVVfGMVeoNPXu1NgXY0WiyM3iEoZkGQZfna5NA9uwrd6Vit5gMoi0ywlXeXVpEFKdbpnxMAQ=="/>
         </item>
     </channel>
 </rss>

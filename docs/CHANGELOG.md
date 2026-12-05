@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.15.18] — 2026-12-05
+
+### Added
+- **A third environment policy, `person`: a person's releases apply by themselves, an agent's wait.** `keg env add NAME --policy person` makes an environment where a release a person deploys (`keg up --env NAME`, a promotion or a rollback) applies once its checks pass, as under `auto`, and one an agent proposed (including through a door's `propose`) or a piece of work built waits for a person to approve it, its summary saying why. `auto` and `manual` are as they were, and no environment's policy changes. An agent reads the output only of services in `auto` environments, as before; a release a person let into a `person` environment holds its port against one that applies by itself, as under `manual`. The console and the Mac app say the rule in words.
+- **A release a piece of work built stays the work's on another node.** A release proposed to an environment on another node says (`by_work` in `POST /v1/services/deploy`) when a piece of work built it, and the receiving node holds it as a work's: it waits under `person` and is held to the work's grants under `auto`, where before it arrived as a person's. The field can only make a release wait; an older receiving node ignores it.
+- **A release promoted or rolled back to keeps who made it.** One an agent proposed that no person approved stays an agent's when a person promotes it or rolls back to it, in every environment and across nodes (`by_agent` in `POST /v1/services/deploy`; `by_work` and `by_agent` in `GET /v1/services/current`): it waits under `person`, and an agent's rules hold under `auto` (one that needs secrets or a database waits). A person's approval of that exact release clears it. As before, an image a piece of work built stays the work's. Each field can only make a release wait; an older node leaves them out or ignores them.
+
 ## [0.15.17] — 2026-12-05
 
 ### Added

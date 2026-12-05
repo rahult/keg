@@ -83,7 +83,7 @@ keg up --env shop
     <div class="trio">
       <div>
         <h3>Deploy to it</h3>
-        <p>It is an environment like any other. <code>keg up</code> sends your project, and a release you send is applied at once, with no approval step.</p>
+        <p>It is an environment like any other. <code>keg up</code> sends your project, and a release you send is applied at once, with no approval step. A release a coding agent proposes waits for you.</p>
         <pre class="cmd" tabindex="0">keg up --env shop</pre>
       </div>
       <div>
@@ -104,6 +104,11 @@ keg up --env shop
         <pre class="cmd" tabindex="0">https://mcp.shop.runkeg.dev/mcp</pre>
       </div>
       <div>
+        <h3>Let a coding agent build on it</h3>
+        <p>Claude Code and Codex connect at one address and sign in with your Keg account. Nothing of Keg is installed on your computer.</p>
+        <pre class="cmd" tabindex="0">https://mcp.runkeg.com/mcp</pre>
+      </div>
+      <div>
         <h3>Share it with a team</h3>
         <p>Each person gets a way in of their own. When someone leaves the team, every way in is withdrawn within minutes, and those who remain connect again.</p>
         <pre class="cmd" tabindex="0">keg cloud connect shop</pre>
@@ -114,6 +119,27 @@ keg up --env shop
         <pre class="cmd" tabindex="0">keg cloud rm shop</pre>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="band" id="agents">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>Tell a coding agent what to build.</h2>
+      <p class="lead">Connect Claude Code or Codex to your instance, and say what you want. It builds there, in a workspace that is ready when it connects, and gives you an address to look at.</p>
+<pre class="cmd" tabindex="0" style="white-space: pre-wrap; overflow-wrap: anywhere"><span class="c"># Claude Code</span>
+claude mcp add --transport http keg-cloud https://mcp.runkeg.com/mcp
+
+<span class="c"># Codex</span>
+codex mcp add keg-cloud --url https://mcp.runkeg.com/mcp</pre>
+      <p class="soft">Turn agents on for your account at <a href="https://cloud.runkeg.com/">cloud.runkeg.com</a> first. It is off until you do, and you can end an agent's way in there at any time.</p>
+    </div>
+    <dl class="more one">
+      <div><dt>A workspace is ready</dt><dd>The agent writes files and runs commands at once, in a walled machine on your instance with node, python and git. It makes nothing on your computer.</dd></div>
+      <div><dt>You look at what it built</dt><dd>What it runs gets a private preview address. Your browser is shown a code, and you let it in from your instance's page.</dd></div>
+      <div><dt>You decide what ships</dt><dd>The agent proposes a release and cannot approve one. It waits in your console under Needs you.</dd></div>
+      <div><dt>It reaches your instances only</dt><dd>An agent signed in as you works on your instances, and no one else's.</dd></div>
+    </dl>
   </div>
 </section>
 
