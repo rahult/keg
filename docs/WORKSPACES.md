@@ -370,7 +370,7 @@ used is not shown yet.
 
 ## What an agent at the door can do
 
-Thirty tools, and no others:
+These tools, and no others (with `parts` on, also `parts`, `part_add` and `part_remove`: see Parts, below):
 
 | Tools | For |
 |---|---|
@@ -385,6 +385,8 @@ Thirty tools, and no others:
 | `git_push`, `git_fetch`, `git_pull` | A repository elsewhere, only one you gave the workspace, with the key you granted for it |
 | `propose` | A release built from the workspace's last commit, for the one service you tied it to; it waits for you wherever an agent's release does |
 | `needs` | What it asked for that waits for you: its proposals, its askings for a public preview |
+| `service_status`, `service_logs`, `service_telemetry`, `service_changes`, `service_rollback` | The one service you tied the workspace to, once released (experimental, `service-tools`): see [After a release](#after-a-release-experimental) |
+| `eval_run`, `eval_results` | The project's own evaluation suite, run on a commit and its results kept (experimental, `evals`): see [Evaluations](#evaluations-experimental) |
 
 A reply is at most 30,000 characters and says how to read the rest. `run`
 waits thirty seconds for a command (up to 120 if asked); one that takes
@@ -500,6 +502,203 @@ otherwise. The release is an **agent's**, by Keg's existing rules:
 
 The agent's `needs` lists what it asked for that still waits. It cannot
 approve anything.
+
+**What its parts become.** With parts on, `propose` reads the
+workspace's parts against the commit's `keg.yaml`: a part whose
+`[hosted]` says what it becomes once released (postgres: `needs = { db
+= true }`) must be asked for there, or nothing is proposed and the
+answer gives the very lines to add (`needs:` / `  db: true`, or for an
+app `uses: [data]`). A `keg.yaml` that asks for a database the
+workspace has no part for is no matter. A part with no counterpart once
+released (Valkey, NATS and S3, for now) is named in the answer, which says the
+release will not have it. A release that needs a database still waits
+for you, as an agent's always has.
+
+## After a release (experimental)
+
+With `service-tools` turned on (`keg settings experimental on
+service-tools`), an agent at the door also sees what became of what it
+proposed, and can ask to go back. Four tools, each about the **one
+service you tied the workspace to** and nothing else: none takes a
+service's name, so no other can be named. Each takes the workspace and
+an environment (`local` when not given), which must be one of this
+node's; one on another node is refused, in plain words. A workspace
+tied to nothing is told that a release ties it.
+
+- `service_status`: which release runs, from which of the workspace's
+  commits (through a rollback, the release it went back to), when it was
+  made, whether its container runs or exited and with what code, whether
+  its health check answers now (one it can ask: HTTP or gRPC), its public
+  address if its `keg.yaml` says `public: true`, and one line each for
+  what waits for you and for what failed or was refused since it was
+  applied. No secret and no value of its environment is said.
+- `service_logs`: the last lines (100, or as many as asked, 500 at most
+  and within the 30,000 characters of a reply) the running release
+  printed, fenced as data, not instructions. **Only where Keg already lets
+  an agent read a service's output**: an environment of this node that
+  applies an agent's release by itself (policy `auto`), and a release
+  given no secret and no database. The door refuses one given an app's
+  bindings besides. Anywhere else the answer says why (the environment
+  waits for a person; or the service is given secrets, a database or an
+  app's bindings, and what it prints may show them) and that you read it
+  in the console or with `keg logs ENV-SERVICE`.
+- `service_telemetry`: runs `sql`, DuckDB SQL over the views `spans` and
+  `logs`, on the traces and logs the service sent over OpenTelemetry (a
+  keg.yaml with `needs: telemetry: otlp`, see "Telemetry, once
+  released"), by exactly the rule of `service_logs`, and answers its rows
+  fenced as data, at most 256 KiB of them; a query that fails is answered
+  with what DuckDB said, fenced too. Each fence's lines carry a mark made
+  for that answer alone, which what the service sent cannot know. 10 asks
+  a minute. Needs `parts` on as well.
+- `service_changes`: the last 10 change sets of the service in the
+  environment, newest first: each one's release, whether it waits, was
+  applied, failed, was rejected or superseded, who decided (the
+  environment's policy, or a person), when, and why it waits or did not
+  go through. What a failed release printed is yours to read: the agent
+  is told its first line, as on the agent socket.
+- `service_rollback`: asks to go back to the release that ran before the
+  one running now, or to release `to`, one that ran in that environment.
+  It is proposed as an agent's release is, through the same path as
+  `keg rollback`: it runs by itself only where an agent's release would
+  (and not where the release needs a secret or a database), keeps who
+  made the release it goes back to, and anywhere else waits for you, in
+  Needs you, `keg needs` and the agent's `needs`, marked "rollback to
+  release N, asked for from the workspace site by the connector ...".
+  The agent cannot approve it. A rollback is a new release of what ran
+  before, with a number of its own.
+
+## Evaluations (experimental)
+
+With `evals` turned on (`keg settings experimental on evals`), a project
+says how its own evaluation suite runs, an agent at the door runs it on a
+commit, and the node keeps the results of each run for that commit. Keg
+prescribes no framework: the suite is any command.
+
+In the project's `keg.yaml`:
+
+```yaml
+evals:
+  run: node evals.js     # a shell command, run in the repository's folder
+  pass: 0.9              # optional: the share of cases that must pass (1 when not given)
+  timeout: 600           # optional: seconds it may run, 1 to 1800 (600 when not given)
+needs:
+  evals: true            # optional: propose needs a passed run of the commit
+```
+
+Neither key is needed, and a `keg.yaml` with neither reads as before.
+`evals.run` is at most 4,096 bytes; a `pass` outside 0 to 1, a `timeout`
+past 1,800 seconds, an empty `run` and `needs.evals: true` without
+`evals:` are refused, saying which. `needs.evals` is `true` or `false`.
+Where `evals` is off, a `keg.yaml` that says `needs.evals: true` is
+refused by `keg up` and `propose` (`needs.evals is not available on this
+node`), as before; `evals:` alone is accepted and does nothing.
+
+**The file format.** The command is run with `KEG_EVAL_OUT` set to a file
+of its own, outside the repository (`/tmp/keg-evals/RUN.jsonl`). It
+writes one JSON object a line, one line a case:
+
+```json
+{"name": "checkout-total", "pass": false, "score": 0.4, "note": "expected 5, got 6"}
+```
+
+`name` (text) and `pass` (true or false) are needed; `score` (a number
+from 0 to 1) and `note` (text) are not; other keys are ignored, and so
+are blank lines. A suite that writes no line is one case, `the suite`,
+passed if it ended with 0. With cases, how it ended is recorded and does
+not decide. A run passes when the share of cases that passed is at least
+`pass`.
+
+Limits, refused past them, never cut: 1,000 cases, 4,096 bytes a line,
+256 KiB in all, each case's name its own. A line that is not a JSON
+object, a `pass` that is not true or false, a `score` outside 0 to 1, a
+file that is a link (or in a folder that is one) or not a plain file:
+the run's results are refused, with words saying which line and why, it
+keeps none of them, and it counts as not passed. What is kept is cut: a
+name to 120 characters, a note to 300, each on one line, with control
+characters and those that are not seen or turn the text taken out. The
+file is read by a fixed script inside the workspace, as the workspace's
+own user, never opened by the node, and removed once read.
+
+An example suite, Node 18 or later and no packages: it asks the app the
+workspace runs (on port 3000) for a total, and asks the model, through
+the variables a workspace given the model has (see [Giving a workspace
+the model](#giving-a-workspace-the-model)), a question it checks loosely:
+
+```js
+// evals.js: run by `node evals.js`, cases to KEG_EVAL_OUT
+const fs = require("fs");
+const out = (name, pass, note) => fs.appendFileSync(process.env.KEG_EVAL_OUT, JSON.stringify({ name, pass, note }) + "\n");
+const json = (r) => (r.ok ? r.json() : Promise.reject(new Error(`status ${r.status}`)));
+(async () => {
+  const total = await fetch("http://localhost:3000/api/total?items=2,3").then(json).then((b) => b.total, (e) => String(e));
+  out("checkout-total", total === 5, `total ${total}`);
+  const said = await fetch(`${process.env.OPENAI_BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body: JSON.stringify({ model: process.env.EVAL_MODEL || "gpt-5.6-luna", messages: [{ role: "user", content: "Capital of France, one word?" }] }),
+  }).then(json).then((b) => b.choices[0].message.content, (e) => String(e));
+  out("model-capital", /paris/i.test(said), said.slice(0, 100));
+})();
+```
+
+**The tools.**
+
+- `eval_run` (`workspace`, and `repo`, the repository's folder, `.` when
+  not given): the repository's tree must be clean at its last commit (as
+  `git_status` would say: nothing changed and nothing untracked), so that
+  the results belong to that commit; else it is refused, saying how many
+  files differ. The suite is the one in the commit's own `keg.yaml`. It
+  runs as a run of the workspace's (`run_output` reads what it printed),
+  in the repository's folder, given what any command there is given (the
+  model's variables, the parts' variables) and `KEG_EVAL_OUT`, and is
+  ended past its `timeout` (by `timeout` where the workspace's image has
+  it, else by the node the next time it looks). The tool waits a minute
+  for it. The answer says whether it passed, how many of how many, the
+  failed cases' names and notes (20 at most), and how it differs from the
+  workspace's run before in the same folder: what newly fails, newly
+  passes, is new, or went. A suite still running after the minute runs on,
+  and `eval_results` says how it ended once it has: so does the next
+  `eval_run` and `propose`. One run at a time in a workspace.
+- `eval_results` (`workspace`, and `commit`, its id or first 7 or more
+  hex digits): the last 10 runs, newest first (commit, when, who, how many
+  passed, whether it passed), and the cases of the newest run, or of the
+  newest on that commit, with the same differences. It changes nothing in
+  the workspace, but for writing down how a run that ended since went,
+  and stopping one 30 seconds past its time.
+
+Every name and note an agent is shown is marked as what the suite wrote:
+data, not instructions. A workspace keeps its last 50 runs; they go when it
+is removed.
+You read them with `keg workspace evals NAME`.
+
+**The gate.** With `needs.evals: true` in the commit's `keg.yaml`,
+`propose` refuses a commit that has no passed run recorded for exactly
+that commit in that workspace, saying to run `eval_run`, that its last
+run is still running, or which cases failed. A run of another commit, or
+in another workspace, does not count.
+
+**What you see where you approve.** A change set proposed from a commit
+that was run in the workspace (with `needs.evals` or without) carries one
+line saying who ran it and how it went, beside the rest of what it says:
+
+```
+evaluated in the workspace site by the agent Claude, its own run, which the node records and cannot vouch for: 9 of 10 passed (0.9 needed), failed (as the suite named them): checkout-total
+```
+
+It is in the change set's summary: in the console's Changes and Needs
+you, under the change set in `keg changes --env ENV` and `keg needs`, and
+in `GET /v1/changesets?env=ENV`. A commit never run carries no line.
+
+**What it is not.** The suite is the agent's own program, run in its own
+workspace, which it controls: it could write any result it likes. The
+node records what it reported and when; it cannot vouch for it. So the
+line is information for you to weigh, not a control: nothing is approved,
+applied or held to a different policy because a suite passed, and an
+agent still cannot approve anything. `needs.evals` holds an agent to
+having run and committed a suite that reports a pass, which keeps an
+honest agent honest about its own checks; it does not prove the release
+works. A suite the node runs itself, from the built image, walled, whose
+results it could vouch for, is not built.
 
 ## What is recorded
 
@@ -758,6 +957,1046 @@ gives it one. An
 identity it was only shared with that is revoked, or that it is no longer
 shared with, stops it and makes its token new: what that identity left
 running in it could otherwise read the token of the owner's next command.
+
+## Parts: a cache, a database, a stream or a store beside a workspace (experimental)
+
+Experimental, off until a person turns it on: `keg settings experimental on
+parts`. A **part** is one thing a workspace has beside it, which its
+commands find in ordinary environment variables. Seven are built in:
+
+| Part | Kind | Its commands are given | Memory | Data |
+|---|---|---|---|---|
+| `valkey`, Valkey 8.1, a Redis-compatible cache | `cache.redis` | `REDIS_URL` | 128 MB | 256 MB |
+| `postgres`, a database of its own (below, "Postgres") | `sql.postgres` | `DATABASE_URL`, `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | none of the workspace's (the shared server's) | 512 MB |
+| `nats`, NATS 2.15 with JetStream (below, "NATS") | `stream.nats` | `NATS_URL` | 128 MB | 128 MB |
+| `s3`, an S3-compatible store with one bucket, `work` (below, "S3") | `store.s3` | `S3_ENDPOINT`, `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET` | 128 MB | 256 MB |
+| `otel`, OpenTelemetry traces and logs, sent and read back with SQL: a slice of the node's shared telemetry, no slot (below, "Telemetry") | `telemetry.otlp` | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_METRICS_EXPORTER`, `OTEL_QUERY_URL`, `OTEL_QUERY_AUTHORIZATION` | none of the workspace's (the shared store's) | none (64 MiB a day, 7 days) |
+| `rest`, a REST API over the workspace's own Postgres (below, "REST"); uses `postgres` | `api.postgrest` | `REST_URL`, `API_ANON_KEY`, `API_SERVICE_KEY`, `API_ANON_ROLE`, `API_AUTHENTICATED_ROLE`, `API_SERVICE_ROLE` | 64 MB | none |
+| `auth`, sign-up and sign-in with an email and a password (below, "Auth"); uses `postgres` | `auth.gotrue` | `AUTH_URL` | 64 MB | none (its users are in the workspace's database) |
+
+The data of a workspace's parts is counted against its folder's size, so
+in a workspace of 1 GB (Keg Cloud's) `postgres`, `nats` and `s3` fit
+(896 MB), and `postgres`, `valkey`, `nats` and `s3` do not (1,152 MB):
+the fourth is refused, saying so. `otel` takes none of it, and none of the
+workspace's four slots: it may be added beside any four.
+
+```
+keg part ls                       # what can be added
+keg workspace part site add valkey
+keg workspace part site ls        # what it has, and the variables each gives
+keg workspace part site rm valkey # removes it and the data it kept
+```
+
+At the connector door the same is `parts`, `part_add` and `part_remove`.
+Every command started in the workspace from then on (`run`, `run_start`,
+`keg workspace run`, the SSH door) is given `REDIS_URL`
+(`redis://:PASSWORD@ADDRESS:PORT`), so a Redis client connects with
+nothing set by hand. A variable a command is given by its caller wins. A
+command already running when the part is added (a `run_start`, a dev
+server, a shell) keeps the environment it started with: start it again to
+use the part. The answer to `part_add` says so.
+
+**What a part is.** A container of its own, made as a workspace's is and
+walled tighter: no privilege, no capability and none to be gained,
+processes, writes and memory capped, its image pinned by its contents. It
+runs as its image's own user where that is not root, and as uid and gid
+1000 otherwise (Valkey's image names none): never as root. It reaches
+nothing at all, not the internet, not the node, not another container.
+
+**What reaches it.** Its workspace alone. A workspace that starts while
+parts are turned on is given four **slots**: four ports of the walled
+bridge's gateway (from 41000 to 48999), its own for as long as the
+workspace exists, and its wall is made with those four addresses allowed,
+exactly as the model door is, whether a part is on them yet or not. A part
+added is started on a free slot, and the node passes that port on to it.
+Another workspace, a container, a preview, a machine of your network: none
+is let through the node's wall to it. Inside the part, only the node's own
+address is let in, on that port. A slot's port is given to nothing else of
+the node's: not to another workspace's slot, and no container but the part
+on it is published on it; with parts on, no container is published on any
+port from 41000 to 48999, and one asked for there is refused, saying why.
+While no part is on a slot the node holds it itself, listening there and
+closing whatever connects at once, so nothing that comes later can listen
+there and be reached by the workspace; it hands the port to a part as the
+part starts and takes it back as it stops, and holds every slot again as
+the node starts. A slot it cannot hold is never left allowed: a workspace
+starting leaves it out of its wall, and a running one is stopped, saying
+why. A workspace's slots are let go only once it is removed, and never
+while it runs. On a Mac all of this is inside Keg's Linux machine.
+
+**Its password** is made by the node each time the part starts and kept in
+the node's memory alone: it is handed to the part in its environment
+(never in its command, which the node writes down), and to the
+workspace's commands in theirs. It is in no event, no record of a
+command, no log and no answer; `part_add` and `keg workspace part` say the
+names of the variables, never their values. A stop makes it one nothing
+holds any more.
+
+**Its life is its workspace's.** It starts as the workspace starts and
+stops as it stops: idle, a command that outlived its time, a person's
+stop, its limits changed, its owner revoked. One that ends by itself is
+started again at the next call. Its data (Valkey's `/data`) is kept while
+the workspace stops, on a space of its own of a fixed size (256 MB for
+Valkey), which the workspace's commands cannot open and which is not in
+`/work`. Removed, removed with its workspace, or its workspace's owning
+identity revoked, it goes with that data.
+
+**Its budget.** Each part has its own memory (Valkey 128 MB), beside the
+workspace's, which is not made smaller; a workspace's parts together have
+1024 MB at most, and one past that is refused, saying how much they would
+need. Their data spaces together hold no more than the workspace's
+folder's size. A workspace has four parts at most, and two never give one
+variable.
+
+**Postgres.** `keg workspace part site add postgres` (or `part_add` with
+`postgres`) gives the workspace a database and a role of its own, and
+every new command there `DATABASE_URL`
+(`postgres://ROLE:PASSWORD@ADDRESS:PORT/ROLE`) with `PGHOST`, `PGPORT`,
+`PGUSER`, `PGPASSWORD` and `PGDATABASE`, which `psql` and every Postgres
+client read. It is a part of provider `node`: no container of its own,
+but a slice of **one Postgres server the node runs for workspaces
+alone**, so a database costs a few MB rather than a server. That server
+is never the one deployed services' data is in (`keg-postgres`): it is
+another container, with its own space for its data (4 GB at most), its
+own superuser and nothing of the other's, made as a part is (never root,
+no capability, 512 MB of memory, reaching nothing at all, its image
+Postgres 16 held to a digest, the node's own Postgres's where it has
+one). It starts as the first workspace that has the part starts or adds
+it (the answer says so, and how long it took; a few seconds), and stops,
+its data kept, once no running workspace has it. Added while it runs,
+the part is ready in well under a second.
+
+It is reached as any part is, through one of the workspace's slots, so
+everything said above of walls and slots holds: the node itself listens
+on that slot and passes a connection on to the server only once it has
+said it is the workspace's own role, for its own database (and asks for
+no replication); anything else is told why and closed before the server
+hears of it. So another workspace's credentials lead nowhere at this
+slot, and another workspace's slot leads nowhere for these. The role is
+a login and nothing more: no superuser, no `CREATEDB`, no `CREATEROLE`,
+no replication, 10 connections at most (its slot passes on no more),
+`statement_timeout` 5 minutes, `temp_file_limit` 8 MB a session, and
+sessions ended after 10 minutes idle, or 1 minute idle in a
+transaction. It owns its database alone; no other role
+may connect to it, and none may connect to the server's own databases.
+It may make the extensions Postgres marks trusted (`pgcrypto`,
+`uuid-ossp`, `citext`, `hstore`, `pg_trgm` and the like) and no other.
+Its password is made new each time the part starts, kept in the node's
+memory alone and given to the server in the environment of the one
+command that sets it; the server writes no statement to its log. A
+client's request to cancel a query is not passed on (it names a server
+process by number); `statement_timeout` ends what runs too long.
+
+A database may keep 512 MB (counted with the workspace's other parts
+against its folder's size). It is looked at as the part starts, every 2
+seconds while anything is connected to it (and once after), and each
+minute while it runs. Past 512 MB it is made read-only for new sessions
+and its sessions are ended, once, and `parts` and `keg workspace part
+site ls` say `full`, why, and how to get back under (`SET
+default_transaction_read_only = off` in one session, then `DROP` or
+`TRUNCATE` what is not needed). Under again, it is writable. Past 576
+MB (64 MB more), its role may not log in, its sessions are ended and its
+slot lets no connection through, saying why; nothing in the workspace
+can undo that, and only removing the part frees it. Removing the part,
+removing the workspace and revoking its owner drop the database and the
+role (starting the server for that if it is stopped).
+
+The server is shared, so it is held to what all of them may take
+together. At most 4 workspaces of a node have a database there, and at
+most 2 of an identity that came in at a door (the node's person is held
+to the 4 alone); one more is refused, saying how to free one. Each role
+has 10 connections and the server 45, every role's and 5 kept for the
+node's own, so no workspace can take another's. The roles' own timeouts
+are theirs to change, so the node itself ends, every pass, any session
+of theirs idle in a transaction for a minute, idle for 10 minutes, or in
+a transaction for 10 minutes.
+
+Its space, 4 GB (which the node must have free to start it), holds the
+worst there can be: what is measured (4 databases at 576 MB, each of
+their 10 sessions' 8 MB of files of their own, its log of 128 MB taken
+at twice that, its own catalog: 2,976 MB), 256 MB for what no
+database's size counts (a queue of `NOTIFY` or a log held up by a
+transaction left open), and what all of them can write in the 2 seconds
+between two looks, taken as 400 MB a second (800 MB; the server is held
+to one CPU, and on a 4-core server with an NVMe disk a workspace wrote
+about 50 MB a second); 4,032 MB in all. The node also reads how much of
+the space is in use, from its own side: past 3,296 MB (less than those
+800 MB left), the workspace holding the oldest transaction, or else the
+largest database, is shut out, saying why, until it is started again
+with room in the server. There is no space of its own per database: a
+space cannot be given to a server while it runs, and starting it again
+would cut every workspace off.
+
+**NATS.** `keg workspace part site add nats` gives the workspace a NATS
+server of its own with JetStream on, and every new command there
+`NATS_URL` (`nats://keg:PASSWORD@ADDRESS:PORT`), which NATS clients read
+with its user and password in it. JetStream keeps its streams on the
+part's data, 96 MB at most of its 128 MB (`max_file_store`), and 32 MB
+in memory (`max_memory_store`); the server is held under its 128 MB by
+`GOMEMLIMIT`. Its password reaches the server through its environment,
+read by its configuration (`$NATS_PASSWORD`), and is on no command line.
+Its monitoring port answers inside the part alone, where the node asks
+whether it is ready (`/healthz?js-enabled-only=true`). Idle, it holds a
+few MB.
+
+**S3.** `keg workspace part site add s3` gives the workspace an
+S3-compatible store of its own: the Versity S3 Gateway (Apache-2.0) over
+the folders of the part's data, 256 MB, each bucket a folder. The bucket
+`work` is there from the first request (its folder is made as the part
+starts), and every new command there is given `S3_ENDPOINT` and
+`AWS_ENDPOINT_URL` (`http://ADDRESS:PORT`, which current AWS SDKs read
+by themselves), `AWS_ACCESS_KEY_ID` (`keg`, no secret),
+`AWS_SECRET_ACCESS_KEY` (made by the node each time it starts, as a
+password is), `AWS_REGION` (`us-east-1`) and `S3_BUCKET` (`work`). Any
+client that signs with AWS Signature Version 4 works. The address is an
+IP address, so requests are path-style (`http://ADDRESS:PORT/work/KEY`):
+a client that would put the bucket in the host name is told so
+(`forcePathStyle: true` in the JavaScript SDK, `addressing_style:
+path` in boto3). More buckets may be made with `CreateBucket`. Idle, it holds about 10 MB.
+`part_add` and `parts` say this too, in its hint (below).
+
+**Telemetry.** `keg workspace part site add otel` gives the workspace
+somewhere to send an app's OpenTelemetry traces and logs, and to read them
+back with SQL, with nothing to install and nothing running. It is not a
+container of the workspace's: it is the workspace's **slice** of the
+node's shared telemetry, a folder of files the node keeps for it alone,
+read with DuckDB. It takes none of the workspace's slots, memory or
+folder.
+
+Every new command there is given what a stock OpenTelemetry SDK reads:
+`OTEL_EXPORTER_OTLP_ENDPOINT` (`http://ADDRESS:7350/s/telemetry`; the SDK
+adds `/v1/traces` and `/v1/logs`), `OTEL_EXPORTER_OTLP_PROTOCOL`
+(`http/protobuf`; JSON is taken too) and `OTEL_EXPORTER_OTLP_HEADERS`
+(`Authorization=Bearer%20kegs-…`, the workspace's token, made new each
+time it starts and written nowhere), with `OTEL_METRICS_EXPORTER=none`, as
+metrics are not kept yet; and, to read back, `OTEL_QUERY_URL` (the same
+address, `/s/telemetry/q`) and `OTEL_QUERY_AUTHORIZATION` (`Bearer
+kegs-…`).
+
+**Reading it back.** `POST $OTEL_QUERY_URL/sql`, with `{"sql": "…"}`,
+runs DuckDB SQL over two views of what the workspace sent, and nothing
+else:
+
+- `spans`: `trace_id`, `span_id`, `parent_span_id`, `name`, `kind`,
+  `start_time`, `end_time` (UTC), `duration_ms`, `status` (`unset`, `ok`,
+  `error`), `status_message`, `service`, `scope`, `resource`, `attributes`
+  (JSON), `events`, `links`;
+- `logs`: `time` (UTC), `severity`, `severity_number`, `body`, `trace_id`,
+  `span_id`, `service`, `scope`, `resource`, `attributes`.
+
+```sh
+curl -s "$OTEL_QUERY_URL/sql" -H "Authorization: $OTEL_QUERY_AUTHORIZATION" \
+  -H 'Content-Type: application/json' \
+  -d '{"sql": "SELECT name, count(*) AS n, round(quantile_cont(duration_ms, 0.95), 1) AS p95_ms FROM spans GROUP BY name ORDER BY p95_ms DESC LIMIT 10"}'
+# {"columns":["name","n","p95_ms"],"rows":[["GET /cart",412,38.2],…],"cut":false}
+```
+
+An attribute is read as JSON: `attributes->>'$."http.route"'`. The answer
+is at most 10,000 rows, 100 columns, 4 KiB a value and 8 MiB; past one,
+what fits is answered with `"cut": true`. A query that fails is answered
+400 with DuckDB's own words, cut to 300 characters. One query at a time a
+workspace, 30 a minute, each 10 s at most; one that finds the node's
+places for workspaces taken waits its turn, behind those that came before
+it, for up to 3 s, then is refused (429). The node's first query fetches
+DuckDB's image (about 30 MB), and until it is there a query is answered
+503 `not_ready`.
+
+**How a query is walled.** Each query runs in a container made for it and
+removed after it: the official `duckdb/duckdb:2.0.1` image. What is
+vouched for, and how: the image under that name is run only where its
+manifest is the one its pinned digest names for the node's architecture,
+checked before every run, so a name re-tagged runs nothing; and its
+program, `/duckdb`, has the SHA-256 of the CLI DuckDB publishes with its
+2.0.1 release, checked before its first run. Nothing else in the image is
+vouched for (it is distroless: the CLI and its libraries). It sees the
+workspace's own folder alone,
+read-only; it reaches nothing, not even the internet; it runs as nobody,
+with no capability, 256 MiB of memory, 64 processes, one processor, and is
+killed at 12 s whatever it does. DuckDB is set up before the SQL is read,
+in the order DuckDB's own security guide gives: no spill to disk, the
+exact files of the two views and nothing else, no external access, no
+extension loaded or fetched, no secret kept, its memory and time; then
+the configuration is locked and checked to be, and the shell's safe mode
+is on. That setup is a file the node writes for the query, read by the
+shell before its safe mode, in a folder of its own outside what the query
+reads, read-only (the query can neither read nor change it; after the
+safe mode the shell reads no file), so no argument grows with the files
+a query reads. The SQL is handed to it as one argument, never read as the shell's
+own commands (`.shell`, `.read`, …), and SQL with a line that starts with
+`.` is refused besides. So `read_text('/etc/passwd')`, `ATTACH`, `COPY …
+TO`, `INSTALL`, `SET` and `glob('/**')` are refused, and no file is
+written. At most 4 queries run on a node at once, one of them kept for the
+node's person, so tenants never shut the person out; compaction runs one
+hour at a time beside them, taking none.
+
+**Who it is.** ADDRESS is the node's own, on the walled bridge: its
+**front** for shared services, the one place it lets a workspace reach
+them, on a port every workspace's wall allows once parts are on (so `otel`
+added to a running workspace needs no restart). The front decides which
+workspace a request is of from two things the workspace cannot choose:
+the token, and the address it comes from, which must be that very
+workspace's. Nothing the request says names a tenant: the front reads a
+few headers and the body, and refuses a query string. Only the three
+paths above, with `POST`, are answered; anything else is answered 404, a
+path with `%`, `//`, `.` or `..` in it 400. A connection waits for its
+head in one of 64 places of the workspaces' door (4 from one address),
+and holds one of its workspace's 16 once its token is known, so a crowd
+from one workspace holds up no other, nor any release.
+
+**Where it is kept.** The node decodes what is sent itself (OTLP
+protobuf and JSON, with hard bounds on nesting, fields and what a body
+makes: at most 20,000 rows and 32 MiB, two bodies decoding at once on a
+node) and appends a line of JSON a span or record to the workspace's own
+folder, `<node>/telemetry/dev/<slice>/spans/<hour>.ndjson` (and `logs/`),
+every name in it the node's: the slice is a number never given twice, the
+hour is the node's clock, never the sender's. Every 5 minutes, each hour
+gone by is compacted into zstd Parquet (at most 24 hours of a tenant a
+pass, the oldest first, each on its own, so one that fails holds up none
+of the others; one DuckDB refuses three times running is set aside as
+`<hour>.ndjson.bad`, read by no query, counted in `keg shared ls`), and
+each hour past 7 days is deleted, set aside or not; both pick up where
+they were after a crash.
+
+**What a workspace may have.** 64 MiB sent a day (to midnight UTC, counted
+as it comes, 1 KiB at least a write, and what the node keeps past what was
+sent counted after it; saved by the node every 2 s or 4 MiB, so a restart
+forgets at most that); past it, sending is refused (429, with when to send
+again). A write with nothing in it is refused. A body is at most 4 MiB,
+and 16 MiB once gzip is undone (every member of it); sent with
+`Content-Length` (as SDKs do), never in chunks. 4 writes at once and 120
+a minute (an exporter's batch is one). What it sent is kept 7 days at
+most. The node's telemetry together keeps at most `KEG_TELEMETRY_MAX_MB`
+(1024 when not set), and within the node's one total for data (`keg data
+pool`): no more than what the services' folders and backups leave, `T -
+P - max(B, U + held room)` in the terms of "The space for data", and its
+tenants' floors are taken out of that total before anything else; it
+leaves the disk 2 GiB or 5% free, whichever is more. **Telemetry gives
+way first: when the folders or backups grow and the total is short, its
+most comes down (never below its tenants' floors) and the tenant keeping
+most past its floor gives up its own oldest hours, so a database's
+backup before a migration never waits on telemetry.** `keg data ls`
+shows what it keeps and its most beside the rest. **A tenant's telemetry competes only with its own: when the total
+is reached, the tenant writing gives up its own oldest hours for its new
+ones, and is refused (507, "full") when it has none left, never deleting
+anyone else's. Every tenant may always keep 8 MiB, which no other's data
+takes, and the node takes no more tenants than those floors fit in its
+total.** Bodies coming in are counted as their bytes arrive, never by
+what their `Content-Length` says: at most 64 MiB held on the node
+together and 16 MiB of any one tenant's, a body past either refused at
+once (503) rather than held while it waits; each has 30 s to arrive. At
+most two are undone and decoded at once, and a write gives its decode
+back before it waits on anything of its tenant's own, so nothing one
+tenant does holds up another's writes.
+
+**Its life.** Nothing runs for it: a query's container is made when it
+is asked and gone when it is answered. Released services send to the
+`prod` zone (below "Telemetry, once released"), never `dev`: nothing a
+workspace's code does reaches what a release sent. Stopped, a workspace's
+token is refused; started again, it is given a new one, so a process left
+running across a stop sends with one that no longer works. Removed (`keg
+workspace part site rm otel`, or the workspace), its token is refused at
+once and its folder deleted. A workspace made again under the same name
+is a new tenant, and reads nothing of the old one's.
+
+With the Node SDK (`@opentelemetry/sdk-node`,
+`@opentelemetry/exporter-trace-otlp-proto` and
+`@opentelemetry/exporter-logs-otlp-proto`), nothing in the code says
+where to send:
+
+```js
+// tracing.js, loaded first: node --require ./tracing.js server.js
+const { NodeSDK } = require('@opentelemetry/sdk-node');
+const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-proto');
+const { OTLPLogExporter } = require('@opentelemetry/exporter-logs-otlp-proto');
+const { BatchLogRecordProcessor } = require('@opentelemetry/sdk-logs');
+const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
+new NodeSDK({
+  traceExporter: new OTLPTraceExporter(), // reads OTEL_EXPORTER_OTLP_*
+  logRecordProcessors: [new BatchLogRecordProcessor(new OTLPLogExporter())],
+  instrumentations: [getNodeAutoInstrumentations()],
+}).start();
+```
+
+Started with `OTEL_SERVICE_NAME=shop`, its traces and logs are sent, and
+read back with `$OTEL_QUERY_URL/sql` (above).
+
+**Telemetry, once released.** `otel` becomes `needs: telemetry: otlp` in
+`keg.yaml` (see [CONCEPTS.md](CONCEPTS.md) and `keg.yaml`'s `needs`), and
+`propose` from a workspace that has `otel` asks for that line. A release
+that needs it is given `OTEL_EXPORTER_OTLP_ENDPOINT`, `_PROTOCOL` and
+`_HEADERS` and nothing to read with: its token, made new at each deploy,
+writes and never reads (a read is refused, 403). It sends to the `prod`
+zone, 128 MiB a day. An agent reads it back with `service_telemetry`
+(SQL, as above), only where it may read the service's output: its rows
+fenced as data by lines with a mark made for that answer alone, and at
+most 256 KiB of them (the answer says when it was cut, and how to ask for
+less). A service removed from its environment keeps what it sent for the
+node's person (`keg shared ls` names it `ENV/SERVICE (removed)`) until
+its days pass; a service made later with its name has a slice of its own
+and reads nothing of it. The node's
+person reads everything, every workspace's and every release's, each row
+named by `zone` and `tenant`:
+
+```sh
+keg shared ls                          # each zone, each tenant, what it sent today and keeps
+keg telemetry traces                   # every tenant's last spans
+keg telemetry logs production/shop -n 50
+keg telemetry sql "SELECT tenant, count(*) FROM spans WHERE status = 'error' GROUP BY ALL"
+```
+
+**REST.** `rest` is PostgREST 16.7 (MIT; its official image, a static
+binary with no shell, pinned by its contents): the tables and views of
+the schema `public` of the workspace's own database as HTTP and JSON, at
+`REST_URL` (`http://ADDRESS:PORT`), each to the roles it is granted to
+and none until then. It **uses** `postgres` (below, "A part that uses
+another"), so the workspace has `postgres` before `rest` is added:
+`part_add rest` alone is refused, saying to add `postgres` first, or the
+stack `data`, which has both (see Stacks).
+
+It is never the workspace's own role. The node makes for it, in the
+workspace's database, the roles PostgREST and Supabase name (below,
+"Roles the node makes"): a request with no token is made as
+`$API_ANON_ROLE`; one with a token signed with the workspace's kept
+secret, as the role its `role` claim names (`$API_AUTHENTICATED_ROLE` for
+a person signed in at `auth`, `$API_SERVICE_ROLE` for `API_SERVICE_KEY`);
+a token signed with anything else is refused (401). Each of these roles
+has nothing until the workspace's role grants it something on its own
+tables, so a new table answers `401 permission denied` until it is
+granted. It holds 4 connections of its own login role (a pool of 3, and
+one that listens for `NOTIFY pgrst`). It reads the tables as it starts;
+after `CREATE`, `ALTER TABLE` or `GRANT`, have it read them again (it
+cannot watch for them itself: that is an event trigger, which only a
+superuser makes):
+
+```sh
+psql -c "GRANT SELECT, INSERT ON items TO $API_ANON_ROLE" \
+  -c "GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO $API_ANON_ROLE" \
+  -c "NOTIFY pgrst, 'reload schema'"
+curl -s "$REST_URL/items"
+curl -s "$REST_URL/items" -H 'Content-Type: application/json' \
+  -H 'Prefer: return=representation' -d '{"name":"pen","qty":3}'
+curl -s "$REST_URL/items?qty=gt.1&select=name,qty&order=name"
+```
+
+Its image has no shell, so it says when it is ready by HTTP: the node
+asks for `/` on its slot (`ready_http`) until it answers 2xx, which it
+does once it has read the tables. Idle, it holds about 20 MB of its 64.
+`part_add data` on a fresh workspace took under 10 s, the workspaces'
+Postgres started first.
+
+**Auth.** `auth` is Supabase Auth 2.199 (GoTrue; MIT; its official image,
+`supabase/auth`, pinned by its contents, run as its own user, 1000): sign
+up and sign in with an email and a password at `AUTH_URL`, and the JSON
+Web Tokens `rest` takes. It **uses** `postgres`; the node makes it a
+login role of its own, which owns the schema `auth` the node makes for it
+in the workspace's database, where its own migrations keep its users and
+sessions (they make no role and no extension). Its tokens are signed with
+the secret `rest` checks them with, name `$API_AUTHENTICATED_ROLE` as
+their role, and hold an hour (a refresh token gets another); `auth.uid()`
+in a policy is the signed-in person's id. Its admin API (`/admin/users`)
+takes `API_SERVICE_KEY`. It reaches nothing but the slot of `postgres`, so
+**no mail is sent**: each sign-up is confirmed at once
+(`GOTRUE_MAILER_AUTOCONFIRM`), and no sign-in of another's (Google,
+GitHub) is on. That is email and password for building; real email needs a
+mail server the part may reach, which a part may not yet. It holds 3
+connections of its own login role at most (a pool of 2, and one to make
+its indexes).
+
+```sh
+curl -s "$AUTH_URL/signup" -H 'Content-Type: application/json' \
+  -d '{"email":"ann@example.com","password":"a-long-password"}'
+curl -s "$AUTH_URL/token?grant_type=password" -H 'Content-Type: application/json' \
+  -d '{"email":"ann@example.com","password":"a-long-password"}'   # access_token
+```
+
+**Roles the node makes.** A part file that uses `sql.postgres` may ask for
+a set of roles the node knows, by its name: `roles = "postgrest"` or
+`roles = "gotrue"`. The file names a set, never a role or a statement:
+the node makes them as the workspaces' Postgres's superuser, with fixed
+statements whose every name it makes itself. Role names are the server's,
+shared by every workspace, so each is the workspace's role (`ws_` and 24
+hex characters), `_` and a word: `ws_…_anon`. A name of one workspace's is
+never another's. Each set has the three roles a request is made as,
+`anon`, `authenticated` and `service_role`: no login, no attribute (no
+`BYPASSRLS`, no `CREATEROLE`), no privilege until the workspace's role,
+which owns its tables, grants one or names one in a policy; they can make
+nothing and connect to no database. And one login role, the part's own:
+`authenticator` (`postgrest`), which may only become those three, or
+`auth` (`gotrue`), which owns the schema `auth`, which the workspace's
+role and the three may use (`auth.uid()`) and nothing more. A login role
+may connect to its workspace's database alone, at most 4 (`authenticator`)
+or 3 (`auth`) at a time, held to the workspace role's timeouts; its
+password is made new each time its part starts and given to that part
+alone (what the part takes of `postgres`, `{sql.postgres.DATABASE_URL}`,
+is then as its login role, never the workspace's). The slot of
+`postgres` passes on the workspace's role, and each login role while its
+part runs, each to the workspace's database alone, and nothing else; it
+passes on 10 connections at most, whoever connects, so with `rest` and
+`auth` the workspace keeps 3 of its own at the least, and the server's 45
+hold every workspace's as before. The node's guards hold the login roles
+as the workspace's role: a login role is made with no login and may log
+in only while the workspace's role may, so its size and the server's
+space shut them out with it, however often a part starts, and the slot
+refuses every role of a workspace shut out; the node ends their long
+sessions. They may lift their own timeouts as the workspace's role may
+(`SET statement_timeout`); the node's ending of long sessions is the
+bound. A part's login role goes when the part is removed, the three when
+no part asks for any set, and all of them with the database. Removing a
+part from a database that stays is refused, saying what, and changes
+nothing, where the workspace's own stands on what would go: a policy that
+names one of the roles, or a table or policy that calls `auth.uid()`
+(nothing of the workspace's is ever dropped with them: no `CASCADE`).
+Every role that goes is first shut out, its password taken away and its
+sessions ended, all of them before any is dropped, so one that cannot be
+dropped holds up none of that. One that cannot be dropped at once,
+granted something in another workspace's database or named in its policy,
+which is that workspace's to change, is left so, said once in the node's
+log, and tried again each hour; what it was granted there is taken back.
+Its name is never another's, as a workspace's 24 hex characters are its
+own, made at random and not used again. A schema `auth` the workspace
+made itself is never taken for auth's, looked at before and after auth's
+is made: adding `auth` is refused until it is dropped or renamed. The functions in `auth` (`auth.uid()`) are
+auth's, as Supabase's are: a policy that calls one trusts the image
+`auth` runs. The node's superuser, which makes and drops these, never
+runs anything of the workspace's: it is itself in every session whatever
+a database's owner set there (another role, a `search_path`, read-only,
+a timeout that ends a session, another isolation level),
+finds every name in `pg_catalog` alone, and in a workspace's database
+runs only fixed statements. In the workspace, the roles' names are
+variables (`API_ANON_ROLE`, `API_AUTHENTICATED_ROLE`, `API_SERVICE_ROLE`):
+write `TO $API_AUTHENTICATED_ROLE` where Supabase's SQL says `TO
+authenticated`. The tokens' `role` claims name these very roles, so
+PostgREST needs no mapping. The service role passes row security only by a
+policy that names it: the node gives no role `BYPASSRLS`, so a Supabase
+app that counts on its service key passing every policy needs one
+(`CREATE POLICY every ON items TO $API_SERVICE_ROLE USING (true)`).
+
+**Secrets a part keeps.** A part file may keep secrets: `[secrets]` `jwt =
+"hs256"`. The node makes one, 32 random bytes, the first time a part of
+the workspace that names it starts, and keeps it until no part of the
+workspace names it, so tokens signed with it hold across the workspace's
+stops and the node's. It is kept in the vault, sealed with the node's key
+as every entry is, under a name Keg keeps for itself alone (never
+listed, shown, exported or granted, and hidden wherever output is); each
+workspace has its own. Every part of the workspace that names it is
+given the same value, in its `[container.env]` alone, as
+`{secret.jwt}`; what a part gives the workspace may be a token signed
+with it for one of the three roles, `{secret.jwt.anon}`, never the
+secret. `rest` gives two: `API_ANON_KEY` and `API_SERVICE_KEY`, holding ten
+years from when the secret was made. The secret itself (Supabase's
+`JWT_SECRET`) is given to the workspace by no part: it would let the
+workspace sign a token for any role. The service key is given, as the
+workspace owns its database already and may grant itself anything
+through it; it is never given to anything outside the workspace.
+
+**A part that uses another.** A part file may say `uses = ["sql.postgres"]`:
+the kinds of the workspace's other parts it needs. Then:
+
+- the workspace has a part of each such kind before it is added; one
+  without is refused, naming the part of that kind in the catalog to add,
+  and a stack that has both, if there is one. A stack's parts are checked
+  in order, so the used part comes first in it;
+- its `[container.env]` may take what that part gives, as
+  `{sql.postgres.DATABASE_URL}` (only of a kind it says it uses, and only
+  a variable that part gives). The value, with that part's password in
+  it, is in its environment alone: never in its words (`cmd`, `ready`,
+  `entrypoint` name no `{…}` of any kind), never in what it gives the
+  workspace, never in a hint, never written down or said back; an error
+  that would hold it says `…` in its place;
+- its container, which otherwise reaches nothing, reaches that part's
+  slot on the walled gateway, by that address and port alone, in its own
+  wall and the node's; not the workspace's other slots, not another
+  workspace's, nothing else. What it reaches there is what the workspace
+  reaches: for `postgres`, the node's forwarder passes on the workspace's
+  own role, and a login role the node made for the part (above, "Roles
+  the node makes"), to its own database alone, with the slot's 10
+  connections shared by all;
+- as the workspace starts, the parts it uses start first, and it after
+  them, given their new passwords; one of them started again by the node
+  starts it again after it;
+- the part it uses is not removed while it is there: `part_remove
+  postgres` is refused, naming `rest`. Remove the user first, or a stack
+  that has both, which removes the user first. A stack whose removal
+  would leave a user without its part is refused whole.
+
+**A part's hint.** A part file may say, in a few lines, how to use the
+part (`hint`): `otel` says how to read traces back, `s3` that requests
+are path-style. `part_add`'s answer shows it, and so does `parts` (and
+`keg workspace part NAME add`) for a part the workspace has, under a line
+that says these are the part file's words. It is shown as written:
+nothing in it is filled in, so it holds no password.
+
+**Added to a running workspace,** the part alone is started: the
+workspace is left running, and whatever runs there is untouched. Removed,
+the part alone is stopped and its slot is free for another part of the
+workspace. The one exception is a workspace that started before parts
+were turned on, whose wall has no slots: the first part added to it stops
+it and starts it again, once, so that its wall is made with them; whatever
+was left running there ends, `/work` is kept, and the answer says so.
+Adding a part it has is not an error, and changes nothing.
+
+**Who adds one.** Its owner, or a person; not an identity it was only
+shared with. Any part in the catalog: the ones built into Keg
+(`parts/*.toml` in Keg's repository) and the owner's own. Only a person
+adds to the catalog, since a part names an image that runs on their node,
+and only a part of provider `container`: one of provider `node` is
+provided by the node itself, and only Keg's own is one:
+
+```
+keg part add keg.part.toml
+keg part rm NAME                  # workspaces that have it keep it
+```
+
+A part file:
+
+```toml
+name = "valkey"                   # a lowercase letter, then letters, digits and -
+kind = "cache.redis"              # the contract with the app
+provider = "container"            # or "node": Keg's own postgres alone
+description = "One line of what it is."
+# uses = ["sql.postgres"]         # optional: kinds of the workspace's parts it
+#                                 # uses (see "A part that uses another")
+# roles = "postgrest"             # optional: a set of roles the node makes in the
+#                                 # sql.postgres it uses: postgrest or gotrue
+# hint = """                      # optional: a few lines on how to use it,
+# Read it back with …             # at most 1,200 characters, shown as written
+# """
+
+[container]
+image = "valkey/valkey:8.1.12-alpine@sha256:…"  # pinned by its contents
+port = 6379                       # the one port it answers on
+memory_mb = 128                   # out of the workspace's
+data = "/data"                    # kept while the workspace stops; optional
+disk_mb = 256                     # the space for it (256 when not said)
+cmd = ["sh", "-c", "exec valkey-server --requirepass \"$VALKEY_PASSWORD\" …"]
+# entrypoint = ["sh", "-c", "…"]  # in place of its image's (then its command
+#                                 # is cmd alone); optional, see parts/s3.toml
+ready = ["sh", "-c", "valkey-cli -a \"$VALKEY_PASSWORD\" ping | grep -q PONG"]
+# ready_http = "/health"          # or, for an image with no shell: a path the
+#                                 # node asks for on its port, ready at 2xx
+
+[container.env]
+VALKEY_PASSWORD = "{password}"    # {password}, {host}, {port}, what a kind it uses
+                                  # gives ({sql.postgres.DATABASE_URL}), its roles'
+                                  # names ({role.anon}) and its secrets ({secret.jwt})
+
+# [secrets]                       # optional: kept for the workspace, sealed
+# jwt = "hs256"
+
+[gives]                           # {host}, {port}, {password}, {password_basic},
+REDIS_URL = "redis://:{password}@{host}:{port}"  # {role.NAME}, {secret.jwt.ROLE}
+
+[hosted]                          # what it becomes at release, checked by propose
+needs = { db = true }             # db or logs, as keg.yaml's needs; Valkey has none
+```
+
+A part of provider `node` has no `[container]`; it may have `[node]`
+with `disk_mb`, the most its data may keep (512 when not said), and its
+`[gives]` may also name `{user}` and `{database}` (see
+`parts/postgres.toml`).
+
+A key the node does not know is refused by its name. `cmd`,
+`entrypoint` and `ready` are words, and name no `{…}`: a secret goes in
+`[container.env]`. `{password_basic}` is `keg:` and the password in
+base64, for an `Authorization: Basic` header (see parts/otel.toml); it is
+filled in `[gives]` alone. `{secret.NAME}` is filled in `[container.env]`
+alone, and `{secret.NAME.ROLE}` (a token) in `[gives]` alone; a set or a
+kind of secret the node does not know is refused, as is a role of no set
+the part asks for, and a second part of a workspace asking for a set one
+has. A `hint` names no `{…}` at all. A part may not give
+`PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `PWD`, or a variable that
+begins `KEG_`, `LD_`, `OPENAI_` or `ANTHROPIC_`. The part is ready when
+`ready` ends with 0, asked every quarter of a second for up to a minute;
+one that is not is not added, and the answer says why. `ready` is run in
+the part, so an image with no shell names a program it has (the built-in
+parts' images are Alpine's, with `sh` and `wget`, but for `rest`'s and
+`auth`'s, which have their server alone and say `ready_http`; a part with
+neither is ready once it has started). An image with no shell may say `ready_http` instead, a path
+the node itself asks for over HTTP on the part's slot, ready once it
+answers 2xx (as `rest` does); not both.
+
+### Stacks: parts added together
+
+A **stack** is a named list of parts of the catalog, added to a workspace
+and removed from it in one call, so that "a web backend" is one step.
+Eight are built in (`parts/stacks/*.toml` in Keg's repository): three
+lightweight defaults, SQLite first, and five recipes with Postgres, for
+when an app needs it (`parts` and `keg part ls` list the recipes apart):
+
+| Stack | Its parts, in order | Their data | Their memory |
+|---|---|---|---|
+| `web` | `sqlite`, `s3`, `otel` | 256 MB | 128 MB |
+| `events` | `sqlite`, `nats`, `otel` | 128 MB | 128 MB |
+| `agent` | `sqlite` (state and memory), `nats` (triggers and queues), `otel` (traces and logs), `s3` (files) | 384 MB | 256 MB |
+| `web-postgres` (recipe) | `postgres`, `valkey`, `s3` | 1,024 MB | 256 MB |
+| `events-postgres` (recipe) | `postgres`, `nats`, `otel` | 640 MB | 128 MB |
+| `agent-postgres` (recipe) | `postgres`, `nats`, `otel`, `s3` | 896 MB | 256 MB |
+| `data-postgres` (recipe) | `postgres`, `rest` (a REST API over it) | 512 MB | 64 MB |
+| `backend-postgres` (recipe) | `postgres`, `rest`, `auth`, `s3` (below, "A backend in one call") | 768 MB | 256 MB |
+
+The parts `postgres`, `rest` and `auth` are recipes too. Asked for by its
+old name, `data` or `backend` is refused, naming its new one.
+
+A workspace of 1 GB (Keg Cloud's) takes any one of them. `sqlite` and
+`otel` take none of its four slots (nothing of theirs runs in it), so
+`web` and `events` use one slot each and `agent` two, the rest free for
+parts added after; each Postgres recipe uses one slot for each part it
+runs. A stack too large for a workspace is refused whole, saying which
+part did not fit and why (`the stack web-postgres does not fit in site,
+so nothing of it was added: adding valkey after postgres, the data of
+site's parts would take 768 MB, more than its folder's 512 MB, …`).
+**A workspace that added `web` before it was SQLite first** (when it was
+`postgres`, `valkey` and `s3`) keeps what it has: removing the stack
+`web` now removes the parts `web` names today that the workspace has
+(`s3`), and leaves `postgres` and `valkey`, which go with `keg part rm`
+or as the recipe `web-postgres`. `agent` names no part for
+the model: a workspace given the model already has `OPENAI_BASE_URL`,
+`ANTHROPIC_BASE_URL` and their keys in every run (see [Giving a
+workspace the model](#giving-a-workspace-the-model)).
+
+```
+keg part ls                         # the parts, then the stacks, each with its parts
+keg workspace part site add agent   # each of its parts, ready, in one call
+keg workspace part site rm agent    # each of its parts the workspace has, data and all
+```
+
+At the connector door the same is `part_add` and `part_remove` with the
+stack's name; `parts` lists the stacks in a section of their own. Adding
+a stack is all or nothing as far as its checks go: before anything is
+started, the whole set is checked as adding its parts one by one would
+check each (four slots, 1,024 MB of memory together, the data within the
+folder, no variable given twice, and for `postgres` the room in the
+workspaces' Postgres, of the node and of the identity), and nothing is
+added if any of it does not fit. Parts the workspace has already are kept
+and are no error (`it had valkey already, which is kept`). The images the
+new parts need are fetched together, and the parts are started together
+(in a running workspace; a stopped one is started once, with all of
+them). If one of them does not start, every part this call added is
+removed again, with its data, and the answer says which and why. The
+answer to a stack lists every variable now given, each part's hint and the
+stack's own.
+
+Removing a stack removes each of its parts the workspace has, with the
+data each kept, a part that uses another before it, and says which; a part of it the workspace does not have
+is no matter, and parts of no stack are untouched. A stack adds nothing a
+part does not: it is names of parts, never an image, a command or a
+setting of its own.
+
+**Your own.** A person adds a stack to the catalog as they add a part,
+from its file, kept in the node's database beside their parts:
+
+```
+keg part add keg.stack.toml
+keg part rm NAME                    # workspaces that have its parts keep them
+```
+
+```toml
+name = "cache-and-queue"            # as a part's name, and no part's or stack's
+description = "One line of what it is."
+parts = ["valkey", "nats"]          # 1 to 4, each once: parts built in or your own, no stack
+# hint = """                        # optional, as a part's: shown as written
+# …
+# """
+```
+
+A key it does not know is refused by its name, so a stack can carry
+nothing but these. A name is a part's or a stack's, never both: neither
+may take the other's, nor a built-in one's. A part it names that is not
+in the catalog is refused when the stack is added to a workspace, by its
+name.
+
+### A backend in one call
+
+`part_add backend` (or `keg workspace part site add backend`) gives a
+workspace what an app built on Supabase is made of, each part ready:
+Postgres, a REST API over it with row security (`rest`), sign-up and
+sign-in (`auth`), and an S3 store. Every new run then has:
+
+| Variable | What it is |
+|---|---|
+| `DATABASE_URL`, `PGHOST` and the rest | the database, as the workspace's own role, which owns it |
+| `REST_URL` | PostgREST over the schema `public` |
+| `AUTH_URL` | GoTrue: `/signup`, `/token?grant_type=password`, `/user`, `/admin/users` |
+| `API_ANON_KEY` | Supabase's anon key: a request as `$API_ANON_ROLE` |
+| `API_SERVICE_KEY` | Supabase's service key: a request as `$API_SERVICE_ROLE`, and auth's admin API |
+| `API_ANON_ROLE`, `API_AUTHENTICATED_ROLE`, `API_SERVICE_ROLE` | the roles' names, for `GRANT` and `CREATE POLICY` |
+| `S3_ENDPOINT`, `AWS_…`, `S3_BUCKET` | the store |
+
+A table each person sees their own rows of:
+
+```sh
+psql <<SQL
+CREATE TABLE notes (id serial PRIMARY KEY, owner uuid NOT NULL DEFAULT auth.uid(), body text NOT NULL);
+ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own ON notes TO $API_AUTHENTICATED_ROLE
+  USING (owner = auth.uid()) WITH CHECK (owner = auth.uid());
+GRANT SELECT, INSERT ON notes TO $API_AUTHENTICATED_ROLE;
+GRANT USAGE ON SEQUENCE notes_id_seq TO $API_AUTHENTICATED_ROLE;
+NOTIFY pgrst, 'reload schema';
+SQL
+```
+
+And an app of Node alone (18 or later) that signs up, signs in, writes
+and reads them:
+
+```js
+const { AUTH_URL, REST_URL } = process.env;
+const post = (url, body, token) => fetch(url, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json',
+             ...(token && { Authorization: `Bearer ${token}` }),
+             Prefer: 'return=representation' },
+  body: JSON.stringify(body),
+}).then((r) => r.json());
+
+const person = { email: 'ann@example.com', password: 'a-long-password' };
+await post(`${AUTH_URL}/signup`, person);
+const { access_token } = await post(`${AUTH_URL}/token?grant_type=password`, person);
+
+await post(`${REST_URL}/notes`, { body: 'hello' }, access_token);
+const mine = await fetch(`${REST_URL}/notes?select=body`, {
+  headers: { Authorization: `Bearer ${access_token}` },
+}).then((r) => r.json());
+console.log(mine);   // [{ body: 'hello' }]; another person's token sees [], and so does none
+```
+
+(Save it as `app.mjs`, and `node app.mjs`.) Supabase's own clients take the
+two URLs apiece: `@supabase/auth-js` `new AuthClient({ url: AUTH_URL })`,
+and `@supabase/postgrest-js` `new PostgrestClient(REST_URL, { headers })`
+with the access token; `createClient` of `@supabase/supabase-js` wants a
+single address of Supabase's own shape, which this is not.
+
+What it is not, and what it costs:
+
+- **No realtime.** Nothing pushes a change; use `nats` (a part), or
+  `LISTEN` and `NOTIFY` over `DATABASE_URL`.
+- **No email.** No part reaches anything outside its workspace, so a
+  sign-up is confirmed at once, and no confirmation, magic link or reset
+  is sent; no sign-in of another's (Google, GitHub).
+- **Reached by the workspace alone.** `REST_URL` and `AUTH_URL` are on
+  the workspace's walled gateway: its own commands reach them (a dev
+  server there may pass `/rest` on to `REST_URL`, so a browser at its
+  preview sees one address); another workspace and the internet do not.
+- **No storage API.** The store is S3, with its keys; Supabase's storage
+  API, with policies of its own, is not a part.
+- **No role bypasses row security**, not even the service role: a policy
+  names `$API_SERVICE_ROLE` where it should see every row. Safer than
+  Supabase's default, and a policy more to write.
+- **The service key is in the workspace.** Whoever runs a command there
+  owns the database already and could grant themselves anything, so it
+  gives them nothing new; never put it in what a browser loads.
+- Four slots, so nothing else fits beside it; 768 MB of a 1 GB
+  folder; the workspace's own role keeps 3 of the slot's 10 connections
+  (rest holds 4, auth 3).
+
+**Not in this release:** the console and the Mac app do not show parts
+yet; a part of provider `node` of another kind (an account in the
+node's NATS, a bucket in a store the node runs), a counterpart once
+released for `nats` and `s3`, metrics in `otel`, a shared service of the owner's own, an owner's own part of provider `node`, settings a stack gives its parts, and changing a
+running workspace's wall without stopping it.
+
+## SQLite, the default database (experimental, `parts`)
+
+SQLite first: a database is a file the app opens in its own process.
+Postgres exists as a recipe, for when an app needs it.
+
+**In a workspace**, the part `sqlite` (provider `local`) runs nothing and
+takes no slot, memory or data of the node's. Added, the node makes
+`/work/.keg-data` in the workspace, as its own user, by one fixed
+command (`mkdir`, `chmod 700`, a `.gitignore` of `*`), again each time
+the workspace starts; every new command is given `SQLITE_PATH`
+(`/work/.keg-data/app.db`) and `DATA_DIR`. Removing the part leaves the
+file: it is the workspace's. `propose` refuses a commit with anything in
+a `.keg-data/` folder: data never travels to a release.
+
+**Released**, `needs: { sqlite: true }` in keg.yaml gives the service a
+**durable folder** of its own, per environment and service, at `/data`,
+and `SQLITE_PATH=/data/app.db`, `DATA_DIR=/data` (neither may be in
+`run.env` or `needs.secrets`). It starts empty. It is mounted, data only
+(nosuid, nodev, noexec), in the new release, in the old one while the new
+one comes up beside it (SQLite's WAL works across them: one host, one
+file), and in the migration; kept across releases, rollbacks and
+restarts; **a rollback does not roll its data back**. Migrations must be
+backward compatible for one release (expand, then contract). It is given
+to the user the release runs as (`run.user`, or the image's) and shut to
+every other (0700); a later release as another user is refused. Only a
+person removes it, with its backups, not while the service is deployed
+there: `keg data rm SERVICE --env ENV` (or one backup alone, `--backup
+NAME`). An environment with a folder is not removed.
+
+**One total, sized to what is stored.** Tenant data together never
+passes one total, the node's setting `keg data pool --size 4g` (256 MB to
+1 TB; by default a quarter of the disk's free space, 1 to 16 GB, fixed the
+first time; it may be raised, and lowered to no less than what is given
+already; on Keg Cloud, the instance's first start should set it to the
+plan's limit). It is held by the kernel with no lag, in two journaled
+ext4 filesystems allocated on the node's disk as they grow: the pool
+(`keg-pool`), where the folders of environments where a person approves
+are; development's (`keg-pool-auto`), where the folders of environments
+that apply releases by themselves are, with blocks and inodes of its
+own; and the node's backups' (`keg-pool-backups`), which no release's
+container ever has mounted.
+**Each service's backups may hold three times its database's size (at
+least 16 MB), and only its own older backups are ever taken to make
+room. Both filesystems start small and grow out of the one total as they
+are used, but the pool never grows into the room held for every
+service's next backup, and no backup is given room held for another
+service's.** The rule, with `T` the total, `P` the pool's size, `U` what
+the backups' filesystem uses, and for each service `db` the blocks of its
+`app.db` and log, `kept` the blocks of its kept backups, `allowance =
+max(16 MB, 3 x db)` and `room = max(allowance, kept) - kept + db + 1 MB`:
+the pool grows only while `P + U + sum(room) <= T`; each service's room
+is held for it whenever that holds, and otherwise stays as last held (a
+database grown since is given no room taken from another); a backup runs
+only where, after its own older ones go, `U + 2 x its length +
+sum(others' held room) <= T - P`. A folder has no size of its own: any
+service may use the pool while it holds, so **one service can fill it
+for all**; past it, a write fails with ENOSPC (SQLite: `SQLITE_FULL`,
+"database or disk is full"), and succeeds again once space is freed.
+The folders' filesystems are looked at each second and grown (by half,
+at least 128 MB) where less than half of what is used, at least 32 MB,
+is free (an empty one is not grown ahead of use): an app that writes
+faster than that between two looks can meet ENOSPC before the total is
+reached, and finds room again a second later. ext4 is not shrunk while
+in use: space once given to either filesystem stays with it (still
+counted in the total) after the data in it is removed; there is no
+compacting command. So once one service has grown the pool to its most,
+a new service's folder is refused, saying so, until a person makes the
+total larger (`keg data pool --size`). **Development leaves production
+its reserve, and production is safe only while it fits in that
+reserve.** Development's filesystem (`A`) is counted in the total as
+the pool is (`P + A + U + sum(room) <= T`). It and its services'
+backups (kept and held) never take the reserve `R = max(T / 4, what the
+environments where a person approves need, 8 x 17 MB)`. What they need
+is their databases with a step to grow (half of them, at least 64 MB),
+their backups kept, and the room for their next. Development also never
+takes the last room a new folder of theirs needs, beside the pool as it
+is and everything the backups' filesystem uses and holds.
+So a development agent that fills everything it may, in blocks or in
+inodes, leaves production room to make a folder, write, grow, back up
+and migrate (the e2e does exactly that). A new development folder, or a
+development backup that would reach into the reserve, is refused, saying
+so. Development can use everything except the reserve: raise the total
+to give it more. The limit: ext4 is not shrunk, so what development's
+filesystem was given it keeps, even once it is empty. If production
+later grows past the reserve, it can only use what is still free, and
+development's space is not given back to it. Raise the total before
+that happens. A folder stays in the filesystem it was made in,
+so an environment's policy is not changed between applying releases by
+itself and involving a person while it has durable folders (`keg env
+add` refuses, naming them: a person dumps and removes them first, then
+restores). Both filesystems' disks are
+allocated in full as they grow, so the total is real disk the node
+gives up. The guards: `keg data ls` shows the three, what the pool
+and development's may still grow to, the reserve, and what each service's folder (measured by a walk
+that follows no link, within limits, "at least" past them) and backups
+use of their allowance; an event (`data.pool_filling`) and a status line
+at 80% and at 95% of the total. The node keeps at most **16 durable
+folders** (a count, not a size), of which environments that apply
+releases by themselves hold at most 8, and each of them at most 4, so
+development never takes production's slots (one more is refused, naming
+the limit and saying what a person can remove; a change set making a new
+one says so; counted and recorded in one transaction); a new folder is
+also refused where the total no longer holds its 16 MB of backups beside
+everyone else's. Backups are the node's: each is in a folder of root's,
+recorded in the node's database (name, kind, blocks, digest, time, the
+SQLite version that made it), and listing, rotating, room and `--backup
+NAME` all come from that record; a file there with no record is removed
+as the node starts, and one moved in whose run ended before it was
+marked done is kept where it is the file recorded (its digest), and
+removed otherwise. A folder keeps its 7 newest daily backups, its 3
+newest before a migration, and its 2 newest before a restore, each kind
+to its own count, and a backup the same as the newest is not kept twice.
+To fit in its allowance, a backup takes away only that service's own
+older backups, oldest first of each kind, as far as needed, never its
+newest daily one, its newest before a migration, its newest before a
+restore, nor one a restore is reading (`data.pool_freed` names each);
+where the total holds the new one beside them, they go only once it is
+kept, so a backup that fails takes nothing away. Where
+it cannot fit, nothing is taken away, the backup is refused, and a
+migration it was for does not run; the change set says what a person can
+free (`keg data rm SERVICE --env ENV --backup NAME`, or a larger total).
+The tool writes one file into a fresh folder of its run, its writes held
+to the cap by the kernel (`RLIMIT_FSIZE`), so a file that grows or lies
+while it is copied is stopped there; the node then takes that file,
+following no link, checks it is a plain file of one name within the
+cap, and moves it in. One run at a time per folder. `keg data rm`
+moves the folder and its backups into graveyards of root's at once (its
+name and its slot are free again) and removes them after, at most a
+second of work each second, on the thread that keeps the pool roomy
+(never held up by a backup), following no link; what cannot be removed
+is counted and shown by `keg data ls` and tried again after a wait that
+doubles, 2 s to 10 minutes; resumed when the node starts.
+
+**When a release waits.** It applies by itself where the environment
+applies releases by itself (`auto`: development). Where the policy
+involves a person (`person`, `manual`: staging and production), SQLite
+adds a reason to wait only when the release runs a migration
+(`release.migrate`) against a folder that holds data; the change set says
+either "applies by itself: nothing is overwritten" or "waits for you: the
+migration X will run against data kept in ENV and cannot be undone by a
+rollback". Just before such a migration runs (anywhere), the node takes a
+backup and names it in the change set (`keg data restore SERVICE --env
+ENV --backup NAME`); none taken, the migration does not run. Postgres
+(`needs.db`) is unchanged. A migration runs at most
+`release.migrate_timeout` seconds (15 minutes by default, an hour at
+most); where releases apply by themselves, at most five minutes, and its
+backup before waits at most a minute for the folder and runs at most two
+(a daily backup of the folder gives way to it), so development never
+holds the node's one-change-set-at-a-time queue long; where a person
+approves, the limits are as set.
+
+**Backups, dumps, restores.** Daily, and before each migration and
+each restore. **A backup is of `app.db` and its log only**: other files
+in the folder are not backed up, and where there is no `app.db`, none is
+taken and the change set says so. It guards against a release's accident
+(a migration gone wrong), not against the app's own code removing its
+data, which a backup taken after keeps as it is. Made by Keg's own
+script, never by the node opening a tenant's file: in a container of the
+official `python:3.13-alpine`, pinned by its digest (bumped with Keg's
+releases, for SQLite's fixes; each backup records the SQLite that made
+it), that sees only the folder (`/data`) and a fresh folder of its run
+(`/out`; for a restore's check, no `/data`: what it reads, in a folder
+of root's mounted read-only at `/in`, and `/out`), with no network, no capability, no
+new privileges, 256 MB of memory, 64 processes, 64 open files, one CPU,
+16 MB of its own writes, run as the folder's user, stopped past its time
+(a minute and a second for each 8 MB of the file, at most 30 minutes). It
+opens `app.db` only as a plain file (no link, no pipe), read-only
+(`mode=ro`, or `rw` where SQLite must recover a log, never one that
+makes a file), and checks that every file SQLite then holds open is that
+file or its log, so a name swapped meanwhile is refused; with SQLite's
+defensive settings, no trigger, view, trusted schema function or
+extension, and limits; it copies pages with SQLite's online backup.
+`keg data backup`, `keg data dump` (streamed into the node's store,
+which is outside the total: a dump is the node's blob, counted with its
+other blobs, never
+held whole in memory), and `keg data restore SERVICE --env ENV (FILE |
+--backup NAME)`: no release is applied meanwhile; the file is staged in
+a folder of root's no release sees and checked to be the one the node
+recorded (a backup's digest, or the dump's, the backup lent readable and
+given back through the node's own handle on it); the tool, given that
+folder read-only and one of its own, and no `/data`, unpacks it into its
+own and checks it (SQLite's header, a
+page size SQLite makes, at least one page, and `PRAGMA integrity_check`,
+stopped past ten minutes or the tool's own time, whichever comes first,
+opened immutable so no journal or log beside
+it is read, a WAL file given a rollback journal's header); a backup of
+what it replaces is taken; every container that has the folder is
+stopped; then the node itself puts it in place, opening the checked file
+and entering the service's folder only by handles that follow no link
+(nothing is done by name in a folder the tool or a service could write): whatever stands beside `app.db` that
+SQLite would replay (`-journal`, `-wal`, `-shm`, an earlier restore's
+names) or in its place (a folder, a link) is taken away, the file is
+written under a fresh name, given to the folder's user and renamed over
+`app.db`, and read back and compared with what was checked; and the
+service is started again;
+`--kind sqlite|postgres` where a service has both. A dump this node did
+not make, or made of another service or environment, needs
+`--made-elsewhere`, and the refusal says which goes where. All a
+person's: agents and members are refused. A node that restarts with no
+network starts its services with folders from the images it has; one
+whose `parts` was turned off keeps its folders mounted for the services
+that have them (only a new folder needs `parts`).
 
 ## Not built yet
 

@@ -3,28 +3,41 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.18</title>
-            <pubDate>Sat, 05 Dec 2026 18:51:33 +1100</pubDate>
+            <title>0.15.19</title>
+            <pubDate>Sun, 06 Dec 2026 19:58:05 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>53</sparkle:version>
-            <sparkle:shortVersionString>0.15.18</sparkle:shortVersionString>
+            <sparkle:version>54</sparkle:version>
+            <sparkle:shortVersionString>0.15.19</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.18 adds an environment that applies what you deploy by itself and holds what an agent proposes for your approval.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.19 gives a workspace what an app is built with, SQLite first, and fixes long model answers that could be cut off in a walled workspace. It also gives every release's migration a 15-minute deadline.
 
-## Added
+## Experimental
 
-- **A third environment policy, `person`.** `keg env add NAME --policy person` makes an environment where a release a person deploys applies once it passes its checks, and one an agent proposes, or a piece of work built, waits for a person to approve it. `auto` and `manual` are as before, and no environment is changed by updating. The console and the Mac app say the rule in words.
-- **Keg Cloud instances made from this version on use it**, for the instance's own environment and for `local`: an agent that works on an instance through Keg Cloud can build, run and preview, and its release waits in Needs you.
+All of this is off until you turn it on (`keg settings experimental on NAME`). Nothing graduated in this release: features from earlier releases stay as they were.
+
+- **Workspace parts (`parts`).** A workspace can have things beside it, and its commands find them in ordinary variables: SQLite (`SQLITE_PATH`), a Redis-compatible cache (`REDIS_URL`), NATS with JetStream (`NATS_URL`), an S3-compatible store (`AWS_*`) and telemetry (`OTEL_*`). A person adds one with `keg workspace part NAME add PART`, and an agent at the door with `part_add`. Each part is walled: only its own workspace reaches it.
+- **Stacks.** A stack adds several parts in one call. The built-in stacks are `web` (sqlite, s3, otel), `events` (sqlite, nats, otel) and `agent` (sqlite, nats, otel, s3).
+- **SQLite is the default database.** In a workspace, `sqlite` runs nothing and takes no slot. Once released, `needs: { sqlite: true }` in `keg.yaml` gives a service a durable folder of its own at `/data`, kept across releases, rollbacks and restarts. The node takes daily backups and a backup before every migration. Only a person can restore one (`keg data restore`) or remove the folder (`keg data rm`). All tenant data shares one total that the kernel holds (`keg data pool --size`), and development cannot take the reserve kept for production (a quarter of the total unless production needs more).
+- **Postgres is a recipe.** `postgres`, `rest` and `auth` are still there, and so are stacks built on them: `web-postgres`, `events-postgres`, `agent-postgres`, `data-postgres` (was `data`) and `backend-postgres` (was `backend`).
+- **Telemetry kept as files and read with DuckDB.** An app sends OpenTelemetry traces and logs, from a workspace (`otel`) or once released (`needs: telemetry: otlp`). The node keeps each tenant's in files of its own and answers DuckDB SQL over them, each query in a container made for it. A person reads them with `keg telemetry`.
+- **The tied service, at the door (`service-tools`).** An agent sees what became of its release (`service_status`, `service_logs`, `service_changes`, `service_telemetry`) and can ask to go back (`service_rollback`). A rollback waits for a person wherever an agent's release would.
+- **Evaluation in a workspace (`evals`).** A project says how its own test suite runs (`evals:` in `keg.yaml`). An agent runs it at the door and the node keeps the results per commit. With `needs.evals: true`, a commit is proposed only after a passed run.
 
 ## Changed
 
-- **A release keeps who made it when it is promoted or rolled back to.** One an agent proposed that no person approved stays an agent's when a person promotes it, in every environment and on another node, until a person approves that release. So such a release that needs secrets or a database now waits for approval where it is promoted to, where before it applied as the promoting person's.
-- **A release a piece of work built stays the work's on another node**, where before the other node took it as a person's.
-- **What `keg mcp` tells an agent about where its release applies by itself** names the policy, so it stays true for `person` environments.
+- **Every release's migration now has a deadline of 15 minutes.** This is a change in behaviour for everyone, not only for those who use the new features. A migration (`release.migrate`) that runs longer is stopped and its release fails, and the running release is left alone. Give a longer one `release.migrate_timeout` in seconds, up to an hour. Before, a migration that never ended held every other release on the node.
+- **A dump this node did not make is restored only when you say you trust it.** Add `--made-elsewhere` to `keg data restore`. A restore also no longer runs any command found in the dump. `keg data dump` and `keg data restore` now write a service's database to a file and put it back.
+- **Keg Cloud.** An agent's first proposal from a new workspace ties it to the service its `keg.yaml` names, and whether it runs is still yours to approve. Instances made with 0.15.19 have parts and the service tools turned on.
+
+## Fixed
+
+- **A long answer from the model reaches a walled workspace whole.** Since 0.15.0, an answer of more than about 100 KB could stop short or hang. The same was true of the end of an SSH forward. The node now holds each connection until the workspace has every byte.
+- **Commands run at the connector door are given the model**, as the docs said.
+- **A walled bridge left from the node's last run gets its firewall rule back as the node starts**, before anything listens on it.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.18/Keg-0.15.18.zip" length="40916005" type="application/octet-stream" sparkle:edSignature="fLOH1VwjTiWR65eVVfGMVeoNPXu1NgXY0WiyM3iEoZkGQZfna5NA9uwrd6Vit5gMoi0ywlXeXVpEFKdbpnxMAQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.19/Keg-0.15.19.zip" length="42080685" type="application/octet-stream" sparkle:edSignature="0up3PpfNIRl9i6xlf+IpG6sajLpqdrrcmuUtOYrvV8UVRuCJdzdhsW9TJc4G3oRtVew7R1blZsyt5GIuJLZdDA=="/>
         </item>
     </channel>
 </rss>

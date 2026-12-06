@@ -60,6 +60,18 @@ for `keg changes` or the service's output.
   for, print, read back or guess a secret, and never write one into a
   file or a `keg.yaml`: naming it there is not a grant.
 - `needs.db` gives the service a database of its own as `DATABASE_URL`.
+- `needs.sqlite: true` (SQLite first; Postgres exists as a recipe) gives
+  it a durable folder of its own at `/data`, `SQLITE_PATH=/data/app.db`
+  and `DATA_DIR=/data`: empty at first (data never travels from a
+  workspace), kept across releases, rollbacks and restarts, and a
+  rollback does not roll it back. Write migrations that the release
+  before still works with. Where the environment involves a person, a
+  release waits only when its migration would run against data kept
+  there; a backup is taken first, named in the change set. All folders
+  share the node's one space for data: past it, writes fail ("database
+  or disk is full"). A backup is of `app.db` and its log only: keep
+  other data in the database. Backups and restores are a person's
+  (`keg data`).
 
 ## HTTPS and the world
 
