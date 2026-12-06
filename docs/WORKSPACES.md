@@ -509,10 +509,22 @@ workspace's parts against the commit's `keg.yaml`: a part whose
 = true }`) must be asked for there, or nothing is proposed and the
 answer gives the very lines to add (`needs:` / `  db: true`, or for an
 app `uses: [data]`). A `keg.yaml` that asks for a database the
-workspace has no part for is no matter. A part with no counterpart once
-released (Valkey, NATS and S3, for now) is named in the answer, which says the
-release will not have it. A release that needs a database still waits
-for you, as an agent's always has.
+workspace has no part for is no matter. Each of the stack `agent`'s parts
+has one: `sqlite` becomes `needs.sqlite` (a durable folder), `nats`,
+`s3` and `valkey` become `needs.nats`, `needs.s3` and `needs.cache` (a
+companion beside the release, see [NATS, S3 and a cache beside a
+release](#nats-s3-and-a-cache-beside-a-release-experimental-parts)),
+and `otel` becomes `needs.telemetry: otlp`. A part with no counterpart
+once released (`rest` and `auth`, for now) is named in the answer, which
+says the release will not have it. A release that needs a database still
+waits for you, as an agent's always has.
+
+**What it has beside it.** The answer to a `propose` ends with the lines
+of its change set on what the release has beside it, as you see them in
+`keg changes`: `new: a durable folder for ENV/SERVICE …` (or `keeps its
+durable folder …`), and `new beside it: …`, `keeps beside it: …` or `no
+longer runs … beside it` for each companion. Nothing else of the change
+set is said there.
 
 ## After a release (experimental)
 
@@ -542,8 +554,8 @@ tied to nothing is told that a release ties it.
   waits for a person; or the service is given secrets, a database or an
   app's bindings, and what it prints may show them) and that you read it
   in the console or with `keg logs ENV-SERVICE`.
-- `service_telemetry`: runs `sql`, DuckDB SQL over the views `spans` and
-  `logs`, on the traces and logs the service sent over OpenTelemetry (a
+- `service_telemetry`: runs `sql`, DuckDB SQL over the views `spans`,
+  `logs` and `metrics` (and `evals`, empty for a release), on what the service sent over OpenTelemetry (a
   keg.yaml with `needs: telemetry: otlp`, see "Telemetry, once
   released"), by exactly the rule of `service_logs`, and answers its rows
   fenced as data, at most 256 KiB of them; a query that fails is answered
@@ -670,6 +682,55 @@ Every name and note an agent is shown is marked as what the suite wrote:
 data, not instructions. A workspace keeps its last 50 runs; they go when it
 is removed.
 You read them with `keg workspace evals NAME`.
+
+**Read with SQL, beside the traces.** Where the workspace also has the
+part `otel` (see "Telemetry" under [Parts](#parts-a-cache-a-database-a-stream-or-a-store-beside-a-workspace-experimental)),
+each run that ends is also written, by the node, as rows of the view
+`evals` in the workspace's slice of the node's shared telemetry: a case
+a row, or one row for a run that reported none (refused, or ended). Its
+columns:
+
+- `time` (when the run ended) and `start_time` (when it began), UTC;
+- `workspace`, `service` (the service the workspace was tied to, or
+  NULL), `repo`, `commit_id` (the whole commit), `run_id` (the run
+  `run_output` reads), `ran_by` (`the agent NAME` or `the node's
+  person`);
+- `state` (`done`, `refused` or `ended`), `run_passed` (the run passed,
+  as a whole), `exit_code`, `duration_ms` (the run's, from start to end:
+  a suite says no case's own);
+- `name`, `passed`, `score` (NULL when the suite gave none) and `note`:
+  the case. A run's one row has `name` NULL, `passed` false and `note`
+  saying why.
+
+The rows are made from what the node recorded of the run, never from
+anything else the workspace sends: at most 1,000 a run, a name at most
+120 characters, a note 300, every other text 200 (a commit 64), each on
+one line. No tenant may write to `evals` (`/v1/evals` is not a path of
+the front). They are kept, counted, compacted and trimmed as the rest of
+the workspace's telemetry (7 days, its own oldest hours given up first
+when the node's telemetry is full), and they go with `otel`. What holds
+`needs.evals` and what `eval_results` reads is still the node's own
+record: the rows are a copy to query. Where they cannot be kept (no
+room, an error), the run is as it would be without them, and the
+node's log and the `workspace.evaluated` event say why
+(`telemetry_not_kept`; `telemetry_rows` says how many were kept). Without
+`otel`, or with `evals` off, nothing is written.
+
+```sql
+-- the cases that newly fail on a commit, against the one before
+SELECT n.name, n.note FROM evals n JOIN evals b USING (name)
+  WHERE n.commit_id = 'NEW' AND b.commit_id = 'OLD' AND b.passed AND NOT n.passed
+-- the slowest requests while a run went
+SELECT name, duration_ms FROM spans WHERE start_time BETWEEN
+  (SELECT min(start_time) FROM evals WHERE run_id = 'RUN') AND
+  (SELECT max(time) FROM evals WHERE run_id = 'RUN')
+  ORDER BY duration_ms DESC LIMIT 10
+```
+
+The node's person reads every workspace's with `keg telemetry sql
+"SELECT tenant, commit_id, count(*) FILTER (NOT passed) FROM evals GROUP
+BY ALL"`. `service_telemetry` has the view too, empty: a release runs no
+suite.
 
 **The gate.** With `needs.evals: true` in the commit's `keg.yaml`,
 `propose` refuses a commit that has no passed run recorded for exactly
@@ -970,7 +1031,7 @@ commands find in ordinary environment variables. Seven are built in:
 | `postgres`, a database of its own (below, "Postgres") | `sql.postgres` | `DATABASE_URL`, `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | none of the workspace's (the shared server's) | 512 MB |
 | `nats`, NATS 2.15 with JetStream (below, "NATS") | `stream.nats` | `NATS_URL` | 128 MB | 128 MB |
 | `s3`, an S3-compatible store with one bucket, `work` (below, "S3") | `store.s3` | `S3_ENDPOINT`, `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET` | 128 MB | 256 MB |
-| `otel`, OpenTelemetry traces and logs, sent and read back with SQL: a slice of the node's shared telemetry, no slot (below, "Telemetry") | `telemetry.otlp` | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_METRICS_EXPORTER`, `OTEL_QUERY_URL`, `OTEL_QUERY_AUTHORIZATION` | none of the workspace's (the shared store's) | none (64 MiB a day, 7 days) |
+| `otel`, OpenTelemetry traces, logs and metrics, sent and read back with SQL: a slice of the node's shared telemetry, no slot (below, "Telemetry") | `telemetry.otlp` | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_METRICS_EXPORTER`, `OTEL_QUERY_URL`, `OTEL_QUERY_AUTHORIZATION` | none of the workspace's (the shared store's) | none (64 MiB a day, 7 days) |
 | `rest`, a REST API over the workspace's own Postgres (below, "REST"); uses `postgres` | `api.postgrest` | `REST_URL`, `API_ANON_KEY`, `API_SERVICE_KEY`, `API_ANON_ROLE`, `API_AUTHENTICATED_ROLE`, `API_SERVICE_ROLE` | 64 MB | none |
 | `auth`, sign-up and sign-in with an email and a password (below, "Auth"); uses `postgres` | `auth.gotrue` | `AUTH_URL` | 64 MB | none (its users are in the workspace's database) |
 
@@ -1156,8 +1217,8 @@ path` in boto3). More buckets may be made with `CreateBucket`. Idle, it holds ab
 `part_add` and `parts` say this too, in its hint (below).
 
 **Telemetry.** `keg workspace part site add otel` gives the workspace
-somewhere to send an app's OpenTelemetry traces and logs, and to read them
-back with SQL, with nothing to install and nothing running. It is not a
+somewhere to send an app's OpenTelemetry traces, logs and metrics, and to
+read them back with SQL, with nothing to install and nothing running. It is not a
 container of the workspace's: it is the workspace's **slice** of the
 node's shared telemetry, a folder of files the node keeps for it alone,
 read with DuckDB. It takes none of the workspace's slots, memory or
@@ -1165,24 +1226,44 @@ folder.
 
 Every new command there is given what a stock OpenTelemetry SDK reads:
 `OTEL_EXPORTER_OTLP_ENDPOINT` (`http://ADDRESS:7350/s/telemetry`; the SDK
-adds `/v1/traces` and `/v1/logs`), `OTEL_EXPORTER_OTLP_PROTOCOL`
-(`http/protobuf`; JSON is taken too) and `OTEL_EXPORTER_OTLP_HEADERS`
-(`Authorization=Bearer%20kegs-…`, the workspace's token, made new each
-time it starts and written nowhere), with `OTEL_METRICS_EXPORTER=none`, as
-metrics are not kept yet; and, to read back, `OTEL_QUERY_URL` (the same
+adds `/v1/traces`, `/v1/logs` and `/v1/metrics`),
+`OTEL_EXPORTER_OTLP_PROTOCOL` (`http/protobuf`; JSON is taken too) and
+`OTEL_EXPORTER_OTLP_HEADERS` (`Authorization=Bearer%20kegs-…`, the
+workspace's token, made new each time it starts and written nowhere),
+with `OTEL_METRICS_EXPORTER=otlp`; and, to read back, `OTEL_QUERY_URL` (the same
 address, `/s/telemetry/q`) and `OTEL_QUERY_AUTHORIZATION` (`Bearer
 kegs-…`).
 
 **Reading it back.** `POST $OTEL_QUERY_URL/sql`, with `{"sql": "…"}`,
-runs DuckDB SQL over two views of what the workspace sent, and nothing
-else:
+runs DuckDB SQL over three views of what the workspace sent, and nothing
+else, and a fourth, `evals`, of its evaluation runs, which the node alone
+writes (see [Evaluations](#evaluations-experimental)):
 
 - `spans`: `trace_id`, `span_id`, `parent_span_id`, `name`, `kind`,
   `start_time`, `end_time` (UTC), `duration_ms`, `status` (`unset`, `ok`,
   `error`), `status_message`, `service`, `scope`, `resource`, `attributes`
   (JSON), `events`, `links`;
 - `logs`: `time` (UTC), `severity`, `severity_number`, `body`, `trace_id`,
-  `span_id`, `service`, `scope`, `resource`, `attributes`.
+  `span_id`, `service`, `scope`, `resource`, `attributes`;
+- `metrics`, a data point a row: `time`, `start_time` (UTC; NULL where the
+  point has none), `service`, `name`, `description`, `unit`, `kind`
+  (`gauge`, `sum`, `histogram`, `exponential_histogram`, `summary`),
+  `temporality` (`delta`, `cumulative`, `unspecified`), `monotonic`,
+  `value` (a gauge's or a sum's, an integer made a double); for
+  histograms and summaries `count`, `sum`, `min`, `max`; for histograms
+  `bounds` and `counts` (lists, as OTLP's `explicit_bounds` and
+  `bucket_counts`: one more count than bounds); for summaries `quantiles`
+  (JSON, `[{"quantile": 0.5, "value": …}]`); `scope`, `resource`,
+  `attributes`. An exponential histogram's buckets are given as explicit
+  ones: negative, then the zero bucket, then positive, each bound the
+  upper edge of a bucket worked out from its scale and offset. Exemplars
+  are not kept.
+
+```sql
+SELECT time, value FROM metrics WHERE name = 'queue.depth' ORDER BY time DESC LIMIT 20
+SELECT attributes->>'$."http.route"' AS route, sum(count) AS n FROM metrics
+  WHERE kind = 'histogram' AND name = 'http.server.duration' GROUP BY route
+```
 
 ```sh
 curl -s "$OTEL_QUERY_URL/sql" -H "Authorization: $OTEL_QUERY_AUTHORIZATION" \
@@ -1236,18 +1317,23 @@ added to a running workspace needs no restart). The front decides which
 workspace a request is of from two things the workspace cannot choose:
 the token, and the address it comes from, which must be that very
 workspace's. Nothing the request says names a tenant: the front reads a
-few headers and the body, and refuses a query string. Only the three
-paths above, with `POST`, are answered; anything else is answered 404, a
-path with `%`, `//`, `.` or `..` in it 400. A connection waits for its
+few headers and the body, and refuses a query string. Only the four
+paths (`/v1/traces`, `/v1/logs`, `/v1/metrics`, `/q/sql`), with `POST`,
+are answered; anything else is answered 404, a path with `%`, `//`, `.`
+or `..` in it 400. A connection waits for its
 head in one of 64 places of the workspaces' door (4 from one address),
 and holds one of its workspace's 16 once its token is known, so a crowd
 from one workspace holds up no other, nor any release.
 
 **Where it is kept.** The node decodes what is sent itself (OTLP
 protobuf and JSON, with hard bounds on nesting, fields and what a body
-makes: at most 20,000 rows and 32 MiB, two bodies decoding at once on a
-node) and appends a line of JSON a span or record to the workspace's own
-folder, `<node>/telemetry/dev/<slice>/spans/<hour>.ndjson` (and `logs/`),
+makes: at most 20,000 rows and 32 MiB, a data point at most 1,024
+buckets and 128 quantiles, past which it is cut and its attributes say
+`"keg.cut": true`, two bodies decoding at once on a node) and appends a
+line of JSON a span, record or data point to the workspace's own folder,
+`<node>/telemetry/dev/<slice>/spans/<hour>.ndjson` (and `logs/`,
+`metrics/`, and `evals/` for the rows the node writes of the workspace's
+evaluation runs),
 every name in it the node's: the slice is a number never given twice, the
 hour is the node's clock, never the sender's. Every 5 minutes, each hour
 gone by is compacted into zstd Parquet (at most 24 hours of a tenant a
@@ -1299,8 +1385,9 @@ once and its folder deleted. A workspace made again under the same name
 is a new tenant, and reads nothing of the old one's.
 
 With the Node SDK (`@opentelemetry/sdk-node`,
-`@opentelemetry/exporter-trace-otlp-proto` and
-`@opentelemetry/exporter-logs-otlp-proto`), nothing in the code says
+`@opentelemetry/exporter-trace-otlp-proto`,
+`@opentelemetry/exporter-logs-otlp-proto` and
+`@opentelemetry/exporter-metrics-otlp-proto`), nothing in the code says
 where to send:
 
 ```js
@@ -1308,23 +1395,28 @@ where to send:
 const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-proto');
 const { OTLPLogExporter } = require('@opentelemetry/exporter-logs-otlp-proto');
+const { OTLPMetricExporter } = require('@opentelemetry/exporter-metrics-otlp-proto');
 const { BatchLogRecordProcessor } = require('@opentelemetry/sdk-logs');
+const { PeriodicExportingMetricReader } = require('@opentelemetry/sdk-metrics');
 const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
 new NodeSDK({
   traceExporter: new OTLPTraceExporter(), // reads OTEL_EXPORTER_OTLP_*
   logRecordProcessors: [new BatchLogRecordProcessor(new OTLPLogExporter())],
+  metricReader: new PeriodicExportingMetricReader({ exporter: new OTLPMetricExporter() }),
   instrumentations: [getNodeAutoInstrumentations()],
 }).start();
 ```
 
-Started with `OTEL_SERVICE_NAME=shop`, its traces and logs are sent, and
+Started with `OTEL_SERVICE_NAME=shop`, its traces, logs and metrics are
+sent (metrics each minute, the SDK's default), and
 read back with `$OTEL_QUERY_URL/sql` (above).
 
 **Telemetry, once released.** `otel` becomes `needs: telemetry: otlp` in
-`keg.yaml` (see [CONCEPTS.md](CONCEPTS.md) and `keg.yaml`'s `needs`), and
+`keg.yaml`, and
 `propose` from a workspace that has `otel` asks for that line. A release
 that needs it is given `OTEL_EXPORTER_OTLP_ENDPOINT`, `_PROTOCOL` and
-`_HEADERS` and nothing to read with: its token, made new at each deploy,
+`_HEADERS` (an SDK sends its metrics there too, as it does by default)
+and nothing to read with: its token, made new at each deploy,
 writes and never reads (a read is refused, 403). It sends to the `prod`
 zone, 128 MiB a day. An agent reads it back with `service_telemetry`
 (SQL, as above), only where it may read the service's output: its rows
@@ -1341,6 +1433,7 @@ named by `zone` and `tenant`:
 keg shared ls                          # each zone, each tenant, what it sent today and keeps
 keg telemetry traces                   # every tenant's last spans
 keg telemetry logs production/shop -n 50
+keg telemetry metrics site             # one tenant's last data points
 keg telemetry sql "SELECT tenant, count(*) FROM spans WHERE status = 'error' GROUP BY ALL"
 ```
 
@@ -1627,7 +1720,7 @@ when an app needs it (`parts` and `keg part ls` list the recipes apart):
 |---|---|---|---|
 | `web` | `sqlite`, `s3`, `otel` | 256 MB | 128 MB |
 | `events` | `sqlite`, `nats`, `otel` | 128 MB | 128 MB |
-| `agent` | `sqlite` (state and memory), `nats` (triggers and queues), `otel` (traces and logs), `s3` (files) | 384 MB | 256 MB |
+| `agent` | `sqlite` (state and memory), `nats` (triggers and queues), `otel` (traces, logs and metrics), `s3` (files) | 384 MB | 256 MB |
 | `web-postgres` (recipe) | `postgres`, `valkey`, `s3` | 1,024 MB | 256 MB |
 | `events-postgres` (recipe) | `postgres`, `nats`, `otel` | 640 MB | 128 MB |
 | `agent-postgres` (recipe) | `postgres`, `nats`, `otel`, `s3` | 896 MB | 256 MB |
@@ -1791,8 +1884,7 @@ What it is not, and what it costs:
 
 **Not in this release:** the console and the Mac app do not show parts
 yet; a part of provider `node` of another kind (an account in the
-node's NATS, a bucket in a store the node runs), a counterpart once
-released for `nats` and `s3`, metrics in `otel`, a shared service of the owner's own, an owner's own part of provider `node`, settings a stack gives its parts, and changing a
+node's NATS, a bucket in a store the node runs), a shared service of the owner's own, an owner's own part of provider `node`, settings a stack gives its parts, and changing a
 running workspace's wall without stopping it.
 
 ## SQLite, the default database (experimental, `parts`)
@@ -1828,8 +1920,8 @@ NAME`). An environment with a folder is not removed.
 passes one total, the node's setting `keg data pool --size 4g` (256 MB to
 1 TB; by default a quarter of the disk's free space, 1 to 16 GB, fixed the
 first time; it may be raised, and lowered to no less than what is given
-already; on Keg Cloud, the instance's first start should set it to the
-plan's limit). It is held by the kernel with no lag, in two journaled
+already; on Keg Cloud, the instance's first start sets it to a quarter
+of the instance's disk, 4 to 64 GB, see [KEG-CLOUD.md](KEG-CLOUD.md)). It is held by the kernel with no lag, in two journaled
 ext4 filesystems allocated on the node's disk as they grow: the pool
 (`keg-pool`), where the folders of environments where a person approves
 are; development's (`keg-pool-auto`), where the folders of environments
@@ -1902,7 +1994,7 @@ everyone else's. Backups are the node's: each is in a folder of root's,
 recorded in the node's database (name, kind, blocks, digest, time, the
 SQLite version that made it), and listing, rotating, room and `--backup
 NAME` all come from that record; a file there with no record is removed
-as the node starts, and one moved in whose run ended before it was
+as the node starts, and one copied in whose run ended before it was
 marked done is kept where it is the file recorded (its digest), and
 removed otherwise. A folder keeps its 7 newest daily backups, its 3
 newest before a migration, and its 2 newest before a restore, each kind
@@ -1916,11 +2008,23 @@ kept, so a backup that fails takes nothing away. Where
 it cannot fit, nothing is taken away, the backup is refused, and a
 migration it was for does not run; the change set says what a person can
 free (`keg data rm SERVICE --env ENV --backup NAME`, or a larger total).
-The tool writes one file into a fresh folder of its run, its writes held
-to the cap by the kernel (`RLIMIT_FSIZE`), so a file that grows or lies
-while it is copied is stopped there; the node then takes that file,
+The tool writes one file into a fresh filesystem of its run's own (an
+ext4 made for the run, its disk a sparse file on the backups'
+filesystem, mounted with no devices, setuid programs or programs), so
+the kernel holds all it writes, however many files, to that size: twice
+the cap and ext4's margin of 1 MB and a thousandth for a backup, the
+cap and the margin for a dump or a restore's check. That size is held
+for the run from before it is made until it is taken away, beside every
+other run's, so a tool turned hostile by a crafted database cannot fill
+the filesystem that every environment's backups share. Each file it
+writes is held to the cap too (`RLIMIT_FSIZE`), so a file that grows or
+lies while it is copied is stopped there. The node then takes that file,
 following no link, checks it is a plain file of one name within the
-cap, and moves it in. One run at a time per folder. `keg data rm`
+cap, and copies it in, through the handle it checked, only where what
+the run's filesystem holds and the copy stay within what was held for
+the run; the run's filesystem is then unmounted and its disk removed,
+and one a run left (the node went down) is taken away as the node
+starts. One run at a time per folder. `keg data rm`
 moves the folder and its backups into graveyards of root's at once (its
 name and its slot are free again) and removes them after, at most a
 second of work each second, on the thread that keeps the pool roomy
@@ -1955,8 +2059,8 @@ data, which a backup taken after keeps as it is. Made by Keg's own
 script, never by the node opening a tenant's file: in a container of the
 official `python:3.13-alpine`, pinned by its digest (bumped with Keg's
 releases, for SQLite's fixes; each backup records the SQLite that made
-it), that sees only the folder (`/data`) and a fresh folder of its run
-(`/out`; for a restore's check, no `/data`: what it reads, in a folder
+it), that sees only the folder (`/data`) and a fresh filesystem of its
+run's own (`/out`; for a restore's check, no `/data`: what it reads, in a folder
 of root's mounted read-only at `/in`, and `/out`), with no network, no capability, no
 new privileges, 256 MB of memory, 64 processes, 64 open files, one CPU,
 16 MB of its own writes, run as the folder's user, stopped past its time
@@ -1997,6 +2101,123 @@ person's: agents and members are refused. A node that restarts with no
 network starts its services with folders from the images it has; one
 whose `parts` was turned off keeps its folders mounted for the services
 that have them (only a new folder needs `parts`).
+
+## NATS, S3 and a cache beside a release (experimental, `parts`)
+
+A workspace's `nats`, `s3` and `valkey` parts have a counterpart once
+released. In keg.yaml:
+
+```yaml
+needs:
+  nats: true    # NATS with JetStream, in NATS_URL
+  s3: true      # an S3-compatible store with the bucket work, in S3_ENDPOINT and AWS_*
+  cache: true   # a Redis-compatible cache, in REDIS_URL
+```
+
+Each is true or false. The service is given the same variables the
+workspace part gives, by the same names. keg.yaml may not set them
+itself, in `run.env` or `needs.secrets`.
+
+**What runs.** Each one is a **companion**: a container of the part's
+own pinned image, command, memory and CPU (128 MB and one CPU each),
+one for each environment and service. It starts with the first release
+that asks for it and is kept running across releases. A companion is
+walled tighter than a release. It never runs as root, has no
+capability, reaches nothing at all, and publishes nothing. Only the
+node reaches it, on its one port.
+It is one of Keg's own containers: only the person at the node's own
+socket may run a command in it, read how it was asked for, stop it or
+remove it. An agent, a member, a service and a door are refused. No one
+may make or rename a container to a name starting `keg-companion-`.
+
+**Who reaches it.** The service reaches its companion through a relay
+the node keeps on its own bridge's gateway. The relay looks at where
+each connection comes from. It passes a connection on only from the
+address of one of that service's containers in that environment: the
+release, the one coming up beside it, or its migration. It closes any
+other connection before reading or sending anything. So another
+service, another environment and a workspace do not reach it, through
+the relay or directly. Because of this, a service with a companion is
+given an address of its own on the node's bridge even when it publishes
+no port.
+
+**Credentials.** The node makes a password for each environment,
+service and companion: 24 random bytes. It is kept sealed with the
+node's secrets, the same at each release, and never the workspace's. It
+reaches the companion through its environment and the release through
+its variables, and nowhere else: not in a change set, an event or a
+log.
+
+**Data.** Each companion keeps its data in a durable folder of the
+node's one pool, named `SERVICE.NEED` (for example `shop.nats`), owned
+by the part's user. It counts in the one total like a service's folder,
+and is listed by `keg data ls`. It starts empty: data never travels
+from the workspace. It is not backed up.
+
+**When it goes.** A release that no longer asks for one stops it once
+the new release serves. The service removed stops all of its own. Either
+way the folder stays until a person removes it with
+`keg data rm SERVICE.NEED --env ENV`, which is refused while the
+companion runs. An agent cannot remove one.
+
+**What a change set says.** One line for each: `new beside it: …` or
+`keeps beside it: …`, and `no longer runs … beside it` with the command
+that removes its data. Nothing here makes a release wait: nothing kept is
+overwritten, and the data of a companion no longer asked for is kept.
+A release waits for a person exactly as it would without them.
+
+**propose** asks a commit's keg.yaml for these lines where the
+workspace has `nats`, `s3` or `valkey`, and says which lines to add.
+
+**Known limits.**
+
+- The wall between a service and another service's companion is the
+  relay's check of the source address. A container on the node's bridge
+  that can forge another container's address could pass the check. It
+  would need `NET_RAW` or `NET_ADMIN`. Keg drops both from every
+  container, but a person may run one `--privileged` through the
+  Docker API. The password, which is each service's own, is the second
+  lock.
+- **To be closed before `parts` graduates.** A release that publishes
+  no port, sends no telemetry and has no companion runs on the node's
+  network, as it has since long before companions. So does a `keg run`
+  with no port, and a sandbox given `--host-network`. Where its process
+  runs as root, the walled bridge's rule that lets the node in lets it
+  in too. Such a container can open connections to every companion's
+  port, as it can to a workspace's parts. It still needs the
+  companion's password, which is another service's, to log in. But it
+  reaches the code that runs before login, and can open connections
+  until the companion's own limit (64) is reached. One not running as
+  root is dropped by that rule. The full fix puts every release on the
+  bridge. That changes how released services run today, so it waits for
+  the owner.
+- A relay passes on at most 64 connections at once, its own: every
+  relay a node can have (one for each of its 16 durable folders) fits
+  within the node's total of 1,024, so one service's relays never take
+  another's places. A connection whose client sends nothing within 10
+  seconds is ended, and so is one quiet for 15 minutes either way.
+- If something else takes a relay's port while the node is down, the
+  node stops and removes that service's containers in that environment
+  as it starts, rather than let them send their password to it. Nothing
+  starts them again with the old port: not a restart policy, a start by
+  hand or the node starting. It records the event
+  `companion.relay_lost`, and does not start them again until a new
+  release (`keg up` or `keg rollback`) gives the relay a new port.
+- Each companion holds a durable folder, so it counts towards the
+  node's durable folders: 16 in all, of which 8 in environments that
+  apply by themselves and 4 in each of those.
+- Companion data is not backed up, dumped or restored. `keg data backup`
+  takes nothing for a companion's folder.
+- A companion's memory (128 MB) is its own, beside the service's, and
+  is not counted against any limit of the service.
+- A companion is of this node only: an environment on another node has
+  none.
+- Nothing yet shows a companion in the console or the Mac app. `keg ps
+  -a` lists them as `keg-companion-…`.
+- The companion's server version is the part's, and changes when Keg's
+  part file does. There is no upgrade step of its own.
+- A node restarting starts each companion again and does not wait for
+  it to be ready.
 
 ## Not built yet
 

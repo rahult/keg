@@ -3,41 +3,42 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.19</title>
-            <pubDate>Sun, 06 Dec 2026 19:58:05 +1100</pubDate>
+            <title>0.15.20</title>
+            <pubDate>Mon, 07 Dec 2026 09:58:18 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>54</sparkle:version>
-            <sparkle:shortVersionString>0.15.19</sparkle:shortVersionString>
+            <sparkle:version>55</sparkle:version>
+            <sparkle:shortVersionString>0.15.20</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.19 gives a workspace what an app is built with, SQLite first, and fixes long model answers that could be cut off in a walled workspace. It also gives every release's migration a 15-minute deadline.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.20 lets an app built in a workspace on a default stack be released with everything it was built on. It adds metrics and evaluation results to what you can read with SQL, and fixes workspaces on a Mac, which 0.15.19 broke, and two problems in its experimental features.
 
 ## Experimental
 
-All of this is off until you turn it on (`keg settings experimental on NAME`). Nothing graduated in this release: features from earlier releases stay as they were.
+All of this is off until you turn it on (`keg settings experimental on NAME`). Nothing graduated in this release.
 
-- **Workspace parts (`parts`).** A workspace can have things beside it, and its commands find them in ordinary variables: SQLite (`SQLITE_PATH`), a Redis-compatible cache (`REDIS_URL`), NATS with JetStream (`NATS_URL`), an S3-compatible store (`AWS_*`) and telemetry (`OTEL_*`). A person adds one with `keg workspace part NAME add PART`, and an agent at the door with `part_add`. Each part is walled: only its own workspace reaches it.
-- **Stacks.** A stack adds several parts in one call. The built-in stacks are `web` (sqlite, s3, otel), `events` (sqlite, nats, otel) and `agent` (sqlite, nats, otel, s3).
-- **SQLite is the default database.** In a workspace, `sqlite` runs nothing and takes no slot. Once released, `needs: { sqlite: true }` in `keg.yaml` gives a service a durable folder of its own at `/data`, kept across releases, rollbacks and restarts. The node takes daily backups and a backup before every migration. Only a person can restore one (`keg data restore`) or remove the folder (`keg data rm`). All tenant data shares one total that the kernel holds (`keg data pool --size`), and development cannot take the reserve kept for production (a quarter of the total unless production needs more).
-- **Postgres is a recipe.** `postgres`, `rest` and `auth` are still there, and so are stacks built on them: `web-postgres`, `events-postgres`, `agent-postgres`, `data-postgres` (was `data`) and `backend-postgres` (was `backend`).
-- **Telemetry kept as files and read with DuckDB.** An app sends OpenTelemetry traces and logs, from a workspace (`otel`) or once released (`needs: telemetry: otlp`). The node keeps each tenant's in files of its own and answers DuckDB SQL over them, each query in a container made for it. A person reads them with `keg telemetry`.
-- **The tied service, at the door (`service-tools`).** An agent sees what became of its release (`service_status`, `service_logs`, `service_changes`, `service_telemetry`) and can ask to go back (`service_rollback`). A rollback waits for a person wherever an agent's release would.
-- **Evaluation in a workspace (`evals`).** A project says how its own test suite runs (`evals:` in `keg.yaml`). An agent runs it at the door and the node keeps the results per commit. With `needs.evals: true`, a commit is proposed only after a passed run.
+- **NATS, S3 and a cache beside a release (`parts`).** `needs: { nats: true }`, `needs: { s3: true }` and `needs: { cache: true }` in `keg.yaml` give a released service the same variables the workspace parts give (`NATS_URL`, `AWS_*`, `REDIS_URL`). Each runs as a companion: a container of its own for each environment and service, with its own password, reached by that service alone. Its data is kept in the node's one total for data until a person removes it. `propose` asks for these lines where the workspace has the parts, and tells the agent what its release has beside it.
+- **Metrics (`parts`).** An app sends OpenTelemetry metrics the way it sends traces and logs. Each data point is a row of a new view, `metrics`, read with the same SQL. A workspace with `otel` is now told to send them. A released service is told not to yet; one that sets `OTEL_METRICS_EXPORTER=otlp` itself has its metrics kept. `keg telemetry metrics` reads them.
+- **Evaluation results read with SQL (`evals` and `parts`).** Where a workspace has `otel`, each run of its suite is also written as rows of a new view, `evals`, a case a row. An agent can ask which cases newly fail since a commit. The rows count against the workspace's daily telemetry allowance.
 
 ## Changed
 
-- **Every release's migration now has a deadline of 15 minutes.** This is a change in behaviour for everyone, not only for those who use the new features. A migration (`release.migrate`) that runs longer is stopped and its release fails, and the running release is left alone. Give a longer one `release.migrate_timeout` in seconds, up to an hour. Before, a migration that never ended held every other release on the node.
-- **A dump this node did not make is restored only when you say you trust it.** Add `--made-elsewhere` to `keg data restore`. A restore also no longer runs any command found in the dump. `keg data dump` and `keg data restore` now write a service's database to a file and put it back.
-- **Keg Cloud.** An agent's first proposal from a new workspace ties it to the service its `keg.yaml` names, and whether it runs is still yours to approve. Instances made with 0.15.19 have parts and the service tools turned on.
+- **Keg Cloud: a new instance's space for data is sized to its disk.** A quarter of the disk, at least 4 GB and at most 64 GB: 10 GB on the small plan, 20 GB on the medium and 40 GB on the large.
 
 ## Fixed
 
-- **A long answer from the model reaches a walled workspace whole.** Since 0.15.0, an answer of more than about 100 KB could stop short or hang. The same was true of the end of an SSH forward. The node now holds each connection until the workspace has every byte.
-- **Commands run at the connector door are given the model**, as the docs said.
-- **A walled bridge left from the node's last run gets its firewall rule back as the node starts**, before anything listens on it.
+- **On a Mac, a workspace can be made again.** In 0.15.19 `keg workspace new` failed on a Mac with "this node has no resize2fs", and so did a walled build and installing a service from outside. The Mac VM's image was missing a tool the node had come to need. Linux nodes were not affected.
+- **One tenant can no longer hold up telemetry for the whole node.** In 0.15.19 a small request holding millions of points that did not fit was written out and thrown away point by point, and could keep every other tenant's telemetry refused. Experimental (`parts`).
+- **A development database's backup before a migration is no longer refused when development's space is full.** Experimental (`parts`).
+- **The node's SQLite tool cannot fill the space backups share.** Each run now writes into a small filesystem of its own. A node whose agent is older than this release takes no backups until the agent is restarted. Experimental (`parts`).
+- **`keg data rm` no longer reports a failure when the removal went through.**
+
+## Known limits
+
+- A release with no port runs on the node's network. If its process is root, it can open connections to a companion's port or a walled workspace part's port. It still needs the password to log in. A fix is being tested and is not in this release. Until then, leave `parts` off on a node that runs code you do not trust without a port.
+- Companion data is not backed up by the node yet.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.19/Keg-0.15.19.zip" length="42080685" type="application/octet-stream" sparkle:edSignature="0up3PpfNIRl9i6xlf+IpG6sajLpqdrrcmuUtOYrvV8UVRuCJdzdhsW9TJc4G3oRtVew7R1blZsyt5GIuJLZdDA=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.20/Keg-0.15.20.zip" length="42409304" type="application/octet-stream" sparkle:edSignature="DuK7yF4EIY5V2bFfdwnEa0ktQJr/j6ujiJ0Obl7PkhgST3ezizmL+hi0oVHKsK8mL+cNPQZ7GrM8nXSRf3VrAA=="/>
         </item>
     </channel>
 </rss>
