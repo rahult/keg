@@ -1,0 +1,106 @@
+"""Tests for check_site.py. Run: python3 -m unittest tools/test_check_site.py"""
+import pathlib, shutil, subprocess, sys, tempfile, unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+SITE = HERE.parent / "site"
+FIXTURE = HERE / "fixtures" / "site"
+CHECK = HERE / "check_site.py"
+
+
+def run(site, *flags):
+    p = subprocess.run([sys.executable, str(CHECK), str(site), *flags], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+class CheckSite(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.site = self.tmp / "site"
+        shutil.copytree(FIXTURE, self.site)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def edit(self, name, old, new):
+        f = self.site / name
+        text = f.read_text()
+        self.assertIn(old, text)
+        f.write_text(text.replace(old, new, 1))
+
+    def add_film(self, attrs='controls preload="none" poster="film/poster.webp"', track=True):
+        (self.site / "film").mkdir()
+        for n in ("poster.webp", "a.mp4", "a.en.vtt"):
+            (self.site / "film" / n).write_bytes(b"x")
+        t = '<track kind="captions" src="film/a.en.vtt" srclang="en" default>' if track else ""
+        self.edit("index.html", "</main>", f'<video {attrs}><source src="film/a.mp4" type="video/mp4">{t}</video></main>')
+
+    def test_fixture_passes(self):
+        code, out = run(self.site)
+        self.assertEqual(code, 0, out)
+
+    def test_live_site_passes_as_draft(self):
+        code, out = run(SITE, "--draft")
+        self.assertEqual(code, 0, out)
+
+    def test_missing_version_line_fails(self):
+        f = self.site / "index.html"
+        lines = [l for l in f.read_text().splitlines() if "<p>Keg 0." not in l]
+        f.write_text("\n".join(lines))
+        code, out = run(self.site)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL version_lines: found 1, want 2", out)
+
+    def test_missing_local_ref_fails(self):
+        (self.site / "screenshots" / "containers.png").unlink()
+        code, out = run(self.site)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL local_refs", out)
+        self.assertIn("screenshots/containers.png", out)
+
+    def test_good_film_passes(self):
+        self.add_film()
+        code, out = run(self.site)
+        self.assertEqual(code, 0, out)
+
+    def test_film_must_not_preload(self):
+        self.add_film('controls preload="auto" poster="film/poster.webp"')
+        code, out = run(self.site)
+        self.assertIn("FAIL film: preload", out)
+
+    def test_film_must_not_autoplay(self):
+        self.add_film('controls autoplay preload="none" poster="film/poster.webp"')
+        self.assertIn("FAIL film: autoplay", run(self.site)[1])
+
+    def test_film_needs_captions(self):
+        self.add_film(track=False)
+        self.assertIn("FAIL film: captions", run(self.site)[1])
+
+    def test_film_needs_poster(self):
+        self.add_film('controls preload="none"')
+        self.assertIn("FAIL film: poster", run(self.site)[1])
+
+    def test_film_file_over_8mb_fails(self):
+        self.add_film()
+        (self.site / "film" / "a.mp4").write_bytes(b"x" * (8 * 1024 * 1024 + 1))
+        self.assertIn("FAIL film: film/a.mp4 is over 8 MB", run(self.site)[1])
+
+    def test_story_js_needs_reduced_motion_css(self):
+        css = self.site / "site.css"
+        css.write_text(css.read_text().replace("prefers-reduced-motion", "prefers-color-scheme"))
+        (self.site / "story.js").write_text("")
+        self.assertIn("FAIL reduced_motion", run(self.site)[1])
+        (self.site / "site.css").write_text((self.site / "site.css").read_text() + "\n@media (prefers-reduced-motion: reduce) {}")
+        self.assertEqual(run(self.site)[0], 0)
+
+    def test_placeholder_fails_unless_draft(self):
+        self.edit("index.html", "</main>", '<div data-placeholder="not from the run">x</div></main>')
+        code, out = run(self.site)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL placeholders: 1 left (not from the run)", out)
+        code, out = run(self.site, "--draft")
+        self.assertEqual(code, 0, out)
+        self.assertIn("placeholders: 1 left", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

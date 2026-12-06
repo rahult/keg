@@ -19,369 +19,426 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Gelasio:wght@700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('js-anim');
+    // If story.js never arrives, show everything rather than leave it hidden.
+    setTimeout(function () { if (!window.kegStory) document.documentElement.classList.remove('js-anim'); }, 4000);
+  }
+</script>
+<script src="story.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
+  <header class="col">
+    <nav class="nav" aria-label="Primary">
+      <div class="nav-left">
+        <a href="./" class="nav-brand">Keg</a>
+        <a href="#story" class="nav-link">How it goes</a>
+        <a href="#agents" class="nav-link">Agents</a>
+        <a href="#containers" class="nav-link">Containers</a>
+        <a href="keg-cloud.html" class="nav-link">Keg Cloud</a>
+        <a href="https://docs.runkeg.com/" class="nav-link">Docs</a>
+      </div>
+      <a href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg" class="btn-mac">Download for Mac</a>
+    </nav>
+  </header>
 
-<div class="bar"><header class="top wrap">
-  <a class="brand" href="./"><svg viewBox="0 0 54 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="27" cy="9" rx="19" ry="6"/><path d="M8 9C1 24 1 40 8 55c8 7 30 7 38 0 7-15 7-31 0-46M16 26l9 7-9 7M28 43h10"/></svg>Keg</a>
-  <nav aria-label="Pages">
-    <a class="far" href="#run">Containers</a>
-    <a class="far" href="#agents">Agents</a>
-    <a class="far" href="#ship">Your server</a>
-    <a href="keg-cloud.html">Keg Cloud</a>
-    <a href="https://docs.runkeg.com/">Docs</a>
-  </nav>
-  <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
-</header></div>
-<main id="main">
-<div class="wrap">
-  <div class="opening">
-    <h1>Run and build your systems <em>anywhere.</em></h1>
-    <div class="opening-side">
-      <p class="lead">Keg runs your containers, with no Docker underneath. Give a coding agent the work, read what it did, and approve the release for a server you own.</p>
-      <div>
-        <div class="actions">
-          <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
-          <a class="btn plain" href="#install">Install on Linux</a>
+  <main class="col" id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-rule" aria-hidden="true"></span>
+        <span class="eyebrow-text">CONTAINERS · BUILDER · AGENTS</span>
+      </div>
+      <div class="wordmark-wrap">
+        <h1 class="wordmark">Keg.</h1>
+      </div>
+      <h2 class="hero-headline">
+        <span class="hero-line hero-line-1">Run and build your</span>
+        <span class="hero-line hero-line-2">systems <em>anywhere.</em></span>
+      </h2>
+      <p class="hero-subline">MAC AND LINUX · NO DOCKER UNDERNEATH</p>
+      <div class="hero-actions">
+        <a href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg" class="btn-mac">Download for Mac</a>
+        <a href="https://docs.runkeg.com/#install" class="btn-linux">Install on Linux</a>
+      </div>
+      <p class="hero-subline release-line">Keg 0.15.19 · 6 December 2026 · <a href="https://github.com/rahult/keg/releases/tag/v0.15.19">What is new</a></p>
+    </section>
+
+    <!-- The picture at the top: a real change set an agent proposed -->
+    <section class="film-section" aria-label="An agent's release, waiting for you">
+      <figure class="film-frame film-shot" id="film-frame">
+        <img src="screenshots/agent-change.webp" width="1440" height="900" alt="Keg's console: change 11, release 11 of supportdesk to staging, proposed by an agent and waiting for a person's approval, with Approve and deploy and Reject. Its two checks passed." loading="eager">
+      </figure>
+      <p class="shot-caption">A release an agent proposed through Keg's tools, waiting for a person. A film of a whole run is on its way.</p>
+    </section>
+
+    <!-- Story: six steps, from one real run -->
+    <section class="story-section" id="story">
+      <h2 class="section-heading">Give a coding agent a brief.</h2>
+      <p class="section-lede">One run, as it happened: Claude Code, connected to Keg, adding saved replies to supportdesk, a help desk app. About six minutes from the brief to a release waiting for a person.</p>
+      <div class="steps-grid">
+        <!-- 1. Brief -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--sky);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <h3 class="step-title">Brief</h3>
+          <p class="step-caption">Describe the feature in one message. No scaffolding, no setup beyond Keg itself.</p>
+          <div class="step-art">
+            <div class="art-brief">Staff keep saved replies, and add one to a ticket in a click.</div>
+          </div>
+        </article>
+
+        <!-- 2. Build -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--blue);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <h3 class="step-title">Build</h3>
+          <p class="step-caption">It makes a machine for the project's folder and writes the change: a migration, routes, a page and two test files.</p>
+          <div class="step-art">
+            <div class="art-build">
+              <div>keg_machine_create name=supportdesk image=node:22</div>
+              <div class="indent">supportdesk is running (node:22).</div>
+              <div>new  migrations/031_saved_replies.sql</div>
+              <div>new  src/saved-replies.js</div>
+              <div>edit src/server.js, public/app.js</div>
+              <div>new  test/saved-replies.test.js</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Test -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--green);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 class="step-title">Test</h3>
+          <p class="step-caption">It runs the project's tests in that machine. Nothing is installed on your computer.</p>
+          <div class="step-art">
+            <div class="art-build">
+              <div>keg_machine_run npm ci &amp;&amp; npm test</div>
+              <div class="indent"># tests 143</div>
+              <div class="indent ready"># pass 102</div>
+              <div class="indent"># fail 0</div>
+              <div class="indent"># skipped 41</div>
+              <div class="indent">exit status: 0</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Deploy to try -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--amber);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            </svg>
+          </div>
+          <h3 class="step-title">Propose</h3>
+          <p class="step-caption">It proposes the release to local, on your own machine. It holds a database, so it waits for you.</p>
+          <div class="step-art">
+            <div class="art-build">
+              <div>keg_up env=local</div>
+              <div class="indent">change set 10: supportdesk -&gt; local</div>
+              <div class="indent">image: 8ab6e718c384 -&gt; a0d42505ed3b</div>
+              <div class="indent ready">ok image  ok realtime</div>
+              <div class="indent warn">proposed by an agent and needs secrets or a database, so it waits for a person</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Approve -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--red);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </div>
+          <h3 class="step-title">Approve</h3>
+          <p class="step-caption">You read the change and approve it, in the app, the console or a terminal. An agent cannot.</p>
+          <div class="step-art">
+            <div class="art-build">
+              <div>keg approve 10 --env local</div>
+              <div class="indent">change set 10: supportdesk -&gt; local</div>
+              <div class="indent ready">[applied]</div>
+              <div class="indent">release 10 (keg.local/supportdesk:a0d42505ed3b)</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Try, then release -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--blue);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2L11 13"></path>
+              <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
+            </svg>
+          </div>
+          <h3 class="step-title">Try, then release</h3>
+          <p class="step-caption">It runs in local for you to try. The next proposal waits for you too, wherever a person approves.</p>
+          <div class="step-art">
+            <div class="art-build">
+              <div>keg services --env local</div>
+              <div class="indent ready">supportdesk  release 10  running, at localhost:3000</div>
+              <div>keg_up env=staging</div>
+              <div class="indent">change set 11: supportdesk -&gt; staging</div>
+              <div class="indent warn">waiting for a person</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Agents: build, ship and host -->
+    <section class="agents-section" id="agents">
+      <h2 class="section-heading">Build, ship and host <em>anything.</em></h2>
+      <p class="section-lede">Keg is what a coding agent stands on: a machine to build in, a way to ship that a person decides, and somewhere for it to run. On your Mac, your own server, or Keg Cloud. Cheaply, and quickly.</p>
+
+      <div class="agent-rows">
+        <div class="agent-row">
+          <div class="agent-text">
+            <h3 class="agent-title">Connect your agent</h3>
+            <p class="agent-body">Claude Code, Codex or Pi, with one command. The agent reaches Keg through its tools, over the Model Context Protocol, and the Keg skill tells it how to use them.</p>
+            <pre class="agent-cmd">keg agents --connect claude</pre>
+            <a class="feature-link" href="https://docs.runkeg.com/coding-agents">Coding agents, in the docs</a>
+          </div>
+          <figure class="agent-shot">
+            <img src="screenshots/agent-connect.webp" width="1440" height="900" alt="Keg's console, Coding agents: the command that connects Claude Code, Codex and Pi, and the one that installs the Keg skill for each." loading="lazy">
+          </figure>
         </div>
-        <p class="release">Keg 0.15.19 · 6 December 2026 · <a href="https://github.com/rahult/keg/releases/tag/v0.15.19">What is new</a></p>
-      </div>
-    </div>
-  </div>
 
-<img class="shot" src="screenshots/containers.png" width="1320" height="860" alt="Containers running in the Keg app for Mac">
-</div>
+        <div class="agent-row">
+          <div class="agent-text">
+            <h3 class="agent-title">It builds in a machine of its own</h3>
+            <p class="agent-body">The agent makes a Linux machine for the project's folder, installs and tests there, and keeps your computer as it was. It can make machines only in the folders you give agents.</p>
+            <p class="agent-note">Experimental: a database, a cache and storage beside its workspace in one call. Postgres or SQLite, a Redis-compatible cache, NATS, an S3-compatible store, and sign-in.</p>
+          </div>
+          <figure class="agent-shot">
+            <img src="screenshots/agent-machine.webp" width="1440" height="900" alt="Keg's console, Machines: a machine called supportdesk, made by an agent from node:22, running." loading="lazy">
+          </figure>
+        </div>
 
-<section class="band" id="run">
-  <div class="wrap">
-    <div class="split">
-      <div class="stack">
-        <h2>The containers you already have, without the wait</h2>
-        <p class="lead">Keg is a container runtime of its own. It pulls, builds and runs the same images, runs your Compose files, and answers Docker's API, so <code>docker</code>, your editor and your test libraries carry on as they are.</p>
-        <p class="soft">On a Mac everything shares one small Linux machine that starts in about a second and sleeps when nothing is running. On Linux, Keg runs directly.</p>
-<pre class="cmd" tabindex="0"><span class="c"># point docker at Keg, once</span>
-keg docker use
-docker compose up -d
+        <div class="agent-row">
+          <div class="agent-text">
+            <h3 class="agent-title">It ships, and you decide</h3>
+            <p class="agent-body">An agent proposes a release and cannot approve one. Each change set says what would change and which checks passed, and waits for you wherever an agent's release should: an app with a database, an environment that asks a person.</p>
+          </div>
+          <figure class="agent-shot">
+            <img src="screenshots/agent-change.webp" width="1440" height="900" alt="Keg's console: a change set proposed by an agent, waiting for approval, with what would change and its checks." loading="lazy">
+          </figure>
+        </div>
 
-<span class="c"># or use Keg's own command</span>
-keg run --name web -p 8080:80 nginx:1.27
-<span class="o">http://web.keg.localhost</span></pre>
+        <div class="agent-row">
+          <div class="agent-text">
+            <h3 class="agent-title">It runs where you choose</h3>
+            <p class="agent-body">On your Mac, on a Linux server you own, or on Keg Cloud when you have none, from $16 a month. Each environment says how changes reach it: by themselves once their checks pass, or when a person approves each one. A server with another processor builds the release itself.</p>
+            <a class="feature-link" href="keg-cloud.html">Keg Cloud</a>
+          </div>
+          <figure class="agent-shot">
+            <img src="screenshots/agent-environments.webp" width="1440" height="900" alt="Keg's console, Environments: local applies automatically once checks pass; production and staging wait for a person; two environments on other nodes." loading="lazy">
+          </figure>
+        </div>
       </div>
-      <table class="fast">
-        <caption>The same <code>docker</code> client talking to each engine on the same Apple silicon Mac, both warm. Medians. Docker is 29.2 on Colima. <a href="https://docs.runkeg.com/reference#how-fast">How it was measured</a></caption>
-        <thead><tr><th scope="col">Time taken</th><th scope="col">Docker</th><th scope="col">Keg</th><th scope="col" class="x">Faster by</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Run a container to its end</th><td class="d">174 ms</td><td class="k">21 ms</td><td class="x">8 times</td></tr>
-          <tr><th scope="row">Start one in the background</th><td class="d">94 ms</td><td class="k">13 ms</td><td class="x">7 times</td></tr>
-          <tr><th scope="row">Stop and remove it</th><td class="d">92 ms</td><td class="k">11 ms</td><td class="x">8 times</td></tr>
-          <tr><th scope="row">Run a command in one</th><td class="d">29 ms</td><td class="k">12 ms</td><td class="x">2.4 times</td></tr>
-          <tr><th scope="row">Compose down</th><td class="d">370 ms</td><td class="k">135 ms</td><td class="x">2.7 times</td></tr>
-          <tr><th scope="row">Build, nothing cached</th><td class="d">1.8 s</td><td class="k">1.0 s</td><td class="x">1.9 times</td></tr>
-          <tr><th scope="row">Compose up, Postgres healthy</th><td class="d">1.9 s</td><td class="k">1.9 s</td><td class="x">the same</td></tr>
-        </tbody>
-      </table>
-    </div>
 
-    <div class="screens">
-      <div class="tabs" role="tablist" aria-label="Screens of Keg">
-      <button role="tab" id="t0" aria-controls="screen" aria-selected="true" data-src="screenshots/console-logs.png" data-alt="A worker container's output in the Keg console, with warnings highlighted" data-says="Every line a container prints, searched, filtered by level and kept to download.">Output</button>
-      <button role="tab" id="t1" aria-controls="screen" aria-selected="false" tabindex=-1 data-src="screenshots/console-files.png" data-alt="The files of a running web container, listed in the Keg console" data-says="Look through a running container's files from outside it, and download what you need.">Files</button>
-      <button role="tab" id="t2" aria-controls="screen" aria-selected="false" tabindex=-1 data-src="screenshots/console-compose.png" data-alt="A Compose file open for editing in the Keg console" data-says="Change a Compose file in the browser and apply it. Keg starts again only what changed.">Compose</button>
-      <button role="tab" id="t3" aria-controls="screen" aria-selected="false" tabindex=-1 data-src="screenshots/console-images.png" data-alt="The list of images in the Keg console, with sizes and what uses each" data-says="Every image: its size, what uses it, and which ones nothing needs any more.">Images</button>
-      <button role="tab" id="t4" aria-controls="screen" aria-selected="false" tabindex=-1 data-src="screenshots/console-scan.png" data-alt="A vulnerability check of an nginx image, listing advisories by package" data-says="Check an image's Alpine, Debian or Ubuntu packages against the open vulnerability database. Only package names and versions are sent.">Security</button>
-      <button role="tab" id="t5" aria-controls="screen" aria-selected="false" tabindex=-1 data-src="screenshots/console-goto.png" data-alt="The Keg console's command palette, finding a container by name" data-says="Press Command-K, type a few letters, and go to any container, image or page.">Go to</button>
-      </div>
-      <div class="screen" id="screen" role="tabpanel" aria-labelledby="t0">
-        <img src="screenshots/console-logs.png" alt="A worker container's output in the Keg console, with warnings highlighted" width="2640" height="1720" loading="lazy">
-        <p class="soft">Every line a container prints, searched, filtered by level and kept to download.</p>
-      </div>
-    </div>
-  </div>
-</section>
+      <ul class="agent-facts">
+        <li><strong>Free to use.</strong> No account, no telemetry. Keg Cloud only if you want a server.</li>
+        <li><strong>About 10 seconds</strong> for supportdesk's <code>keg up</code> to local, in the run above, on a Mac.</li>
+        <li><strong>About 6 minutes</strong> for Claude Code to build saved replies, test them and propose the release.</li>
+      </ul>
+    </section>
 
-<section class="band" id="agents">
-  <div class="wrap">
-    <div class="split">
-      <div class="stack">
-        <h2>Hand an agent the work. Keep the decision.</h2>
-        <p class="lead">Write a brief. Agents take it through build, test and ship, on a branch and in a Linux machine of its own, and your folder stays as it is.</p>
-        <p class="soft">Each stage keeps what it found. Then the work stops and waits. Approve it and it is merged and deployed. Send it back with a note and it is built again. Or reject it, and nothing is merged.</p>
-<pre class="cmd" tabindex="0">keg work new --title "Add a version route" \
-  --brief "GET /version answers the release number."
-keg needs            <span class="c"># what waits for you</span>
-keg gate approve 1</pre>
-      </div>
-      <div class="record">
-        <header><h3>Add a version route</h3><p class="soft">An example of what a piece of work keeps</p></header>
-        <ol>
-          <li><b>Build</b><div>Added GET /version, with a test<span>One commit, on a branch of its own</span></div></li>
-          <li><b>Test</b><div>5 passed, 0 failed<span>The full output is kept with it</span></div></li>
-          <li><b>Ship</b><div>Release 2 runs in local<span>Open it and try it before you decide</span></div></li>
-          <li class="gate"><b>You</b><div>Approve, send back or reject<span>Read the diff first. An agent cannot answer this.</span></div></li>
-        </ol>
-      </div>
-    </div>
+    <!-- Any app -->
+    <section class="anyapp-section" id="any-app">
+      <h2 class="section-heading">Any app.</h2>
+      <p class="section-lede">Each project says what it is in a <code>keg.yaml</code>. These three went through <code>keg up</code> on the same node: the same file, the same flow.</p>
+      <div class="yaml-panel">
+        <div class="yaml-left">
+          <h3 class="yaml-title">keg.yaml</h3>
+          <pre class="yaml-code">app: supportdesk
+service: supportdesk
+build: .
+run: { port: 3000, health: /healthz }
+uses: [data, identity, events, jobs,
+       realtime, model, agents]
+checks:
+  - { name: unit, run: "npm ci &amp;&amp; npm test" }
+  - { name: e2e, run: "npm run test:db",
+      db: true }</pre>
+        </div>
 
-    <div class="may">
-      <div>
-        <h3>An agent can</h3>
-        <ul>
-          <li>Run code, and make machines of its own to work in</li>
-          <li>Build images, and deploy where you let changes apply by themselves</li>
-          <li>Propose a release or a rollback anywhere else</li>
-          <li>Start the databases and queues an app needs</li>
+        <div class="app-cards" id="app-cards">
+          <div class="app-card">
+            <div class="app-card-top">
+              <div class="app-card-info">
+                <div class="app-circle" style="background: var(--green);">S</div>
+                <div>
+                  <h4 class="app-name">supportdesk</h4>
+                  <p class="app-meta">node · port 3000 · data, identity, realtime</p>
+                </div>
+              </div>
+            </div>
+            <div class="app-strips">
+              <div class="app-strip">checks: unit, e2e</div>
+            </div>
+          </div>
+
+          <div class="app-card">
+            <div class="app-card-top">
+              <div class="app-card-info">
+                <div class="app-circle" style="background: var(--red);">S</div>
+                <div>
+                  <h4 class="app-name">stockroom</h4>
+                  <p class="app-meta">go · port 8110 · data, identity, events</p>
+                </div>
+              </div>
+            </div>
+            <div class="app-strips">
+              <div class="app-strip">checks: web, e2e</div>
+            </div>
+          </div>
+
+          <div class="app-card">
+            <div class="app-card-top">
+              <div class="app-card-info">
+                <div class="app-circle" style="background: var(--blue);">S</div>
+                <div>
+                  <h4 class="app-name">storefront</h4>
+                  <p class="app-meta">node · port 8081 · a plain service</p>
+                </div>
+              </div>
+            </div>
+            <div class="app-strips">
+              <div class="app-strip">checks: unit</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- New lately -->
+    <section class="new-section" id="new">
+      <h2 class="section-heading">New this week.</h2>
+      <ul class="new-list">
+        <li><strong>A person's releases apply, an agent's wait.</strong> A third environment policy, <code>person</code>.</li>
+        <li><strong>Releases build where they run.</strong> When a server's processor is not your Mac's, Keg sends the folder and the server builds it.</li>
+        <li><strong>Parts beside a workspace</strong> (experimental): Postgres, SQLite, a cache, NATS, S3 storage and sign-in, alone or as a stack in one call.</li>
+        <li><strong>Evals</strong> (experimental): a project's own evaluation suite, run in a workspace, its results kept for each commit.</li>
+        <li><strong><code>keg data dump</code> and <code>restore</code></strong>: a service's database to a file and back.</li>
+        <li><strong>Every migration has a deadline</strong>, 15 minutes unless you say, so one that never ends holds up nothing else.</li>
+      </ul>
+      <a class="feature-link" href="https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md">Every change, in the changelog</a>
+    </section>
+
+    <!-- Rest of Keg -->
+    <section class="rest-section" id="rest">
+      <h2 class="section-heading">Then the rest of Keg, if you want <em>more</em></h2>
+      <div class="rest-split">
+        <ul class="feature-list" id="containers">
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--blue);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </span>
+            <span><a href="https://docs.runkeg.com/">Run any container on your machine</a></span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--green);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </span>
+            <span><a href="https://docs.runkeg.com/">Compose files, Docker's API, no Docker underneath</a></span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--amber);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+              </svg>
+            </span>
+            <span>Build images from a Dockerfile</span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--blue);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+              </svg>
+            </span>
+            <span><a href="https://docs.runkeg.com/coding-agents">Release to a server you own</a></span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--green);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </span>
+            <span><a href="keg-cloud.html">Keg Cloud, a server when you have none</a></span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--amber);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+            </span>
+            <span>A terminal in every container</span>
+          </li>
+          <li class="feature-item">
+            <span class="feature-icon" style="color: var(--blue);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+              </svg>
+            </span>
+            <span><a href="https://docs.runkeg.com/self-host">Open source apps, one press each</a></span>
+          </li>
         </ul>
+
+        <div class="product-panel-wrap clearfix">
+          <figure class="product-panel product-shot" id="product-panel">
+            <img src="screenshots/builder-home.webp" width="1440" height="900" alt="Keg's console, Home in Builder: a change waiting for approval, four services running in local with their addresses, an app, and the latest changes." loading="lazy">
+          </figure>
+          <a href="https://docs.runkeg.com/" class="see-more-link">See what it does <span class="see-more-arrow">→</span></a>
+        </div>
       </div>
+    </section>
+  </main>
+
+
+  <footer class="col footer">
+    <hr class="footer-rule" />
+    <div class="footer-top">
+      <p class="footer-version release-line" id="install">Keg 0.15.19 · 6 December 2026 · <a href="https://github.com/rahult/keg/releases/tag/v0.15.19">What is new</a></p>
       <div>
-        <h3>An agent can't</h3>
-        <ul>
-          <li>Approve a change or answer a gate</li>
-          <li>Use folders you didn't give to agents</li>
-          <li>Read an environment's secrets or the node's keys</li>
-          <li>Go round the limits, which Keg's daemon keeps</li>
-        </ul>
+        <div class="footer-actions">
+          <a href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg" class="btn-mac">Download for Mac</a>
+          <a href="https://docs.runkeg.com/#install" class="btn-linux">Install on Linux</a>
+        </div>
+        <p class="footer-closing">Free to use. No account, no telemetry.</p>
       </div>
     </div>
+    <p class="footer-wordmark" aria-hidden="true">Keg.</p>
+    <p class="footer-legal">Copyright © 2026 Rahul Trikha. Free to use under the <a href="https://github.com/rahult/keg/blob/main/LICENSE.md">Keg License</a>.</p>
+  </footer>
 
-    <div class="trio">
-      <div>
-        <h3>The agent in your terminal</h3>
-        <p class="soft">Connect Claude Code, Codex or Pi. What it installs goes in a machine on Keg, and not on your computer.</p>
-        <pre class="cmd" tabindex="0">keg agents --connect claude</pre>
-      </div>
-      <div>
-        <h3>The chat app you pay for</h3>
-        <p class="soft">Add your server to Claude, ChatGPT or Grok as a connector, and it can write and run code in a workspace there. You let each app in by the code it shows. <a href="https://docs.runkeg.com/workspaces">Set up workspaces</a></p>
-        <pre class="cmd" tabindex="0">keg access open</pre>
-      </div>
-      <div>
-        <h3>A quick try</h3>
-        <p class="soft">Run a few lines in a container made for them and removed after. It can read the folder it starts in and can't change it.</p>
-        <pre class="cmd" tabindex="0">keg sandbox python -- \
-  python -c "print(6 * 7)"</pre>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="band" id="ship">
-  <div class="wrap split">
-    <div class="stack">
-      <h2>From your Mac to a server you own</h2>
-      <p class="lead">Put Keg on a Linux server and your Mac can send releases to it. Between machines with the same processor, what arrives is the image you tested, never a rebuild.</p>
-      <p class="soft">A new release starts beside the old one and takes over only after its health check passes. If it fails, the old one carries on. The release before is one command away.</p>
-      <p class="soft">If the server has a different processor, Keg sends the folder and the server builds it there.</p>
-      <p><a href="https://docs.runkeg.com/#deploy-and-approve">Deploy something, step by step</a></p>
-    </div>
-<pre class="cmd" tabindex="0"><span class="c"># on the server</span>
-keg env add production            <span class="c"># waits for a person</span>
-keg node invite laptop            <span class="c"># prints an invitation</span>
-
-<span class="c"># on your Mac</span>
-keg node add server https://server.example:7340 \
-  --invitation @invite.txt
-keg env add production --node server
-
-keg up                            <span class="c"># build it and run it here</span>
-keg promote storefront --from local --to production
-<span class="o">waiting for a person</span>
-
-keg approve 1 --env production    <span class="c"># or Approve in the app</span>
-keg rollback storefront --env production</pre>
-  </div>
-  <div class="wrap">
-  <section class="line" id="approve" aria-label="Try approving a release">
-    <div class="keg here">
-      <svg viewBox="0 0 220 262" aria-hidden="true">
-        <clipPath id="c1"><path d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/></clipPath>
-        <path class="inside" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/>
-        <g clip-path="url(#c1)"><g class="beer"><rect x="0" y="66" width="220" height="200"/><path d="M0 52h220v16c-18 12-37-4-55 3s-36 8-55 0-37-6-55 1-37 6-55-3z"/></g></g>
-        <path class="face" d="M72 118l34 26-34 26M118 178h36"/>
-        <ellipse class="shell" cx="110" cy="30" rx="80" ry="22"/>
-        <path class="shell" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202"/>
-      </svg>
-      <p><b>Your Mac</b>storefront, release 5</p>
-    </div>
-    <div class="pipe before" aria-hidden="true"></div>
-    <div class="ask" id="ask">
-      <div aria-live="polite">
-        <p class="state" id="state">Waiting for you</p>
-        <h3 id="what">Release 5 of storefront, to production</h3>
-        <ul id="why">
-          <li>The image check passed.</li>
-          <li>Nothing changes in production until a person approves.</li>
-        </ul>
-      </div>
-      <div class="actions">
-        <button class="btn" id="yes" type="button">Approve and deploy</button>
-        <button class="btn plain" id="no" type="button">Reject</button>
-        <button class="btn plain" id="again" type="button" hidden>Start again</button>
-      </div>
-    </div>
-    <div class="pipe after" aria-hidden="true"></div>
-    <div class="keg there">
-      <svg viewBox="0 0 220 262" aria-hidden="true">
-        <clipPath id="c2"><path d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/></clipPath>
-        <path class="inside" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202z"/>
-        <g clip-path="url(#c2)"><g class="beer"><rect x="0" y="66" width="220" height="200"/><path d="M0 52h220v16c-18 12-37-4-55 3s-36 8-55 0-37-6-55 1-37 6-55-3z"/></g></g>
-        <path class="face" d="M72 118l34 26-34 26M118 178h36"/>
-        <ellipse class="shell" cx="110" cy="30" rx="80" ry="22"/>
-        <path class="shell" d="M30 30C0 100 0 166 30 232c34 28 126 28 160 0 30-66 30-132 0-202"/>
-      </svg>
-      <p><b>Your server</b><span id="there">nothing released yet</span></p>
-    </div>
-  </section>
-  </div>
-</section>
-
-<section class="band" id="cloud">
-  <div class="wrap split">
-    <div class="stack">
-      <h2>No server? Keg Cloud runs one for you.</h2>
-      <p class="lead">An instance is a Linux machine of its own with Keg already on it. Deploy to it with the command you use at home, and give a service a public HTTPS address. Or connect Claude Code or Codex and <a href="keg-cloud.html#agents">tell it what to build there</a>.</p>
-      <p class="note"><b>Early access.</b> Anyone can sign in, see their computers in one place and invite a team. Making instances is being turned on one account at a time. <a href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">Request early access</a></p>
-      <div class="actions">
-        <a class="btn" href="keg-cloud.html">See what Keg Cloud does</a>
-        <a class="btn plain" href="https://cloud.runkeg.com/">Sign in</a>
-      </div>
-      <p class="soft">Keg never needs an account. This is for when you want one.</p>
-    </div>
-<pre class="cmd" tabindex="0"><span class="c"># sign in, or make an account</span>
-keg account login
-
-<span class="c"># a machine of your own, called shop</span>
-keg cloud new shop
-
-<span class="c"># from your project's folder, with</span>
-<span class="c"># public: true in its keg.yaml</span>
-keg up --env shop
-<span class="o">https://storefront.shop.runkeg.dev</span></pre>
-  </div>
-</section>
-
-<section class="band" id="self-host">
-  <div class="wrap">
-    <div class="head">
-      <h2>Open source apps, one press each</h2>
-      <p class="lead">Pick one from the list and Keg installs it on your own node, with its data in volumes you keep. Add a registry for more, or write a recipe: it is a Compose file with a few lines on top. <a href="https://docs.runkeg.com/self-host">Self-hosting apps</a></p>
-    </div>
-    <ul class="apps">
-      <li><b>Vaultwarden</b>A password server for Bitwarden's apps.</li>
-      <li><b>Actual Budget</b>A budget you keep yourself, envelope by envelope.</li>
-      <li><b>AFFiNE</b>Documents, whiteboards and databases in one place.</li>
-      <li><b>Memos</b>Quick notes in a timeline that is yours alone.</li>
-      <li><b>Excalidraw</b>A whiteboard that looks drawn by hand.</li>
-      <li><b>Uptime Kuma</b>Tells you when a site stops answering.</li>
-      <li><b>Super Productivity</b>A to-do list and time tracker.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band" id="more">
-  <div class="wrap">
-    <div class="head"><h2>Also in the keg</h2></div>
-    <dl class="more">
-      <div><dt>Names, not ports</dt><dd>A container called web opens at <code>web.keg.localhost</code>, over HTTPS too.</dd></div>
-      <div><dt>Linux machines</dt><dd>A Linux system to work in, kept until you remove it, with your folders at the same paths.</dd></div>
-      <div><dt>Kubernetes</dt><dd><code>keg k8s start</code> runs one node of k3s. <a href="https://docs.runkeg.com/kubernetes">Kubernetes on Keg</a></dd></div>
-      <div><dt>The vault</dt><dd>Set a password or key once, and grant it to one service in one environment. <a href="https://docs.runkeg.com/vault">The vault</a></dd></div>
-      <div><dt>Share what is on your Mac</dt><dd><code>keg share web --via server</code> opens it at an HTTPS name on a server you run. Anyone who knows the name can open it.</dd></div>
-      <div><dt>Apps with a database</dt><dd>An app gets its own database in each environment, with sign-in, organizations, events, jobs and realtime.</dd></div>
-      <div><dt>An assistant</dt><dd>Ask about what runs on the node. It reads and proposes; you decide. <a href="https://docs.runkeg.com/assistant">The assistant</a></dd></div>
-      <div><dt>Events</dt><dd>A log of every change the node makes, to read or to build on. <a href="https://docs.runkeg.com/protocol">The events protocol</a></dd></div>
-      <div><dt>Services of your own</dt><dd>Add to Keg itself with a service that holds only what you allowed it. <a href="https://docs.runkeg.com/write-a-service">Write a service</a></dd></div>
-      <div><dt>Bring what you have</dt><dd><code>keg migrate</code> copies images and named volumes from Docker Desktop, OrbStack or Colima, and changes nothing there.</dd></div>
-      <div><dt>Your language</dt><dd>The Mac app is in 38 languages, with its accent and text size yours to set.</dd></div>
-      <div><dt>Any browser</dt><dd><code>keg ui</code> opens the same node in a browser, on Linux, Windows or a Mac.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="band" id="install">
-  <div class="wrap">
-    <div class="head">
-      <h2>Free to use. No account, no telemetry.</h2>
-      <p class="lead">There will always be a free version.</p>
-    </div>
-    <div class="ways">
-      <div>
-        <h3>Mac</h3>
-        <p>Apple silicon, macOS 15 or later. The app has the <code>keg</code> command and the Linux machine inside it, and updates itself.</p>
-        <a class="btn" href="https://github.com/rahult/keg/releases/latest/download/Keg.dmg">Download for Mac</a>
-        <p>Or with Homebrew:</p>
-        <pre class="cmd" tabindex="0">brew tap rahult/keg https://github.com/rahult/keg
-brew install --cask rahult/keg/keg</pre>
-      </div>
-      <div>
-        <h3>Linux</h3>
-        <p>x86_64 and aarch64, with cgroup v2 and root. Unpack the archive, put its programs on your path and start <code>kegd</code>.</p>
-        <a class="btn plain" href="https://github.com/rahult/keg/releases/latest">Get the Linux archive</a>
-        <p><a href="https://docs.runkeg.com/#install">Linux steps, with a systemd unit</a></p>
-      </div>
-      <div>
-        <h3>Windows</h3>
-        <p>Keg runs in WSL2, which is Linux, so it installs the same way. There is no Windows app: <code>keg ui</code> opens the console in your Windows browser.</p>
-        <p><a href="https://docs.runkeg.com/#install">Windows steps</a></p>
-      </div>
-    </div>
-  </div>
-</section></main>
-
-<footer class="page-end"><div class="foot wrap">
-  <div>
-    <p>Keg 0.15.19 · 6 December 2026</p>
-    <p class="soft">Copyright © 2026 Rahul Trikha. Free to use under the <a href="https://github.com/rahult/keg/blob/main/LICENSE.md">Keg License</a>.</p>
-  </div>
-  <nav aria-label="More">
-    <a href="https://docs.runkeg.com/">Docs</a>
-    <a href="https://docs.runkeg.com/changelog">Changelog</a>
-    <a href="https://github.com/rahult/keg/releases">Releases</a>
-    <a href="https://cloud.runkeg.com/">Sign in to Keg Cloud</a>
-    <a href="https://github.com/rahult/keg/issues">Report a problem</a>
-  </nav>
-</div></footer>
-
-<script>
-// The release to approve: approve it, reject it, start again.
-(() => {
-  const $ = (id) => document.getElementById(id), line = $("approve");
-  const say = (state, what, lines, there) => {
-    $("state").textContent = state; $("what").textContent = what; $("there").textContent = there;
-    $("why").replaceChildren(...lines.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
-  };
-  const first = ["Waiting for you", $("what").textContent, [...$("why").children].map((li) => li.textContent), $("there").textContent];
-  const settle = (cls) => {
-    line.classList.remove("out", "no"); if (cls) line.classList.add(cls);
-    $("yes").hidden = $("no").hidden = !!cls; $("again").hidden = !cls;
-    (cls ? $("again") : $("yes")).focus({ preventScroll: true });
-  };
-  $("yes").onclick = () => { say("Applied", "Release 5 is running in production", ["It passed its health check, then took the traffic.", "In Keg, these are the same two buttons."], "storefront, release 5"); settle("out"); };
-  $("no").onclick = () => { say("Rejected", "Nothing changed in production", ["Release 5 still runs on your Mac.", "Fix it and propose the next one."], first[3]); settle("no"); };
-  $("again").onclick = () => { say(...first); settle(""); };
-})();
-
-// The screens: tabs, with the arrow keys too.
-(() => {
-  const tabs = [...document.querySelectorAll("[role=tab]")], panel = document.getElementById("screen");
-  const img = panel.querySelector("img"), says = panel.querySelector("p");
-  const pick = (tab) => {
-    for (const one of tabs) { one.setAttribute("aria-selected", one === tab); one.tabIndex = one === tab ? 0 : -1; }
-    img.src = tab.dataset.src; img.alt = tab.dataset.alt; says.textContent = tab.dataset.says;
-    panel.setAttribute("aria-labelledby", tab.id);
-  };
-  tabs.forEach((tab, i) => {
-    tab.onclick = () => pick(tab);
-    tab.onkeydown = (event) => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
-      if (to === undefined) return;
-      event.preventDefault();
-      const next = tabs[(to + tabs.length) % tabs.length]; next.focus(); pick(next);
-    };
-  });
-})();
-</script>
 </body>
 </html>
