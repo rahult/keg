@@ -3,42 +3,48 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.20</title>
-            <pubDate>Mon, 07 Dec 2026 09:58:18 +1100</pubDate>
+            <title>0.15.21</title>
+            <pubDate>Tue, 08 Dec 2026 02:05:05 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>55</sparkle:version>
-            <sparkle:shortVersionString>0.15.20</sparkle:shortVersionString>
+            <sparkle:version>56</sparkle:version>
+            <sparkle:shortVersionString>0.15.21</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.20 lets an app built in a workspace on a default stack be released with everything it was built on. It adds metrics and evaluation results to what you can read with SQL, and fixes workspaces on a Mac, which 0.15.19 broke, and two problems in its experimental features.
-
-## Experimental
-
-All of this is off until you turn it on (`keg settings experimental on NAME`). Nothing graduated in this release.
-
-- **NATS, S3 and a cache beside a release (`parts`).** `needs: { nats: true }`, `needs: { s3: true }` and `needs: { cache: true }` in `keg.yaml` give a released service the same variables the workspace parts give (`NATS_URL`, `AWS_*`, `REDIS_URL`). Each runs as a companion: a container of its own for each environment and service, with its own password, reached by that service alone. Its data is kept in the node's one total for data until a person removes it. `propose` asks for these lines where the workspace has the parts, and tells the agent what its release has beside it.
-- **Metrics (`parts`).** An app sends OpenTelemetry metrics the way it sends traces and logs. Each data point is a row of a new view, `metrics`, read with the same SQL. A workspace with `otel` is now told to send them. A released service is told not to yet; one that sets `OTEL_METRICS_EXPORTER=otlp` itself has its metrics kept. `keg telemetry metrics` reads them.
-- **Evaluation results read with SQL (`evals` and `parts`).** Where a workspace has `otel`, each run of its suite is also written as rows of a new view, `evals`, a case a row. An agent can ask which cases newly fail since a commit. The rows count against the workspace's daily telemetry allowance.
-
-## Changed
-
-- **Keg Cloud: a new instance's space for data is sized to its disk.** A quarter of the disk, at least 4 GB and at most 64 GB: 10 GB on the small plan, 20 GB on the medium and 40 GB on the large.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.21 is a security release. It closes a way for a container on the node's own network, running as root, to reach walled containers. On Linux the fix takes effect only after the root agent is restarted; see "After you update" below.
 
 ## Fixed
 
-- **On a Mac, a workspace can be made again.** In 0.15.19 `keg workspace new` failed on a Mac with "this node has no resize2fs", and so did a walled build and installing a service from outside. The Mac VM's image was missing a tool the node had come to need. Linux nodes were not affected.
-- **One tenant can no longer hold up telemetry for the whole node.** In 0.15.19 a small request holding millions of points that did not fit was written out and thrown away point by point, and could keep every other tenant's telemetry refused. Experimental (`parts`).
-- **A development database's backup before a migration is no longer refused when development's space is full.** Experimental (`parts`).
-- **The node's SQLite tool cannot fill the space backups share.** Each run now writes into a small filesystem of its own. A node whose agent is older than this release takes no backups until the agent is restarted. Experimental (`parts`).
-- **`keg data rm` no longer reports a failure when the removal went through.**
+- **Security: a container on the node's own network no longer reaches walled containers, even as root.** Walled containers are workspaces, their parts, companions and a check's services. The node's wall let through whatever the node's own user sent them, and a root container on the node's network passed as the node. That is a release with no port, no telemetry and no companion, a `keg run` with no port, and a sandbox given `--host-network`. Such a container could open connections to every companion's port and every workspace part's port. It still needed the password to log in. Now only connections the node itself makes, which carry the node's own mark, get through. No container can set that mark except a privileged one, and only a person starts those.
+- **A check reaches its own database and services at a port on the node's loopback.** `DATABASE_URL` and `KEG_SERVICE_<NAME>_URL` in a check's command now say `127.0.0.1`. The node passes a connection there on only when it comes from the check's own machine, and closes anything else at once. Before, a root container on the node's network could reach a check's Postgres at its own address, kept out by its password alone.
+- **The end of a long answer is no longer dropped at the wall.**
+- **`Scripts/remove-walls.sh` also removes the chain `KEG-WALLED-OUT`,** which it left behind.
+
+## After you update
+
+- **On a Mac** there is nothing to do: the update restarts Keg's VM, and the new wall is made as it starts.
+- **On Linux** an update leaves the root agent running, and the agent is what makes the wall. Until it starts again it keeps the old rule. Keg says the agent is older and refuses to make walled containers. Restart both with:
+
+  ```sh
+  sudo systemctl kill kegd
+  ```
+
+  This stops every running container. Keg's services and machines start again by themselves; other containers do not. The new agent then makes the wall anew.
+
+## Experimental
+
+Nothing new is experimental in this release and nothing graduated.
 
 ## Known limits
 
-- A release with no port runs on the node's network. If its process is root, it can open connections to a companion's port or a walled workspace part's port. It still needs the password to log in. A fix is being tested and is not in this release. Until then, leave `parts` off on a node that runs code you do not trust without a port.
+- If Keg restarts and the port its door for workspaces usually has is taken, a running workspace cannot reach the door until the workspace is stopped and started again.
+- A walled container that connects to a port of the walled gateway where nothing listens now waits for its time limit instead of being refused at once.
+- Something on the node's network that keeps opening connections to a check's loopback port can make that check fail. It cannot make a check pass, and it cannot read what the check sends.
+- If you allow a workspace a provider on one of the node's own addresses and that provider is down, another program on the node could listen there and answer in its place.
+- A privileged container, which only a person can start, can set the node's mark and so pass the wall.
 - Companion data is not backed up by the node yet.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.20/Keg-0.15.20.zip" length="42409304" type="application/octet-stream" sparkle:edSignature="DuK7yF4EIY5V2bFfdwnEa0ktQJr/j6ujiJ0Obl7PkhgST3ezizmL+hi0oVHKsK8mL+cNPQZ7GrM8nXSRf3VrAA=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.21/Keg-0.15.21.zip" length="42414776" type="application/octet-stream" sparkle:edSignature="6DBWpqs8B8+oLD3tqER42nWz23484agnxq/AwH1oqRMWPVGZ2gn2/94CBbHiCWeQWtvbzfpH+3wn5WByTFFlCg=="/>
         </item>
     </channel>
 </rss>

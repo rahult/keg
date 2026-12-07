@@ -2178,19 +2178,31 @@ workspace has `nats`, `s3` or `valkey`, and says which lines to add.
   container, but a person may run one `--privileged` through the
   Docker API. The password, which is each service's own, is the second
   lock.
-- **To be closed before `parts` graduates.** A release that publishes
-  no port, sends no telemetry and has no companion runs on the node's
-  network, as it has since long before companions. So does a `keg run`
-  with no port, and a sandbox given `--host-network`. Where its process
-  runs as root, the walled bridge's rule that lets the node in lets it
-  in too. Such a container can open connections to every companion's
-  port, as it can to a workspace's parts. It still needs the
-  companion's password, which is another service's, to log in. But it
-  reaches the code that runs before login, and can open connections
-  until the companion's own limit (64) is reached. One not running as
-  root is dropped by that rule. The full fix puts every release on the
-  bridge. That changes how released services run today, so it waits for
-  the owner.
+- A release that publishes no port, sends no telemetry and has no
+  companion runs on the node's network, as it has since long before
+  companions. So does a `keg run` with no port, and a sandbox given
+  `--host-network`. Keg gives containers no user namespace, so where
+  its process runs as root it is the node's user. The walled bridge's
+  wall does not let it through for that: what the node begins towards a
+  walled container gets through only with the node's own mark (`SO_MARK`
+  0x6b), and otherwise only answers to a connection a walled container
+  opened to an address and port it was allowed (a provider of a person's
+  own, say), from that address and port alone. Never unmarked from the
+  walled gateway or the node's own address on that bridge: everything of
+  Keg's that listens there (the walled door, parts' slots, the shared
+  front) is marked, so a program that took a slot's port while it was
+  free cannot answer a workspace as its part. Every
+  connection of the node's carries the mark, which takes `CAP_NET_ADMIN` (or, since
+  Linux 5.17, `CAP_NET_RAW`) to set. No container keeps either
+  capability. So such a container opens no
+  connection to a companion, to a workspace or to a workspace's parts,
+  whether at their own addresses or at the slots of the walled
+  gateway they are reached on. What is left: a container a person runs
+  `--privileged` on the node's network (`keg run --privileged`, or the
+  Docker API) keeps every capability and can set the mark, as any root
+  program on the node can. Such a container is the node, and only a
+  person starts one. A release on the node's network still reaches
+  whatever the node serves on its own addresses, as before.
 - A relay passes on at most 64 connections at once, its own: every
   relay a node can have (one for each of its 16 durable folders) fits
   within the node's total of 1,024, so one service's relays never take
