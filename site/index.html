@@ -68,18 +68,22 @@
       <p class="hero-subline release-line">Keg 0.15.22 · 8 December 2026 · <a href="https://github.com/rahult/keg/releases/tag/v0.15.22">What is new</a></p>
     </section>
 
-    <!-- The picture at the top: a real change set an agent proposed -->
-    <section class="film-section" aria-label="An agent's release, waiting for you">
-      <figure class="film-frame film-shot" id="film-frame">
-        <img src="screenshots/agent-change.webp" width="1440" height="900" alt="Keg's console: change 11, release 11 of supportdesk to staging, proposed by an agent and waiting for a person's approval, with Approve and deploy and Reject. Its two checks passed." loading="eager">
+    <!-- The film: one real run, cut down -->
+    <section class="film-section" aria-label="A film of one run">
+      <figure class="film-frame film-video" id="film-frame">
+        <video controls playsinline preload="none" poster="film/keg-agents-poster.webp" width="1920" height="1080">
+          <source src="film/keg-agents.webm" type="video/webm">
+          <source src="film/keg-agents.mp4" type="video/mp4">
+          <track kind="captions" src="film/keg-agents.vtt" srclang="en" label="English" default>
+        </video>
       </figure>
-      <p class="shot-caption">A release an agent proposed through Keg's tools, waiting for a person. A film of a whole run is on its way.</p>
+      <p class="shot-caption">One real run on Keg 0.15.22, cut to 70 seconds: Claude Code builds a feature and its release waits for a person; a workspace gets what it needs beside it; a folder ships to Keg Cloud. No sound; captions on.</p>
     </section>
 
     <!-- Story: six steps, from one real run -->
     <section class="story-section" id="story">
       <h2 class="section-heading">Give a coding agent a brief.</h2>
-      <p class="section-lede">One run, as it happened: Claude Code, connected to Keg, adding saved replies to supportdesk, a help desk app. About six minutes from the brief to a release waiting for a person.</p>
+      <p class="section-lede">The run in the film, step by step: Claude Code, connected to Keg, adding saved replies to supportdesk, a help desk app. Under five minutes from the brief to a tested release waiting for a person.</p>
       <div class="steps-grid">
         <!-- 1. Brief -->
         <article class="step-card">
@@ -105,15 +109,15 @@
             </svg>
           </div>
           <h3 class="step-title">Build</h3>
-          <p class="step-caption">It makes a machine for the project's folder and writes the change: a migration, routes, a page and two test files.</p>
+          <p class="step-caption">It reads the app, makes a machine for the project's folder, and writes the change: a migration, routes, a page and two test files.</p>
           <div class="step-art">
             <div class="art-build">
-              <div>keg_machine_create name=supportdesk image=node:22</div>
-              <div class="indent">supportdesk is running (node:22).</div>
+              <div>keg_machine_create name=supportdesk-replies image=node:22</div>
+              <div class="indent">supportdesk-replies is running (node:22).</div>
               <div>new  migrations/031_saved_replies.sql</div>
               <div>new  src/saved-replies.js</div>
-              <div>edit src/server.js, public/app.js</div>
-              <div>new  test/saved-replies.test.js</div>
+              <div>edit src/tickets.js, src/server.js, public/app.js</div>
+              <div>new  test/saved-replies.test.js, test/db/…</div>
             </div>
           </div>
         </article>
@@ -129,12 +133,12 @@
           <p class="step-caption">It runs the project's tests in that machine. Nothing is installed on your computer.</p>
           <div class="step-art">
             <div class="art-build">
-              <div>keg_machine_run npm ci &amp;&amp; npm test</div>
-              <div class="indent"># tests 143</div>
-              <div class="indent ready"># pass 102</div>
+              <div>keg_machine_run npm test</div>
+              <div class="indent"># tests 145</div>
+              <div class="indent ready"># pass 104</div>
               <div class="indent"># fail 0</div>
               <div class="indent"># skipped 41</div>
-              <div class="indent">exit status: 0</div>
+              <div class="indent">ok 1 - only agents and administrators keep and send saved replies</div>
             </div>
           </div>
         </article>
@@ -151,15 +155,38 @@
           <div class="step-art">
             <div class="art-build">
               <div>keg_up env=local</div>
-              <div class="indent">change set 10: supportdesk -&gt; local</div>
-              <div class="indent">image: 8ab6e718c384 -&gt; a0d42505ed3b</div>
+              <div class="indent">change set 18: supportdesk -&gt; local</div>
+              <div class="indent">image: a0d42505ed3b -&gt; 8cc7909753dc</div>
               <div class="indent ready">ok image  ok realtime</div>
               <div class="indent warn">proposed by an agent and needs secrets or a database, so it waits for a person</div>
             </div>
           </div>
         </article>
 
-        <!-- 5. Approve -->
+        <!-- 5. Check -->
+        <article class="step-card">
+          <div class="step-icon" style="color: var(--blue);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </div>
+          <h3 class="step-title">Check</h3>
+          <p class="step-caption">Unasked, it starts a throwaway Postgres beside its machine, tries the migration's access rules there, and removes it.</p>
+          <div class="step-art">
+            <div class="art-build">
+              <div>keg_backing_start image=postgres:16</div>
+              <div class="indent">supportdesk-replies-pg is started</div>
+              <div>keg_machine_run node .policy-check.tmp.js</div>
+              <div class="indent ready">exit status: 0</div>
+              <div>keg_backing_stop</div>
+              <div class="indent">supportdesk-replies-pg is stopped and removed</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Approve -->
         <article class="step-card">
           <div class="step-icon" style="color: var(--red);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -167,35 +194,14 @@
               <polyline points="9 12 11 14 15 10"></polyline>
             </svg>
           </div>
-          <h3 class="step-title">Approve</h3>
-          <p class="step-caption">You read the change and approve it, in the app, the console or a terminal. An agent cannot.</p>
+          <h3 class="step-title">You approve</h3>
+          <p class="step-caption">You read what would change and approve it, in the app, the console or a terminal. An agent cannot.</p>
           <div class="step-art">
             <div class="art-build">
-              <div>keg approve 10 --env local</div>
-              <div class="indent">change set 10: supportdesk -&gt; local</div>
-              <div class="indent ready">[applied]</div>
-              <div class="indent">release 10 (keg.local/supportdesk:a0d42505ed3b)</div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 6. Try, then release -->
-        <article class="step-card">
-          <div class="step-icon" style="color: var(--blue);">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 2L11 13"></path>
-              <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
-            </svg>
-          </div>
-          <h3 class="step-title">Try, then release</h3>
-          <p class="step-caption">It runs in local for you to try. The next proposal waits for you too, wherever a person approves.</p>
-          <div class="step-art">
-            <div class="art-build">
-              <div>keg services --env local</div>
-              <div class="indent ready">supportdesk  release 10  running, at localhost:3000</div>
-              <div>keg_up env=staging</div>
-              <div class="indent">change set 11: supportdesk -&gt; staging</div>
-              <div class="indent warn">waiting for a person</div>
+              <div>Change #18, release 18 of supportdesk to local</div>
+              <div class="indent ready">proposed, checks: 2 passed</div>
+              <div class="indent warn">approval: waiting for a person</div>
+              <div>Approve and deploy   Reject…</div>
             </div>
           </div>
         </article>
@@ -224,10 +230,10 @@
           <div class="agent-text">
             <h3 class="agent-title">It builds in a machine of its own</h3>
             <p class="agent-body">The agent makes a Linux machine for the project's folder, installs and tests there, and keeps your computer as it was. It can make machines only in the folders you give agents.</p>
-            <p class="agent-note">Experimental: a database, a cache and storage beside its workspace in one call. Postgres or SQLite, a Redis-compatible cache, NATS, an S3-compatible store, and sign-in.</p>
+            <p class="agent-note">Experimental: what a workspace needs beside it, in one command. <code>keg workspace part shop add web</code> gives it SQLite, an S3-compatible store and OpenTelemetry, as ordinary variables. Postgres, a cache, NATS and sign-in are there too.</p>
           </div>
           <figure class="agent-shot">
-            <img src="screenshots/agent-machine.webp" width="1440" height="900" alt="Keg's console, Machines: a machine called supportdesk, made by an agent from node:22, running." loading="lazy">
+            <img src="screenshots/agent-machine.webp" width="1440" height="900" alt="Keg's console, Machines: supportdesk-replies, made by an agent from node:22 sixteen minutes earlier, running beside three other machines." loading="lazy">
           </figure>
         </div>
 
@@ -237,26 +243,28 @@
             <p class="agent-body">An agent proposes a release and cannot approve one. Each change set says what would change and which checks passed, and waits for you wherever an agent's release should: an app with a database, an environment that asks a person.</p>
           </div>
           <figure class="agent-shot">
-            <img src="screenshots/agent-change.webp" width="1440" height="900" alt="Keg's console: a change set proposed by an agent, waiting for approval, with what would change and its checks." loading="lazy">
+            <img src="screenshots/agent-change.webp" width="1440" height="900" alt="Keg's console, change 18: release 18 of supportdesk to local, proposed by an agent, waiting for a person with Approve and deploy and Reject. Both checks passed." loading="lazy">
           </figure>
         </div>
 
         <div class="agent-row">
           <div class="agent-text">
             <h3 class="agent-title">It runs where you choose</h3>
-            <p class="agent-body">On your Mac, on a Linux server you own, or on Keg Cloud when you have none, from $16 a month. Each environment says how changes reach it: by themselves once their checks pass, or when a person approves each one. A server with another processor builds the release itself.</p>
+            <p class="agent-body">On your Mac, on a Linux server you own, or on Keg Cloud, which runs a server with Keg on it for you, in early access. Each environment says how changes reach it: by themselves once their checks pass, or when a person approves each one. A server with another processor builds the release itself.</p>
+            <pre class="agent-cmd">keg up --env armtest
+change set 2: storefront -&gt; armtest   [applied]</pre>
             <a class="feature-link" href="keg-cloud.html">Keg Cloud</a>
           </div>
           <figure class="agent-shot">
-            <img src="screenshots/agent-environments.webp" width="1440" height="900" alt="Keg's console, Environments: local applies automatically once checks pass; production and staging wait for a person; two environments on other nodes." loading="lazy">
+            <img src="screenshots/agent-environments.webp" width="1440" height="900" alt="Keg's console, Environments: local applies changes once their checks pass; production and staging wait for a person; armtest, a Keg Cloud instance, and livearm run on other nodes." loading="lazy">
           </figure>
         </div>
       </div>
 
       <ul class="agent-facts">
         <li><strong>Free to use.</strong> No account, no telemetry. Keg Cloud only if you want a server.</li>
-        <li><strong>About 10 seconds</strong> for supportdesk's <code>keg up</code> to local, in the run above, on a Mac.</li>
-        <li><strong>About 6 minutes</strong> for Claude Code to build saved replies, test them and propose the release.</li>
+        <li><strong>7 seconds</strong> for storefront's <code>keg up</code> from a Mac to armtest, a Keg Cloud instance, which built it and ran it.</li>
+        <li><strong>4 minutes 54 seconds</strong> for Claude Code to build saved replies, test them, propose the release and check its migration.</li>
       </ul>
     </section>
 
@@ -332,12 +340,12 @@ checks:
     <section class="new-section" id="new">
       <h2 class="section-heading">New this week.</h2>
       <ul class="new-list">
-        <li><strong>A person's releases apply, an agent's wait.</strong> A third environment policy, <code>person</code>.</li>
-        <li><strong>Releases build where they run.</strong> When a server's processor is not your Mac's, Keg sends the folder and the server builds it.</li>
-        <li><strong>Parts beside a workspace</strong> (experimental): Postgres, SQLite, a cache, NATS, S3 storage and sign-in, alone or as a stack in one call.</li>
-        <li><strong>Evals</strong> (experimental): a project's own evaluation suite, run in a workspace, its results kept for each commit.</li>
-        <li><strong><code>keg data dump</code> and <code>restore</code></strong>: a service's database to a file and back.</li>
-        <li><strong>Every migration has a deadline</strong>, 15 minutes unless you say, so one that never ends holds up nothing else.</li>
+        <li><strong>A stream, a store and a cache beside a release</strong> (experimental): <code>needs: { nats: true }</code>, <code>s3</code> or <code>cache</code> in keg.yaml, their data backed up by the node.</li>
+        <li><strong>Eight parts to a workspace</strong> (experimental), and a part reached through its app's preview: a browser you let in calls <code>rest</code> or <code>auth</code>.</li>
+        <li><strong>Telemetry you query with SQL</strong> (experimental): OpenTelemetry metrics beside traces and logs, and each eval run as rows of an <code>evals</code> view.</li>
+        <li><strong>A Keg Cloud instance sizes its space for data to its disk</strong> on its first start.</li>
+        <li><strong>A walled container stays walled</strong>, even from a container on the node's own network running as root.</li>
+        <li><strong>On a Mac, workspaces are made again</strong>, after 0.15.19 left them failing.</li>
       </ul>
       <a class="feature-link" href="https://docs.runkeg.com/changelog">Every change, in the changelog</a>
     </section>

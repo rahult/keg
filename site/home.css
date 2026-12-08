@@ -1448,7 +1448,24 @@ button {
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Screenshots in place of the film, until it is recorded */
+/* The film: a 16:9 video that waits to be pressed */
+.film-frame.film-video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  display: block;
+  background: #ffffff;
+}
+
+.film-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+/* Screenshots */
 .film-frame.film-shot {
   height: auto;
   margin: 0;
@@ -1765,3 +1782,17 @@ button {
 .feature-item a { color: inherit; }
 .feature-item a:hover { text-decoration: underline; }
 .release-line a { text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .film-frame.film-video { height: auto; }
+}
+
+/* On a phone a long command line scrolls in its own box instead of
+   widening its column past the screen. */
+@media (max-width: 800px) {
+  .agent-row,
+  .yaml-panel { grid-template-columns: minmax(0, 1fr); }
+  .agent-text,
+  .yaml-left { min-width: 0; }
+  .yaml-code { overflow-x: auto; }
+}

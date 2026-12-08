@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.500
+Give a coding agent a brief. Keg builds it, ships it and hosts it. Keg 0.15.22, from one real run.
+
+00:00:04.500 --> 00:00:18.000
+Claude Code, connected to Keg, takes the brief: staff keep saved replies and add one to a ticket in a click. It reads the app and makes a machine of its own.
+
+00:00:18.000 --> 00:00:32.000
+It writes the feature and its tests, runs them in that machine (145 tests, 104 pass, 0 fail), and proposes it. 4 minutes 54 seconds of work, shown in 24 seconds.
+
+00:00:32.000 --> 00:00:44.500
+In Keg's console the agent's change set 18 waits for a person: it needs a database, so a person approves it.
+
+00:00:44.500 --> 00:00:54.000
+A workspace, and what it needs beside it: SQLite, an S3 store and telemetry, added in one command. Parts are experimental.
+
+00:00:54.000 --> 00:01:05.500
+keg up sends a folder to armtest, a Keg Cloud instance. It builds there and runs, in 7 seconds.
+
+00:01:05.500 --> 00:01:10.500
+Free to use. On your Mac, your own server, or Keg Cloud. runkeg.com
