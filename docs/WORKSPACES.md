@@ -424,6 +424,17 @@ hold with every call approved.
   within twenty seconds, five registrations and five sign-in attempts for
   each address in ten minutes.
 
+## Known limits
+
+- On a server where Keg makes its walls with `nft` (because it has no
+  `iptables`), a firewall of another program that drops forwarded
+  traffic (firewalld, or Docker's own nftables rules) also drops what
+  walled containers send through the server: what a workspace or a part
+  was allowed, and the internet. Keg allows that traffic in its own
+  table, and an allow there cannot undo a drop in another table. Where
+  `iptables` is installed Keg uses it, and Docker's usual `FORWARD`
+  policy of DROP is then no trouble: Keg's allow is in that same chain.
+
 ## Git, a repository elsewhere, and its key
 
 An agent commits in its workspace with `git_commit` (and can run any
@@ -863,6 +874,108 @@ no redirect.
 `keg workspace previews` lists every preview and every browser let in;
 `keg workspace unpreview site 3000` closes one.
 
+### A part through its app's preview (experimental, `parts`)
+
+A page an app serves at its preview can call a part of the same
+workspace from the browser, at `/.keg-part/NAME/` under the preview's
+own address: the same origin, so no CORS, the browser let in once, and
+one preview still never answers another's pages.
+
+```
+keg workspace preview site 3000 --part rest
+```
+
+or `preview_open` with `"part": "rest"`. The page then asks
+`https://web--site.keg-previews.example.net/.keg-part/rest/notes`, which
+the node passes on to `rest` as `/notes`. Only a part whose file says
+`exposable = true` may be: today `rest` and `auth`, whose anonymous role
+has nothing until the app grants it something. Only Keg's own part files
+and yours (`keg part add`) say it; an agent adds none.
+
+Who may do what:
+
+- **On a private preview** an agent may attach a part. It lets no one
+  new in: only browsers you let in reach it, as they reach the app.
+- **On a public one**, attaching is yours: an agent's attaching is
+  refused, and you are told under Needs you what would be public. Making
+  a preview with a part public says the part is public with it, and you
+  name each part it has: `keg workspace publish site 3000 --parts rest,auth`.
+  The node refuses it if those are not the preview's parts at that
+  moment (one attached meanwhile is never made public unseen); the
+  console's dialog sends the parts it showed you.
+- **Letting a browser in** to a preview with a part says so, in what
+  waits for you (`keg access`, the console's card) and in what
+  `keg access approve` prints: that browser reaches the part too.
+- Anyone who may use the workspace may detach one:
+  `keg workspace unpreview site 3000 --part rest`, or `preview_close` with
+  `part`. It ends at once, and so does removing the part, stopping the
+  workspace (it is asleep, as the app is) or revoking whoever owns it.
+
+What the node does with each request at `/.keg-part/`:
+
+- **The prefix is the node's.** The workspace's server never hears a
+  path under it. A path any server could read as under it is taken only
+  as plainly written: a dot segment, an empty segment, an encoded dot,
+  slash or backslash, or a `;` is refused (400). A name that is not
+  attached is the node's 404.
+- **To the part:** no cookie at all, Keg's or the app's; `Authorization`
+  only as a `Bearer`; `apikey` as sent; where it came from as the node
+  says it (`X-Forwarded-Proto`, `-Host`, `-For`, and `X-Forwarded-Prefix:
+  /.keg-part/NAME`); none of the connection's own headers.
+- **Keys and tokens.** Refused (403) before the part hears anything:
+  a part's kept secret itself, wherever it is carried; and, where a
+  token goes (`Authorization: Bearer`, `apikey`, `?apikey=`), anything that
+  is not a token naming the workspace's anonymous or authenticated role
+  alone. The node reads a token's role as leniently as either part
+  might (padded or not, base64 or base64url, a name in any case) and
+  refuses one naming two roles, or none, without checking its signature;
+  the part checks that. So the service key is refused however it is
+  re-spelled, and so is any token for the service role, whoever made it.
+  A page uses `API_ANON_KEY`, or the token a user gets by signing in
+  through `auth`.
+- **Only the preview's own pages.** A request a browser says came from
+  elsewhere (`Sec-Fetch-Site` other than `same-origin`) is refused (403),
+  another preview under the same domain among them; from the address bar
+  or a bookmark (`none`), reading alone (GET, HEAD). A client that says
+  nothing of it (not a browser) is not refused for it.
+- **If the keys cannot be worked out** at that moment, nothing is sent:
+  503.
+- **From the part:** no cookie is set and no cross-origin grant is made
+  (`Set-Cookie`, `Set-Cookie2` and `Access-Control-*` are taken out), and
+  nothing that would act on the whole address (`Refresh`,
+  `Clear-Site-Data`, `Service-Worker-Allowed`); `X-Content-Type-Options:
+  nosniff` is said. A redirect is read as a browser reads it (`\` as
+  `/`, tabs and line breaks taken out, dot segments resolved): to the
+  part's own address, a path of its own or a relative one, it is sent
+  under the part's prefix; to the preview's own https address (its host
+  and port), to any path there, the app's pages among them; anywhere
+  else, it is taken out.
+- **auth's own redirects.** GoTrue sends a browser to its site address,
+  which is its own (so under `/.keg-part/auth/`), unless a `redirect_to` is
+  on its allow list, which is empty: a part's settings are not yours to
+  change yet. With no email and no other sign-in turned on, nothing it
+  does needs one; a page sends the user on itself after `/token`.
+- **No websocket** to a part; PostgREST and GoTrue need none. A preview
+  with a part carries one request on each connection, so that each goes
+  where its own path says, and asks again, once connected, whether the
+  part is still attached there before sending it. Bodies and connections
+  are bounded as every preview's are.
+- **With `parts` on**, every preview answers `/.keg-part/…` itself (404,
+  or 400 for a path written to get round it), a preview with no part
+  attached too. Only with `parts` off does that path go to the app.
+
+**What it trusts.** The part's answers speak for the app's address: a
+page `rest` or `auth` sent could run script there. That is acceptable
+because the part is the workspace's own, as the app is: nothing reached
+this way is another's.
+
+The node reaches the part on its slot, from a socket carrying its mark,
+as it does to ask whether the part is ready: nothing in any wall changes
+for this.
+
+A dev server's proxy (Vite's `server.proxy`, `/rest` to `$REST_URL`)
+needs no one's yes, and is as good for building.
+
 ## The SSH door: a terminal in a workspace
 
 The connector door is for an app. The SSH door is for you, or for an
@@ -1039,7 +1152,7 @@ The data of a workspace's parts is counted against its folder's size, so
 in a workspace of 1 GB (Keg Cloud's) `postgres`, `nats` and `s3` fit
 (896 MB), and `postgres`, `valkey`, `nats` and `s3` do not (1,152 MB):
 the fourth is refused, saying so. `otel` takes none of it, and none of the
-workspace's four slots: it may be added beside any four.
+workspace's eight slots: it may be added beside any eight.
 
 ```
 keg part ls                       # what can be added
@@ -1065,9 +1178,9 @@ runs as its image's own user where that is not root, and as uid and gid
 nothing at all, not the internet, not the node, not another container.
 
 **What reaches it.** Its workspace alone. A workspace that starts while
-parts are turned on is given four **slots**: four ports of the walled
+parts are turned on is given eight **slots**: eight ports of the walled
 bridge's gateway (from 41000 to 48999), its own for as long as the
-workspace exists, and its wall is made with those four addresses allowed,
+workspace exists, and its wall is made with those eight addresses allowed,
 exactly as the model door is, whether a part is on them yet or not. A part
 added is started on a free slot, and the node passes that port on to it.
 Another workspace, a container, a preview, a machine of your network: none
@@ -1083,7 +1196,17 @@ part starts and takes it back as it stops, and holds every slot again as
 the node starts. A slot it cannot hold is never left allowed: a workspace
 starting leaves it out of its wall, and a running one is stopped, saying
 why. A workspace's slots are let go only once it is removed, and never
-while it runs. On a Mac all of this is inside Keg's Linux machine.
+while it runs. The range holds 8,000 ports, so a node gives slots to
+1,000 workspaces at most (fewer by any port in it published before parts
+were turned on); the next to start with parts on is given none, and
+adding a part to it is refused, saying to remove a workspace first. On a
+Mac all of this is inside Keg's Linux machine.
+
+A workspace started while a workspace was given four slots (before this
+release) keeps those four while it runs: its wall cannot change. A fifth
+part added to it is refused, saying so; stopped and started again, it is
+given the other four and its wall allows all eight. Nothing else of it
+changes.
 
 **Its password** is made by the node each time the part starts and kept in
 the node's memory alone: it is handed to the part in its environment
@@ -1106,8 +1229,9 @@ identity revoked, it goes with that data.
 workspace's, which is not made smaller; a workspace's parts together have
 1024 MB at most, and one past that is refused, saying how much they would
 need. Their data spaces together hold no more than the workspace's
-folder's size. A workspace has four parts at most, and two never give one
-variable.
+folder's size. A workspace has eight parts at most that run beside it
+(`sqlite` and `otel` take no slot, so they are beside these), and two
+never give one variable.
 
 **Postgres.** `keg workspace part site add postgres` (or `part_add` with
 `postgres`) gives the workspace a database and a role of its own, and
@@ -1731,7 +1855,7 @@ The parts `postgres`, `rest` and `auth` are recipes too. Asked for by its
 old name, `data` or `backend` is refused, naming its new one.
 
 A workspace of 1 GB (Keg Cloud's) takes any one of them. `sqlite` and
-`otel` take none of its four slots (nothing of theirs runs in it), so
+`otel` take none of its eight slots (nothing of theirs runs in it), so
 `web` and `events` use one slot each and `agent` two, the rest free for
 parts added after; each Postgres recipe uses one slot for each part it
 runs. A stack too large for a workspace is refused whole, saying which
@@ -1757,7 +1881,7 @@ At the connector door the same is `part_add` and `part_remove` with the
 stack's name; `parts` lists the stacks in a section of their own. Adding
 a stack is all or nothing as far as its checks go: before anything is
 started, the whole set is checked as adding its parts one by one would
-check each (four slots, 1,024 MB of memory together, the data within the
+check each (eight slots, 1,024 MB of memory together, the data within the
 folder, no variable given twice, and for `postgres` the room in the
 workspaces' Postgres, of the node and of the identity), and nothing is
 added if any of it does not fit. Parts the workspace has already are kept
@@ -1870,6 +1994,9 @@ What it is not, and what it costs:
   the workspace's walled gateway: its own commands reach them (a dev
   server there may pass `/rest` on to `REST_URL`, so a browser at its
   preview sees one address); another workspace and the internet do not.
+  A browser you let in to the app's preview may reach them too, at
+  `/.keg-part/rest/` and `/.keg-part/auth/`, once attached (see "A part
+  through its app's preview").
 - **No storage API.** The store is S3, with its keys; Supabase's storage
   API, with policies of its own, is not a part.
 - **No role bypasses row security**, not even the service role: a policy
@@ -1878,8 +2005,8 @@ What it is not, and what it costs:
 - **The service key is in the workspace.** Whoever runs a command there
   owns the database already and could grant themselves anything, so it
   gives them nothing new; never put it in what a browser loads.
-- Four slots, so nothing else fits beside it; 768 MB of a 1 GB
-  folder; the workspace's own role keeps 3 of the slot's 10 connections
+- Four of the workspace's eight slots; 768 MB of a 1 GB folder, so a
+  larger folder for more beside it; the workspace's own role keeps 3 of the slot's 10 connections
   (rest holds 4, auth 3).
 
 **Not in this release:** the console and the Mac app do not show parts
@@ -2152,7 +2279,59 @@ log.
 node's one pool, named `SERVICE.NEED` (for example `shop.nats`), owned
 by the part's user. It counts in the one total like a service's folder,
 and is listed by `keg data ls`. It starts empty: data never travels
-from the workspace. It is not backed up.
+from the workspace.
+
+**Backups and restores.** The node backs a companion's folder up as it
+does a SQLite folder: daily, when a person asks (`keg data backup
+SERVICE.NEED --env ENV`), just before its image changes with an upgrade
+of Keg, just before it stops because a release no longer asks for it or
+the service is removed, and just before a restore. Its backups are kept
+to the same counts (seven daily, three before a change, two before a
+restore), may hold the same three times its size (at least 16 MB), take
+away only its own older ones, and are listed by `keg data ls`, all in
+the node's one total.
+
+- *Consistent by stopping it.* A backup is taken with the companion
+  stopped, and it is started again at once: NATS's JetStream files,
+  Valkey's append-only files and the S3 gateway's objects are each
+  written in pieces that a copy taken while they run could cut between,
+  and each has written all it holds once stopped. The service is without
+  its companion for that moment (the stop, the copy of a folder of at
+  most a few hundred MB, the start and the wait until it is ready: a few
+  seconds), once a day and when a person asks. A connection open to it
+  is closed; the release's own client connects again. Another
+  companion on the node starts and stops as usual meanwhile. Where it
+  does not start again, it is tried twice more within a quarter of a
+  minute; still down, `keg ps` and `keg system` say so and why, an event
+  `companion.down` is written, and the node tries again every five
+  minutes (a new release of the service starts it too).
+- *What is kept.* Its folders and plain files, as an archive. A link, a
+  pipe, a socket or a device in the folder is left out, never followed
+  or opened. The same tool as SQLite's does it, in the same container
+  (the folder's user, no network, no capability, its own filesystem for
+  what it writes), and refuses a folder deeper than 32 folders, with
+  more than 100,000 entries, or whose files hold more than the backup
+  may (a sparse file counts at its full length, so one longer than that
+  refuses the backup). The `user.` attributes of each folder and file
+  (where the S3 gateway keeps an object's details) are kept with it, at
+  most 32 of 64 KB each, and 16 MB in all.
+- *A restore* is a person's: `keg data restore SERVICE.NEED --env ENV
+  --backup NAME`, with the same confirmation as SQLite's, refused for an
+  agent and at the door. It is from one of the folder's own backups
+  only: a dump to take away is not built for a companion. The tool
+  unpacks the backup into a new folder beside the companion's (plain
+  names inside it, folders and plain files alone); then the companion is
+  stopped, what is there is backed up, and the new folder takes its
+  place. The companion is started again on it. Where it starts, what was
+  there goes; where it does not, what was there is put back and the
+  companion is started again on it, and the restore says so. The
+  restored folder is made beside the one it replaces, so it needs that
+  much room in the total until the companion has started. A restore cut
+  short by the node's end is undone as the node starts again: anything
+  still running with the folder is stopped, and what was there before is
+  put back before the companion starts, never a new empty folder in its
+  place; where that cannot be done, the companion is
+  not started and `keg ps` says why.
 
 **When it goes.** A release that no longer asks for one stops it once
 the new release serves. The service removed stops all of its own. Either
@@ -2218,8 +2397,10 @@ workspace has `nats`, `s3` or `valkey`, and says which lines to add.
 - Each companion holds a durable folder, so it counts towards the
   node's durable folders: 16 in all, of which 8 in environments that
   apply by themselves and 4 in each of those.
-- Companion data is not backed up, dumped or restored. `keg data backup`
-  takes nothing for a companion's folder.
+- A companion's backup stops it for a few seconds each day. A backup
+  taken while it runs is not built.
+- A companion's data cannot be dumped to a file to take away, or
+  restored from one, nor restored on another node.
 - A companion's memory (128 MB) is its own, beside the service's, and
   is not counted against any limit of the service.
 - A companion is of this node only: an environment on another node has

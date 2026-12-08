@@ -3,48 +3,45 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.21</title>
-            <pubDate>Tue, 08 Dec 2026 02:05:05 +1100</pubDate>
+            <title>0.15.22</title>
+            <pubDate>Tue, 08 Dec 2026 18:47:57 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>56</sparkle:version>
-            <sparkle:shortVersionString>0.15.21</sparkle:shortVersionString>
+            <sparkle:version>57</sparkle:version>
+            <sparkle:shortVersionString>0.15.22</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.21 is a security release. It closes a way for a container on the node's own network, running as root, to reach walled containers. On Linux the fix takes effect only after the root agent is restarted; see "After you update" below.
-
-## Fixed
-
-- **Security: a container on the node's own network no longer reaches walled containers, even as root.** Walled containers are workspaces, their parts, companions and a check's services. The node's wall let through whatever the node's own user sent them, and a root container on the node's network passed as the node. That is a release with no port, no telemetry and no companion, a `keg run` with no port, and a sandbox given `--host-network`. Such a container could open connections to every companion's port and every workspace part's port. It still needed the password to log in. Now only connections the node itself makes, which carry the node's own mark, get through. No container can set that mark except a privileged one, and only a person starts those.
-- **A check reaches its own database and services at a port on the node's loopback.** `DATABASE_URL` and `KEG_SERVICE_<NAME>_URL` in a check's command now say `127.0.0.1`. The node passes a connection there on only when it comes from the check's own machine, and closes anything else at once. Before, a root container on the node's network could reach a check's Postgres at its own address, kept out by its password alone.
-- **The end of a long answer is no longer dropped at the wall.**
-- **`Scripts/remove-walls.sh` also removes the chain `KEG-WALLED-OUT`,** which it left behind.
-
-## After you update
-
-- **On a Mac** there is nothing to do: the update restarts Keg's VM, and the new wall is made as it starts.
-- **On Linux** an update leaves the root agent running, and the agent is what makes the wall. Until it starts again it keeps the old rule. Keg says the agent is older and refuses to make walled containers. Restart both with:
-
-  ```sh
-  sudo systemctl kill kegd
-  ```
-
-  This stops every running container. Keg's services and machines start again by themselves; other containers do not. The new agent then makes the wall anew.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.22 lets a browser app in a workspace call its REST and auth parts through the app's own preview, gives a workspace room for eight parts, backs up the NATS, S3 store and cache beside a release, and fixes a wrong exit code for containers with a terminal.
 
 ## Experimental
 
-Nothing new is experimental in this release and nothing graduated.
+All of this is off until you turn it on (`keg settings experimental on parts`). Nothing graduated in this release.
+
+- **A part through its app's preview.** `keg workspace preview site 3000 --part rest` lets a browser you let in to the app's preview call `rest` or `auth` at `/.keg-part/rest/` on the same address. One approval covers the app and its parts, and the page needs no CORS. An agent may attach a part to a private preview. On a public preview only a person attaches one, and `keg workspace publish` asks you to name the parts that go public with it (`--parts rest,auth`). A signed-in user's token is passed on to the part. The workspace's own service key, and any token for a role other than the anonymous or signed-in one, is refused. Only `rest` and `auth` can be reached this way; both come with the stack `backend-postgres`.
+- **Eight parts for a workspace, not four.** A workspace started from now on has eight slots, so a stack of four leaves room for more. A workspace already running keeps its four until it is stopped and started again; a fifth part is refused with a message that says so. The memory its parts may use together is unchanged.
+- **Backups for the NATS, S3 store and cache beside a release.** The node backs up each one's data daily, when you ask (`keg data backup SERVICE.NEED --env ENV`), before its image changes, before it is removed and before a restore. It stops the companion, copies its folder and starts it again, so the service is without it for a few seconds. `keg data restore` is yours alone: an agent is refused. The data that was there is kept aside until the restored companion starts, and put back if it does not.
+
+## Fixed
+
+- **A container with a terminal no longer sometimes says it exited 0.** A container made through the Docker API with a terminal, looked up at the moment its command ended, could report exit code 0 whatever the command returned. `docker wait` and `docker inspect` now give the command's own code. Containers without a terminal, `keg run` and `keg exec` were not affected.
+- **A running workspace reaches its model's door again after the node restarts.** The node now holds the door's port and the shared services' port before it brings any container back, and waits a few seconds for them if something else has them. If it cannot have a port, its warnings say so and what to do.
+- **The first release that needs a folder for data no longer sometimes fails** with "making the folder f: File exists".
+- **A check's own database connection is no longer closed by a burst of other connections.**
+- **Experimental (`parts`): a part is never put on a slot its workspace cannot reach, and a workspace whose slots run out is told so.**
+
+## After you update
+
+On Linux, 0.15.21's note still applies if you have not restarted the root agent since updating to it: `sudo systemctl kill kegd` (every running container stops; Keg's services and machines start again by themselves).
 
 ## Known limits
 
-- If Keg restarts and the port its door for workspaces usually has is taken, a running workspace cannot reach the door until the workspace is stopped and started again.
-- A walled container that connects to a port of the walled gateway where nothing listens now waits for its time limit instead of being refused at once.
-- Something on the node's network that keeps opening connections to a check's loopback port can make that check fail. It cannot make a check pass, and it cannot read what the check sends.
-- If you allow a workspace a provider on one of the node's own addresses and that provider is down, another program on the node could listen there and answer in its place.
-- A privileged container, which only a person can start, can set the node's mark and so pass the wall.
-- Companion data is not backed up by the node yet.
+- A part reached through a preview cannot yet send a user back to the app's own pages after a confirmation link. With no email and no outside sign-in turned on, nothing needs that today.
+- What a part answers runs on the app's own address. That is safe only because the part is the workspace's own.
+- A companion is stopped for a few seconds each day for its backup. A companion's data cannot be dumped to a file you take away yet.
+- With the nft backend, a firewall of another program that drops forwarded traffic also drops walled containers' forwarded traffic. Where `iptables` is installed, Docker's usual policy is no trouble.
+- A released service's Postgres database is not backed up automatically before a migration. SQLite databases are.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.21/Keg-0.15.21.zip" length="42414776" type="application/octet-stream" sparkle:edSignature="6DBWpqs8B8+oLD3tqER42nWz23484agnxq/AwH1oqRMWPVGZ2gn2/94CBbHiCWeQWtvbzfpH+3wn5WByTFFlCg=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.22/Keg-0.15.22.zip" length="42528945" type="application/octet-stream" sparkle:edSignature="3SP3KHzhpyVeBiJU1hUj7yRAnAhZZoTQ6P3P+/TQv3M+A5tmAvwUZwWYmNq1ZJbdtu2gckZj+tHfdNniteyACg=="/>
         </item>
     </channel>
 </rss>
