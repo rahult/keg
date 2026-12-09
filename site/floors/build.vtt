@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:13.500
+Claude Code, connected to Keg, takes a brief: staff keep saved replies and add one to a ticket in a click. It reads the app and makes a machine of its own.
+
+00:00:13.500 --> 00:00:27.500
+It writes the feature and its tests, runs them in that machine (145 tests, 104 pass, 0 fail), and proposes the release. 4 minutes 54 seconds of work, shown in 24 seconds.
+
+00:00:27.500 --> 00:00:37.500
+A workspace, and what it needs beside it: SQLite, an S3 store and telemetry, added with one command. Parts are experimental.

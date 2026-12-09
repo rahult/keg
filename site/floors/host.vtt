@@ -1,0 +1,4 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.000
+keg up --env armtest sends storefront's folder to a Keg Cloud instance. It is built there and runs on port 8080, in 7 seconds.

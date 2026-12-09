@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+keg vm start: the Linux machine Keg runs in on a Mac, started in half a second.
+
+00:00:03.000 --> 00:00:07.500
+keg run starts nginx on port 8088, and it answers: Welcome to nginx.
+
+00:00:07.500 --> 00:00:12.000
+keg compose up runs a Compose file's two services, web and cache.
+
+00:00:12.000 --> 00:00:16.000
+With keg docker env, Docker's own docker ps lists what Keg runs. There is no Docker underneath.
+
+00:00:16.000 --> 00:00:23.500
+In Keg's console, Containers view: every container with its processor and memory, then nginx's output.
+
+00:00:23.500 --> 00:00:29.500
+A command in the container from the console: nginx -v, then ls.
