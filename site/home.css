@@ -140,6 +140,14 @@ h3 { font: 600 18px/1.3 var(--text); }
 .screen video { width: 100%; aspect-ratio: 16 / 9; background: #0f171b; border-radius: 12px; border: 1px solid #33464f; }
 .screen figcaption { font-size: 14.5px; color: var(--rivet); margin-top: 12px; max-width: 46em; }
 .cellar .screen figcaption { color: var(--cellar-dim); }
+.screen .cue {
+  min-height: 3.3em; margin: 14px 0 0; padding: 2px 0 2px 14px; max-width: 46em;
+  font-size: 16px; line-height: 1.55; color: var(--ink);
+  border-left: 3px solid transparent; transition: border-color .2s;
+}
+.screen .cue.on { border-left-color: var(--amber); }
+.cellar .screen .cue { color: var(--cellar-ink); }
+.screen.has-cue figcaption { margin-top: 4px; }
 .cellar .screen video { box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7); }
 
 /* The four floors */

@@ -159,4 +159,32 @@
       choose(next); next.focus(); e.preventDefault();
     });
   });
+  // ---- Captions under each video, not over it. The track stays, so the
+  // player's own captions come back in full screen or if a person turns them on.
+  document.querySelectorAll('figure.screen video').forEach(function (v) {
+    var track = v.querySelector('track');
+    if (!track || !v.textTracks || !v.textTracks.length) return;
+    var tt = v.textTracks[0];
+    var line = document.createElement('p');
+    line.className = 'cue';
+    line.setAttribute('aria-hidden', 'true');
+    v.insertAdjacentElement('afterend', line);
+    v.closest('figure').classList.add('has-cue');
+    tt.mode = 'hidden';
+    var show = function () {
+      var c = tt.activeCues && tt.activeCues[0];
+      line.textContent = c ? c.text : '';
+      line.classList.toggle('on', !!c);
+    };
+    tt.addEventListener('cuechange', show);
+    v.addEventListener('ended', function () { line.textContent = ''; line.classList.remove('on'); });
+    var full = function () {
+      var fs = document.fullscreenElement === v || document.webkitFullscreenElement === v;
+      tt.mode = fs ? 'showing' : 'hidden';
+    };
+    document.addEventListener('fullscreenchange', full);
+    document.addEventListener('webkitfullscreenchange', full);
+    v.addEventListener('webkitbeginfullscreen', function () { tt.mode = 'showing'; });
+    v.addEventListener('webkitendfullscreen', function () { tt.mode = 'hidden'; });
+  });
 })();
