@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [0.15.23] — 2026-12-10
+
+### Added
+- **A released service's Postgres database is backed up before each migration.** Just before a migration of a release with `needs.db`, in every environment, the node takes a `pg_dump` of that database, as the service's own role, in a container of its own with only a fixed-size filesystem of the run's, and names it in the change set with the command that restores it. Kept and counted as SQLite's backups are (three before a migration, within the one total, only its own older backups making room), listed by `keg data ls`, and restored by a person with `keg data restore SERVICE --env ENV --backup NAME`, streamed and never held in kegd's memory, in one transaction. Where it cannot be taken, the migration does not run outside development; in development it runs all the same, said in the change set and by a `data.backup_skipped` event. Not experimental, as `needs.db` is not. See docs/WORKSPACES.md, "A released service's Postgres database: a backup before each migration".
+- **Keg for iPhone, a beta on TestFlight.** A native app (`ios/`) for what waits, services and their logs, approving and rejecting (asking first, then Face ID), proposing a rollback, and notifications from background refresh. It reaches a node through its console link or by a person's invitation. Its models and client are a Swift package, KegKit (`app/KegKit`), for the Mac app to move onto later. See docs/IPHONE-APP.md, and docs/DESIGN-REVIEW-CONSOLE-MAC.md for the review of the console and the Mac app that came before it.
+
+### Changed
+- **In development, a migration whose SQLite backup could not be taken runs all the same,** said in the change set and by a `data.backup_skipped` event, as a Postgres database's does; elsewhere it still does not run.
+- **A restore of a database stops its service and is held to its time.** `keg data restore SERVICE --env ENV --backup NAME` stops the service's release for the restore and starts it again after, whatever became of it, as a SQLite folder's restore does; ends every other session on the database first; takes away every schema the service's role owns before the backup makes them again (a database with a schema besides `public` can now be restored); and is held to a minute and a second for each 8 MB (its `psql` killed after, the server rolling back once its client is gone), so a restore that would take longer fails and changes nothing. A restore from a dump (`keg data restore SERVICE --env ENV FILE`) is held to its time and takes the role's schemas away the same way. The role's password is set again from a file of the node's, never on a command line or in the server's log; what a restore stages is the server's user's alone and swept if left.
+- **After a restore of a database, nothing it left holds the node.** Whatever became of it, the database's other sessions are ended again, and the role is set again with the node's queue already free, held to its time; where it cannot be, the person is told, `keg system ls` says so, and it is tried again as the node starts and at the next restore (and for a restore the node went down in). During a restore only the restore connects as the role, and its session runs as the role itself (`role=none`) with the system's search path.
+- **A container name starting `keg-durable-tool-` is Keg's own,** refused when anyone else asks for it.
+- **The node's backup tool (SQLite's and `pg_dump`) is Keg's own container:** only the person at the node's own socket reaches into it; `pg_dump` reads its password from a file of its run's, not its environment.
+- **A backup refused for room names whose backups take the most of it,** with how to take one away.
+- **`keg data backup SERVICE.NEED` says whose data it backed up** (the cache's, NATS's or the S3 store's), not "SQLite file".
+
+### Fixed
+- **An iPhone can reach a node by invitation.** iOS refuses a TLS server certificate valid for more than 825 days, and the node's was valid from 1975 to 4096, so no iPhone could be let in with `keg node invite --member`. The node's certificate is now valid for 397 days and made again by the node 30 days before it runs out, as connections arrive, with no restart; its certificate and key are kept in one file, so they always match. Invitations already given keep working: they trust the node's authority, which is unchanged.
+
+
 ## [0.15.22] — 2026-12-08
 
 ### Added

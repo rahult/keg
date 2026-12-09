@@ -2168,8 +2168,11 @@ either "applies by itself: nothing is overwritten" or "waits for you: the
 migration X will run against data kept in ENV and cannot be undone by a
 rollback". Just before such a migration runs (anywhere), the node takes a
 backup and names it in the change set (`keg data restore SERVICE --env
-ENV --backup NAME`); none taken, the migration does not run. Postgres
-(`needs.db`) is unchanged. A migration runs at most
+ENV --backup NAME`); none taken, the migration does not run there,
+and where releases apply by themselves it runs all the same, said in the
+change set and by a `data.backup_skipped` event. A Postgres database
+(`needs.db`) is backed up the same way: see "A released service's
+Postgres database: a backup before each migration". A migration runs at most
 `release.migrate_timeout` seconds (15 minutes by default, an hour at
 most); where releases apply by themselves, at most five minutes, and its
 backup before waits at most a minute for the folder and runs at most two
@@ -2228,6 +2231,104 @@ person's: agents and members are refused. A node that restarts with no
 network starts its services with folders from the images it has; one
 whose `parts` was turned off keeps its folders mounted for the services
 that have them (only a new folder needs `parts`).
+
+## A released service's Postgres database: a backup before each migration
+
+Not experimental: it comes with `needs.db`, which is not. Just before each
+migration of a release (`release.migrate`) whose service has a database
+in the node's shared Postgres (`needs.db`), in every environment, the
+node takes a backup of that database and names it in the change set,
+with the command that restores it. (A release's first migration has
+none: its database is made with it.) Where it cannot be taken (pg_dump
+fails, runs past its time, or the backup has no room) the migration does
+not run where a person approves releases (staging, production), and the
+change set says why; where releases apply by themselves (development) it
+runs all the same, said in the change set and by a `data.backup_skipped`
+event. SQLite's backup before a migration follows the same rule.
+
+**Kept and counted as SQLite's backups are.** In the node's backups,
+within the one total (the database itself is the shared server's, outside
+it): the same record, three before a migration and two before a restore
+(no daily one: a database's daily backup is not built), the same
+allowance (three times the database, at least 16 MB, the database's size
+being `pg_database_size`), the same room rule (only its own older
+backups make room for a new one; never another service's). The first
+one on a node makes the space for data, as a SQLite folder's does.
+`keg data ls` lists them beside the folders, marked as a Postgres
+database's, with its size when last backed up; `keg data rm SERVICE --env ENV --backup NAME` takes one away.
+
+**How it is taken.** `pg_dump`, of the pinned image the shared server
+runs, in a container of its own, connecting over the node's bridge as
+the service's own role (its password the one the node keeps, in a file
+of the run's): it reads
+that database alone and only what that role may. As the image's
+`postgres` user, with no capability and none to gain, 256 MB of memory,
+32 processes, a lock wait of 30 seconds; and nothing of the node's but
+the run's own filesystem, of a fixed size, at `/out`, which the kernel
+holds it to. Its custom format, compressed. Stopped past a minute and a
+second for each 8 MB of the database (two minutes at most where releases
+apply by themselves). The node takes the one file it leaves, a plain
+file within its cap, as it takes a SQLite backup (digested, copied in by
+its own handle); it never reads it as SQL: the bytes are the tenant's.
+The dump is the change set's first step, so like the migration after it
+it runs in the node's one-change-set-at-a-time queue: a large database's
+dump holds other services' change sets for as long as it takes, within
+its time (as SQLite's backup before a migration does). It takes no other
+lock of the node's but the database's own. A table whose row security is forced on its owner cannot be
+dumped by that role whole: the backup fails, and so, outside
+development, does the migration (turn it off for the release, or take
+the risk in development).
+
+**A restore** is a person's: `keg data restore SERVICE --env ENV
+--backup NAME`, done as a SQLite folder's is, and **the service is
+stopped for it**. No release is applied meanwhile. The service's
+running release is stopped and seen to have ended; the role's sessions
+on its database are held to one at a time, the restore's own (undone
+after, and as the node starts for a restore it went down in); every
+other session on the database is ended by the server's superuser, all
+at once, then up to ten seconds waited for them to go ("something is
+still connected" otherwise), so no lock or open transaction is waited
+on; what is there is backed up (none taken,
+nothing is restored). The backup is copied, streamed and checked against
+its digest, into the shared server's folder as a file of the server's
+user's alone (0600; never through kegd's memory); in its container
+`pg_restore` makes it SQL and hands it straight to `psql`, as the
+service's own role, in one transaction, after taking away every schema
+the role owns (`public` made again; never another role's, never the
+system's): every backslash command is refused by a key of the node's
+that the backup cannot know, and where anything fails nothing changes.
+It is held to its time, a minute and a second for each 8 MB of the
+database or the backup, whichever is longer, and 15 seconds more: then
+its `psql` is killed, and the server, seeing its client gone (checked
+each second), ends what it was running and rolls the transaction back.
+(The node's own statements also have a `statement_timeout` and a 30
+second `lock_timeout`; a dump's own first lines turn those off for its
+statements, so the kill is what holds them.) So a backup that would take
+longer (an index on a function that sleeps, say) fails, changes nothing,
+and says so. The restore's session runs as the role itself (`role=none`: a
+role it may become, set for its sessions, is not used) with the system's
+search path. Whatever became of it, every other session on the database
+is ended again (a statement that outlived its killed client, having
+turned the server's check off, is ended so). Then, with the node's queue
+already free and the database's lock still held, the role's password
+and settings and its sessions' limit are set again by the server's
+superuser, from a file of the node's (never on a command line, and not
+written to the server's log should it fail), held to 30 seconds a
+statement and 10 a lock. Where that cannot be done the person is told
+plainly (the role may keep a password or settings the restored data
+set), `keg system ls` says so, and it is tried again as the node starts
+and at the next restore. A restore the node went down in is marked
+before it begins: the role is set again as the node starts, and the
+service started again with the others; the staged file is
+removed (one a restore cut short left is taken away as the node starts
+and before the next restore); and the service is started again, whatever
+became of the restore. A node that went down meanwhile starts its
+deployed services as it starts.
+
+**The password of the dump.** `pg_dump` reads the role's password from a
+file in its run's own filesystem, its user's alone (0600), never from
+its environment; and its container, as SQLite's tool's, is Keg's own:
+no one but the person at the node's own socket reaches into it.
 
 ## NATS, S3 and a cache beside a release (experimental, `parts`)
 
