@@ -3,46 +3,50 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.23</title>
-            <pubDate>Thu, 10 Dec 2026 07:33:49 +1100</pubDate>
+            <title>0.15.24</title>
+            <pubDate>Fri, 11 Dec 2026 17:32:31 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>58</sparkle:version>
-            <sparkle:shortVersionString>0.15.23</sparkle:shortVersionString>
+            <sparkle:version>60</sparkle:version>
+            <sparkle:shortVersionString>0.15.24</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.23 backs up a released service's Postgres database before each migration, makes restoring a database stop its service and finish within a set time, and lets an iPhone join a node by invitation.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.24 lets a Linux node update Keg itself, when you ask or at night, and puts the old version back by itself if the new one does not start. It connects Cursor and Antigravity as it does Claude Code, Codex and Pi, and its connections now agree their keys in a way a quantum computer cannot undo later.
 
 ## Added
 
-- **A Postgres database is backed up before each migration.** Just before a release with `needs.db` runs a migration, in every environment, the node takes a `pg_dump` of that database as the service's own role. The change set names the backup and the command that restores it. Backups are kept and counted like SQLite's: three before a migration, within the node's one total. `keg data ls` lists them. A person restores one with `keg data restore SERVICE --env ENV --backup NAME`, in one transaction. If the backup cannot be taken, the migration does not run, except in development, where it runs anyway and the change set says so.
-- **Keg for iPhone, a beta.** An app for what waits for you, your services and their logs, approving and rejecting (it asks first, then asks for Face ID), and proposing a rollback. It reaches a node through its console link or by an invitation. It is on TestFlight for now, not the App Store.
+- **A Linux node updates Keg itself.** On a node systemd runs (a server installed with `install-linux.sh`, or a Keg Cloud instance), **Update to X** fetches the latest release, checks it against its manifest, puts it in place and restarts kegd. Containers keep running. You can ask from the node's console, from the instance's panel at cloud.runkeg.com, from Keg for iPhone, or with `keg node update`.
+- **Update by itself.** `keg node auto-update on`, or the switch in the console's **Keg updates** panel, updates the node at night, between 02:00 and 05:00 UTC. The node looks for a new release every six hours. It is off unless you turn it on; Keg Cloud instances made with this version have it on.
+- **An update that does not start is undone.** If the new kegd has not started within two minutes, the node puts the old version back, restarts it, and says the update was rolled back (`keg node update --check`, the console). It does not try that version again by itself.
+- **Only a person updates a node.** An agent, a member and Keg's own services are refused. No update starts while a change set is being applied.
+- **Keg for iPhone signs in to Keg Cloud.** It lists your instances, with Stop and Start, and opens each one's console on the phone: its services, what waits and its logs. A node's page has **Keg Updates**. The app is a TestFlight beta, not on the App Store yet.
+- **Cursor and Antigravity are agents Keg connects.** `keg agents --connect cursor` and `keg agents --connect antigravity` add Keg's tools to each one's own settings (`~/.cursor/mcp.json`, `~/.gemini/config/mcp_config.json`), beside what is there. `keg skill install --dir ~/.cursor/skills/keg` or `--dir ~/.gemini/config/skills/keg` gives each the skill. `keg agents --status` and the Coding agents pages show both with Claude Code, Codex and Pi.
 
 ## Changed
 
-- **Restoring a database stops its service while it runs.** `keg data restore` stops the service's release, ends the database's other sessions, restores, and starts the service again whatever happened. A database with schemas besides `public` can now be restored. A restore is held to a minute plus a second for each 8 MB; one that would take longer fails and changes nothing.
-- **Nothing a restore leaves behind holds the node.** After a restore, the service's role is set again, within a time limit and once the node's queue is free. If that fails, `keg system ls` says so, and the node tries again when it starts and at the next restore.
-- **In development, a migration whose SQLite backup could not be taken runs anyway,** and the change set says so, as for Postgres. Elsewhere it still does not run.
-- **A backup refused for lack of room names the services whose backups take the most of it,** and how to remove one.
-- **`keg data backup SERVICE.NEED` says whose data it backed up:** the cache's, NATS's or the S3 store's.
+- **What is recorded today cannot be read by a quantum computer later.** Every TLS connection Keg makes or accepts, and the SSH door, agree their key with a hybrid exchange first: X25519 with ML-KEM-768 (`X25519MLKEM768`; for SSH `mlkem768x25519-sha256`, with OpenSSH 9.9 and later). The other side that has none is answered with X25519, as before. Certificates and signatures are as they were, and so is the private network's WireGuard.
+
+## Fixed
+
+- **Pi's skill goes where Pi reads it**, `~/.pi/agent/skills/keg`. `keg agents --status` and the Coding agents pages named `~/.pi/skills/keg`, which Pi does not read; if you put the skill there, install it again with `keg skill install --dir ~/.pi/agent/skills/keg`. `keg agents --status` now says whether Pi has Keg's tools.
 
 ## Experimental
 
 Nothing new is experimental, and nothing graduated in this release.
 
-## Fixed
+## After you update
 
-- **An iPhone can join a node by invitation.** iOS refuses a server certificate valid for more than 825 days, and the node's was valid for far longer, so no iPhone could connect with an invitation from `keg node invite --member`. The node's certificate is now valid for 397 days, and the node makes a new one 30 days before it expires, with no restart. Invitations already given keep working.
+A Linux node on 0.15.23 or earlier cannot update itself yet: update it once the usual way: `keg update`, then `sudo systemctl restart kegd`. Running containers keep running. From 0.15.24 on, it can update itself.
 
 ## Known limits
 
+- A Mac updates Keg with the app, not with `keg node update`. A kegd that systemd does not run says to use `keg update` and restart it.
 - A part reached through a preview cannot yet send a user back to the app's own pages after a confirmation link. With no email and no outside sign-in turned on, nothing needs that today.
 - What a part answers runs on the app's own address. That is safe only because the part is the workspace's own.
 - A companion is stopped for a few seconds each day for its backup. A companion's data cannot be dumped to a file you take away yet.
 - With the nft backend, a firewall of another program that drops forwarded traffic also drops walled containers' forwarded traffic. Where `iptables` is installed, Docker's usual policy is no trouble.
-- Keg for iPhone is a TestFlight beta. A Mac node does not take invitations; reach one through its console link.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.23/Keg-0.15.23.zip" length="42582649" type="application/octet-stream" sparkle:edSignature="FmA0XO1HZFmy0Ln++RYmb2HJY0o1El3DCysfYRUhWOzS6IrBmXuB5WG6VFub2mlaM9BM6KDtZlgMXBNvG/QgCw=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.24/Keg-0.15.24.zip" length="43283972" type="application/octet-stream" sparkle:edSignature="hLxXdLLOQ4oolBsUGcTujQIanPHlYc2Jd+GYoV2PMUdIhyCG7lmafwSOcmf6wT7pBjo/V2NZPdYayIpm+J4xAQ=="/>
         </item>
     </channel>
 </rss>

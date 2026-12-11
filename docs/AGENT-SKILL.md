@@ -1,6 +1,6 @@
 # The Keg skill, for coding agents
 
-Any coding agent that loads skills (Claude Code, Codex, Pi and others that
+Any coding agent that loads skills (Claude Code, Codex, Cursor, Antigravity, Pi and others that
 read the Agent Skills form) can use Keg to make the environment it needs
 and look after it, within what Keg lets an agent do. The skill is a folder:
 

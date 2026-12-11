@@ -1342,6 +1342,39 @@ off. A node from before this route answers `not_found` (404), `{"error":
 {"code": "not_found", "message": "the Keg API has no route POST
 /v1/access/keg-cloud"}}`, or `experimental_off` with both doors off;
 `GET /v1/access/keg-cloud` is still an identity's name, as on any node.
+## What is recorded today and read later
+
+Every connection Keg encrypts agrees its key with a hybrid exchange first:
+X25519 together with ML-KEM-768, the key exchange standardised to withstand
+a quantum computer (FIPS 203). Someone who records a connection today and
+has such a computer later reads nothing of it, and it is no weaker than
+X25519 alone if ML-KEM is ever found wanting. The other side that has no
+hybrid exchange is answered with X25519, as before: nothing is refused.
+
+| Connection | Hybrid exchange | With whom |
+|---|---|---|
+| Node to node, and `keg` to a node (TLS 1.3, both certificates checked) | `X25519MLKEM768` | Any Keg from this release on, at both ends |
+| Names over HTTPS, public services, previews, mail (`--names-tls`) | `X25519MLKEM768` | Browsers and clients that offer it (current Chrome, Firefox, Safari, curl with OpenSSL 3.5) |
+| What the node asks of others: registries, model providers, the certificate authority, sign-in | `X25519MLKEM768` | Servers that offer it |
+| The SSH door | `mlkem768x25519-sha256` | OpenSSH 9.9 and later |
+
+What is at rest (the vault, sealed with ChaCha20-Poly1305 under a key from
+Argon2) is not a key exchange, and a quantum computer does not open it.
+
+What is not covered, and why:
+
+- **Certificates and signatures** (the node's own authority, invitations,
+  Let's Encrypt's certificates, SSH keys, sign-in tokens) are Ed25519,
+  ECDSA and RSA. Forging one needs the quantum computer at the time of the
+  connection, not later, and no public authority yet issues a certificate
+  signed any other way.
+- **The private network** (`private-network`) is WireGuard, whose exchange
+  is X25519. What crosses it between nodes is Keg's own TLS inside it, and
+  so has the hybrid exchange; what else is sent over it has not.
+- **TLS 1.2** has no hybrid exchange. Keg answers it for old clients; a
+  connection made with it is as it was.
+- **A proxy in front of Keg** (a CDN, a load balancer) ends TLS itself, and
+  the exchange with the visitor is its own.
 
 ## The app door's claim (`Keg-Claim`)
 

@@ -560,6 +560,47 @@ run:
  &quot;token&quot;: &quot;keg_…&quot;, &quot;expires&quot;: 1767398400, &quot;url&quot;: &quot;https://mcp.NAME.runkeg.dev/mcp&quot;}</code></pre>
 <p>The identity is found again by <code>account</code> among those not revoked, never by its name, which the person may change. Found, every token it had ends and a new one is given: its id, its name and its workspaces stay. Not found (none yet, or only revoked ones), a new one is made: a revoked one is never brought back. The token is good at the door's own address (<code>url</code>) and nowhere else, and is ended like any other with <code>keg access revoke</code>. The event <code>access.keg_cloud_identity</code> says <code>{identity, account, made, days}</code>, never the token.</p>
 <p>Refused: <code>invalid_request</code> (400) for an account, label or days as above, or a door with no name yet; <code>forbidden</code> (403) to anyone but the person or the service that stands in for them; <code>experimental_off</code> (403) with <code>door</code> off. A node from before this route answers <code>not_found</code> (404), <code>{"error": {"code": "not_found", "message": "the Keg API has no route POST /v1/access/keg-cloud"}}</code>, or <code>experimental_off</code> with both doors off; <code>GET /v1/access/keg-cloud</code> is still an identity's name, as on any node.</p>
+<h2 id="what-is-recorded-today-and-read-later">What is recorded today and read later</h2>
+<p>Every connection Keg encrypts agrees its key with a hybrid exchange first: X25519 together with ML-KEM-768, the key exchange standardised to withstand a quantum computer (FIPS 203). Someone who records a connection today and has such a computer later reads nothing of it, and it is no weaker than X25519 alone if ML-KEM is ever found wanting. The other side that has no hybrid exchange is answered with X25519, as before: nothing is refused.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>Hybrid exchange</th>
+<th>With whom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node to node, and <code>keg</code> to a node (TLS 1.3, both certificates checked)</td>
+<td><code>X25519MLKEM768</code></td>
+<td>Any Keg from this release on, at both ends</td>
+</tr>
+<tr>
+<td>Names over HTTPS, public services, previews, mail (<code>--names-tls</code>)</td>
+<td><code>X25519MLKEM768</code></td>
+<td>Browsers and clients that offer it (current Chrome, Firefox, Safari, curl with OpenSSL 3.5)</td>
+</tr>
+<tr>
+<td>What the node asks of others: registries, model providers, the certificate authority, sign-in</td>
+<td><code>X25519MLKEM768</code></td>
+<td>Servers that offer it</td>
+</tr>
+<tr>
+<td>The SSH door</td>
+<td><code>mlkem768x25519-sha256</code></td>
+<td>OpenSSH 9.9 and later</td>
+</tr>
+</tbody>
+</table></div>
+<p>What is at rest (the vault, sealed with ChaCha20-Poly1305 under a key from Argon2) is not a key exchange, and a quantum computer does not open it.</p>
+<p>What is not covered, and why:</p>
+<ul>
+<li><strong>Certificates and signatures</strong> (the node's own authority, invitations, Let's Encrypt's certificates, SSH keys, sign-in tokens) are Ed25519, ECDSA and RSA. Forging one needs the quantum computer at the time of the connection, not later, and no public authority yet issues a certificate signed any other way.</li>
+<li><strong>The private network</strong> (<code>private-network</code>) is WireGuard, whose exchange is X25519. What crosses it between nodes is Keg's own TLS inside it, and so has the hybrid exchange; what else is sent over it has not.</li>
+<li><strong>TLS 1.2</strong> has no hybrid exchange. Keg answers it for old clients; a connection made with it is as it was.</li>
+<li><strong>A proxy in front of Keg</strong> (a CDN, a load balancer) ends TLS itself, and the exchange with the visitor is its own.</li>
+</ul>
 <h2 id="the-app-doors-claim-keg-claim">The app door's claim (<code>Keg-Claim</code>)</h2>
 <p><code>POST {KEG_DOOR_URL}/v1/model/calls</code> takes an optional <code>Keg-Claim</code> header: <code>v1.&lt;thread&gt;.&lt;organization&gt;.&lt;0|1&gt;.&lt;expires&gt;.&lt;mac&gt;</code>, as <code>keg.thread_door_claim(thread, token)</code> returns it to the worker that holds the thread (capability 021). <code>&lt;0|1&gt;</code> is whether the thread is a dry run, <code>&lt;expires&gt;</code> seconds since 1970 (five minutes from when it was made), and <code>&lt;mac&gt;</code> the HMAC-SHA256, in hex, of <code>keg-door-claim|&lt;database&gt;|</code> followed by everything before the last dot, under a key the node puts in the app's database (<code>keg.door_key</code>, readable by <code>&lt;db&gt;_keg</code> alone). The key is made anew at each deploy; the door takes a claim signed with the key before it for six minutes after, which is as long as such a claim can still be good, so a step under way across a deploy is not refused. The node gives the key to <code>psql</code> in the Postgres container as a setting of the connection, in that process's environment, as it gives the role's password: Keg's driver runs a command with arguments and an environment and no input.</p>
 <p>The door refuses with 403 <code>forbidden</code> a claim that is not of that shape, whose MAC does not check for that app and environment's database, whose time has passed or is more than six minutes off, or that is for another thread or organization than the call's <code>Keg-Thread</code> or <code>Keg-Organization</code> names. A call with a claim is counted for the claim's organization and held to its ceiling where one is set; a dry run's is counted as an evaluation. A call with no claim is counted under no organization: <code>Keg-Organization</code> alone is never counted.</p>

@@ -88,7 +88,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <pre class="sh"><code>brew tap rahult/keg https://github.com/rahult/keg
 brew install --cask rahult/keg/keg</code></pre>
 <p><strong>On Linux</strong> (cgroup v2, root, <code>nsenter</code>, <code>ip</code> from iproute2, and <code>iptables</code> or <code>nft</code>): download the archive for your processor from the <a href="https://github.com/rahult/keg/releases/latest">latest release</a>, <code>keg-VERSION-linux-x86_64.tar.gz</code> or <code>keg-VERSION-linux-aarch64.tar.gz</code>, and put the three programs in it on the PATH:</p>
-<pre class="sh"><code>tar -xzf keg-0.15.23-linux-x86_64.tar.gz
+<pre class="sh"><code>tar -xzf keg-0.15.24-linux-x86_64.tar.gz
 sudo install -m 755 bin/keg bin/kegd bin/keg-agent /usr/local/bin/</code></pre>
 <p>Then run the daemon. Where the system uses systemd, as a service that keeps it running:</p>
 <pre class="ini"><code># /etc/systemd/system/kegd.service

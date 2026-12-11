@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.15.24] — 2026-12-11
+
+### Added
+- **A Linux node updates Keg itself.** On a node systemd runs (a server, a Keg Cloud instance), a person's **Update to X** in the console, on the instance's panel at cloud.runkeg.com, in Keg for iPhone, or `keg node update` fetches the latest release, checks it against its manifest, puts it in place and restarts kegd as it; containers keep running. If the new kegd does not start within two minutes, the old one is put back and the update is said to have been rolled back. **Update by itself** (`keg node auto-update on`) does it at night, 02:00 to 05:00 UTC; Keg Cloud instances made with this version have it on. Only a person may: never an agent or a member. See docs/RELEASING.md, "How a Linux node updates itself".
+- **Keg for iPhone signs in to Keg Cloud.** Sign In to Keg (a public client with PKCE, as `keg account login`) lists your instances, with Stop and Start, and the computers on your account; an instance opens through the console Keg Cloud opens for it, so its services, what waits and logs are on the phone as in the web console. Nodes added by hand stay. Keg Cloud takes the iPhone's sign-in (`OAUTH_CLIENTS`). Neither the app's client nor its Keg Cloud client follows a redirect, and plain HTTP is taken only to this device's own address.
+- **Cursor and Antigravity are agents Keg connects.** `keg agents --connect cursor` adds Keg's tools to `~/.cursor/mcp.json` and `keg agents --connect antigravity` to `~/.gemini/config/mcp_config.json`, beside what is there and once only; `keg skill install --dir ~/.cursor/skills/keg` and `--dir ~/.gemini/config/skills/keg` give each the skill; and `keg agents --status`, the Coding agents page of the Mac app and the console's show both with Claude Code, Codex and Pi. Each is taken to be on a computer that has its app or its command.
+
+### Changed
+- **What is recorded today cannot be read by a quantum computer later.** Every TLS connection Keg makes or accepts (node to node, `keg` to a node, names over HTTPS, public services, and what the node asks of registries, model providers and the certificate authority) and the SSH door agree their key with a hybrid exchange first: X25519 with ML-KEM-768 (`X25519MLKEM768`; `mlkem768x25519-sha256` for SSH, with OpenSSH 9.9 and later). The other side that has none is answered with X25519 as before. Certificates and signatures are as they were, and so is the private network's WireGuard: [PROTOCOL.md](docs/PROTOCOL.md#what-is-recorded-today-and-read-later) says what is covered and what is not.
+
+### Fixed
+- **Pi's skill goes where Pi reads a person's skills**, `~/.pi/agent/skills/keg`: `keg agents --status` and the Coding agents pages named `~/.pi/skills/keg`, which Pi does not read. `keg agents --status` now says whether Pi has Keg's tools, from `~/.pi/agent/mcp.json`, where it said it could not tell.
+
 ## [0.15.23] — 2026-12-10
 
 ### Added
@@ -19,7 +32,6 @@
 
 ### Fixed
 - **An iPhone can reach a node by invitation.** iOS refuses a TLS server certificate valid for more than 825 days, and the node's was valid from 1975 to 4096, so no iPhone could be let in with `keg node invite --member`. The node's certificate is now valid for 397 days and made again by the node 30 days before it runs out, as connections arrive, with no restart; its certificate and key are kept in one file, so they always match. Invitations already given keep working: they trust the node's authority, which is unchanged.
-
 
 ## [0.15.22] — 2026-12-08
 
