@@ -2,11 +2,32 @@
 
 ## [Unreleased]
 
+## [0.15.25] — 2026-12-11
+
+Found by giving Claude Code and Codex nothing but `keg agents` and a to-do app to build and release.
+
+### Fixed
+- **Keg's tools work for an agent pointed at the agent socket.** With `KEG_SOCKET=~/.keg/runtime-agent.sock`, as the guide tells an agent to set, `keg mcp` looked for `runtime-agent-agent.sock`, and every tool that needs the node failed with "cannot reach kegd … start it with `keg vm start`".
+- **`keg up` says where an agent's release answers.** An agent was refused the node's ports, so `keg up` printed only "it answers on port N of the node" and never the HTTPS address or that another program on the Mac holds that port, and `keg services` said every service was "not known yet to be reachable". An agent may now read the ports once (never hold the question open) and the certificate of the names' authority, so `keg ports` and `keg trust --print` work for it too.
+- **A port taken by another service names one that is free**, to put in `run.port`.
+- **A change set says a port and a command plainly**: `port: 8090 -> 8091`, not `Some(8090) -> Some(8091)`.
+- **The guide for agents says what a sandbox is.** It promised that the folder an agent is in can be read in a sandbox; an agent's sandbox has nothing of the computer in it, and with a command after `--` nothing is read from standard input. It says so, and to use a machine for a project's code.
+- **SQLite is named where an agent looks.** `keg init` and the guide said only how to reach Postgres; `needs: { sqlite: true }` was deep in the release reference, which also said wrongly that a release with "a database" waits for a person: one with SQLite applies by itself in `local`.
+- **Keg's health check no longer cuts an app off.** It read the first bytes of the answer and hung up, so on Linux the app saw "Connection reset by peer" in its log on every release. It now hears the answer out, for two seconds at most.
+- **`keg_up` (MCP) says where the release answers**, as `keg up` does, each address on its own line; `keg up` waits a moment for the Mac to take a new port before saying where it answers, so a first release no longer says only "on port N of the node". `keg_services` (MCP) says where this computer reaches each service, or why not.
+- **`keg ports` works for an agent**: it may read which containers are served by name, as it may list them.
+- **An agent's `keg up` is told nothing of Keg Cloud ways in** it could never renew; only a person's renews them.
+- **`keg init` and `keg_init` offer a port none of the node's services has**, say when one asked for is taken, show `sqlite: true` beside Postgres in the `keg.yaml` they write, and line up what they say next.
+- **A command killed in a machine says so** (exit 137, most often the node short of memory), in `keg machine shell` and `keg_machine_run`.
+- **The cap on durable folders says how to free one**, even one still deployed (`keg rm -f ENV-SERVICE`, then `keg data rm`), and no longer offers more space, which does not raise it.
+- **`keg sandbox --help`** says an agent's sandbox has nothing of the computer; the guide says previews apply an agent's release by themselves; the skill says stopping or restarting a container is a person's and that `keg up` does not run keg.yaml's `checks`.
+
 ## [0.15.24] — 2026-12-11
 
 ### Added
 - **A Linux node updates Keg itself.** On a node systemd runs (a server, a Keg Cloud instance), a person's **Update to X** in the console, on the instance's panel at cloud.runkeg.com, in Keg for iPhone, or `keg node update` fetches the latest release, checks it against its manifest, puts it in place and restarts kegd as it; containers keep running. If the new kegd does not start within two minutes, the old one is put back and the update is said to have been rolled back. **Update by itself** (`keg node auto-update on`) does it at night, 02:00 to 05:00 UTC; Keg Cloud instances made with this version have it on. Only a person may: never an agent or a member. See docs/RELEASING.md, "How a Linux node updates itself".
 - **Keg for iPhone signs in to Keg Cloud.** Sign In to Keg (a public client with PKCE, as `keg account login`) lists your instances, with Stop and Start, and the computers on your account; an instance opens through the console Keg Cloud opens for it, so its services, what waits and logs are on the phone as in the web console. Nodes added by hand stay. Keg Cloud takes the iPhone's sign-in (`OAUTH_CLIENTS`). Neither the app's client nor its Keg Cloud client follows a redirect, and plain HTTP is taken only to this device's own address.
+- **`runkeg`, an installer that gives coding agents Keg, is in the repository (`sdk/runkeg`); it is not on npm yet, so nothing Keg ships names it.** Once published, `npx runkeg` is one command, with or without Keg installed: it finds Claude Code, Codex, Cursor, Antigravity and Pi, writes the skill where each reads skills, and adds Keg's tools to each one's own settings: the box on this computer (`keg mcp`) where `keg` is installed, the box in Keg Cloud (`https://mcp.runkeg.com/mcp`) where it is not, or both (`--local`, `--cloud`). It asks first, or takes `-y`; `--dry-run` says what it would do, `--project` writes for one project, and `--uninstall` takes out only what it wrote. What is already there is kept.
 - **Cursor and Antigravity are agents Keg connects.** `keg agents --connect cursor` adds Keg's tools to `~/.cursor/mcp.json` and `keg agents --connect antigravity` to `~/.gemini/config/mcp_config.json`, beside what is there and once only; `keg skill install --dir ~/.cursor/skills/keg` and `--dir ~/.gemini/config/skills/keg` give each the skill; and `keg agents --status`, the Coding agents page of the Mac app and the console's show both with Claude Code, Codex and Pi. Each is taken to be on a computer that has its app or its command.
 
 ### Changed

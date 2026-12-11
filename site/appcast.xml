@@ -3,50 +3,42 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.24</title>
-            <pubDate>Fri, 11 Dec 2026 17:32:31 +1100</pubDate>
+            <title>0.15.25</title>
+            <pubDate>Fri, 11 Dec 2026 23:47:29 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>60</sparkle:version>
-            <sparkle:shortVersionString>0.15.24</sparkle:shortVersionString>
+            <sparkle:version>61</sparkle:version>
+            <sparkle:shortVersionString>0.15.25</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.24 lets a Linux node update Keg itself, when you ask or at night, and puts the old version back by itself if the new one does not start. It connects Cursor and Antigravity as it does Claude Code, Codex and Pi, and its connections now agree their keys in a way a quantum computer cannot undo later.
-
-## Added
-
-- **A Linux node updates Keg itself.** On a node systemd runs (a server installed with `install-linux.sh`, or a Keg Cloud instance), **Update to X** fetches the latest release, checks it against its manifest, puts it in place and restarts kegd. Containers keep running. You can ask from the node's console, from the instance's panel at cloud.runkeg.com, from Keg for iPhone, or with `keg node update`.
-- **Update by itself.** `keg node auto-update on`, or the switch in the console's **Keg updates** panel, updates the node at night, between 02:00 and 05:00 UTC. The node looks for a new release every six hours. It is off unless you turn it on; Keg Cloud instances made with this version have it on.
-- **An update that does not start is undone.** If the new kegd has not started within two minutes, the node puts the old version back, restarts it, and says the update was rolled back (`keg node update --check`, the console). It does not try that version again by itself.
-- **Only a person updates a node.** An agent, a member and Keg's own services are refused. No update starts while a change set is being applied.
-- **Keg for iPhone signs in to Keg Cloud.** It lists your instances, with Stop and Start, and opens each one's console on the phone: its services, what waits and its logs. A node's page has **Keg Updates**. The app is a TestFlight beta, not on the App Store yet.
-- **Cursor and Antigravity are agents Keg connects.** `keg agents --connect cursor` and `keg agents --connect antigravity` add Keg's tools to each one's own settings (`~/.cursor/mcp.json`, `~/.gemini/config/mcp_config.json`), beside what is there. `keg skill install --dir ~/.cursor/skills/keg` or `--dir ~/.gemini/config/skills/keg` gives each the skill. `keg agents --status` and the Coding agents pages show both with Claude Code, Codex and Pi.
-
-## Changed
-
-- **What is recorded today cannot be read by a quantum computer later.** Every TLS connection Keg makes or accepts, and the SSH door, agree their key with a hybrid exchange first: X25519 with ML-KEM-768 (`X25519MLKEM768`; for SSH `mlkem768x25519-sha256`, with OpenSSH 9.9 and later). The other side that has none is answered with X25519, as before. Certificates and signatures are as they were, and so is the private network's WireGuard.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.25 fixes what Claude Code and Codex ran into when given nothing but `keg agents` and an app to build, test and release. Both now get from an empty folder to a released app, with SQLite, on their own.
 
 ## Fixed
 
-- **Pi's skill goes where Pi reads it**, `~/.pi/agent/skills/keg`. `keg agents --status` and the Coding agents pages named `~/.pi/skills/keg`, which Pi does not read; if you put the skill there, install it again with `keg skill install --dir ~/.pi/agent/skills/keg`. `keg agents --status` now says whether Pi has Keg's tools.
+- **Keg's tools work for an agent pointed at the agent socket.** With `KEG_SOCKET=~/.keg/runtime-agent.sock`, as the guide says to set, every tool that needs the node failed with "cannot reach kegd".
+- **`keg up` and `keg_up` say where an agent's release answers**: its address on this computer and over HTTPS, one per line, or that another program holds the port. `keg_services` says where each service is reached, or why not. A first release waits a moment for the Mac to take its port, so it no longer says only "on port N of the node".
+- **`keg ports` and `keg trust --print` work for an agent.** It may read the ports once and the names' certificate authority.
+- **A port taken by another service names one that is free**, to put in `run.port`. `keg init` and `keg_init` offer a free port to begin with and say when one asked for is taken.
+- **A change set says a port and a command plainly**: `port: 8090 -> 8091`, not `Some(8090) -> Some(8091)`.
+- **Keg's health check no longer cuts an app off.** It hung up after the first bytes, so on Linux an app logged "Connection reset by peer" on every release. It now hears the answer out, for two seconds at most.
+- **SQLite is named where an agent looks.** `keg init` shows `sqlite: true` beside Postgres in the `keg.yaml` it writes, and the guide says how to ask for it. The release reference no longer says a release with SQLite waits for a person: in `local` it applies by itself.
+- **The guide and `keg sandbox --help` say what a sandbox is.** An agent's sandbox has nothing of the computer in it; a project's code is built and run in a machine.
+- **A command killed in a machine says so** (exit 137, most often the node short of memory), in `keg machine shell` and `keg_machine_run`.
+- **The cap on durable folders says how to free one**, even one still deployed (`keg rm -f ENV-SERVICE`, then `keg data rm SERVICE --env ENV`), and no longer offers more space, which does not raise it.
+- **An agent's `keg up` is told nothing of Keg Cloud ways in**, which only a person renews.
 
 ## Experimental
 
 Nothing new is experimental, and nothing graduated in this release.
 
-## After you update
-
-A Linux node on 0.15.23 or earlier cannot update itself yet: update it once the usual way: `keg update`, then `sudo systemctl restart kegd`. Running containers keep running. From 0.15.24 on, it can update itself.
-
 ## Known limits
 
-- A Mac updates Keg with the app, not with `keg node update`. A kegd that systemd does not run says to use `keg update` and restart it.
-- A part reached through a preview cannot yet send a user back to the app's own pages after a confirmation link. With no email and no outside sign-in turned on, nothing needs that today.
-- What a part answers runs on the app's own address. That is safe only because the part is the workspace's own.
-- A companion is stopped for a few seconds each day for its backup. A companion's data cannot be dumped to a file you take away yet.
-- With the nft backend, a firewall of another program that drops forwarded traffic also drops walled containers' forwarded traffic. Where `iptables` is installed, Docker's usual policy is no trouble.
+- The HTTPS address of a release is trusted by this computer only after a person runs `keg trust`.
+- `keg init` writes no Dockerfile for a folder with no project in it yet; the agent writes one.
+- `keg up` of a service that has not changed makes a new release all the same.
+- A Mac updates Keg with the app, not with `keg node update`.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.24/Keg-0.15.24.zip" length="43283972" type="application/octet-stream" sparkle:edSignature="hLxXdLLOQ4oolBsUGcTujQIanPHlYc2Jd+GYoV2PMUdIhyCG7lmafwSOcmf6wT7pBjo/V2NZPdYayIpm+J4xAQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.25/Keg-0.15.25.zip" length="43289901" type="application/octet-stream" sparkle:edSignature="dWtnLolSfDW63HTwvqEsF5IhjmXN3Sp+1ctrG5nm+8CqGaoTb/pe3rEk8qKZlRELeEWs0MP6GpGGAu06tK0iBg=="/>
         </item>
     </channel>
 </rss>

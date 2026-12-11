@@ -15,8 +15,9 @@ keg services --env staging
   `auto` (`local`, and names beginning `preview`) applies it at once; one
   whose policy is `person` applies a person's at once and keeps an agent's
   or a piece of work's for a person; any other waits for a person.
-- A release an agent proposes that needs a database or secrets waits for a
-  person even in `local`.
+- A release an agent proposes that needs secrets or a Postgres database
+  (`needs.db`) waits for a person even in `local`. A SQLite folder
+  (`needs.sqlite`) does not: it applies by itself there.
 - `keg promote <service> --from staging --to prod` proposes the exact
   release another environment runs; `keg rollback <service> --env prod`
   proposes the one before. Both wait where approval is needed.
@@ -72,6 +73,9 @@ for `keg changes` or the service's output.
   or disk is full"). A backup is of `app.db` and its log only: keep
   other data in the database. Backups and restores are a person's
   (`keg data`).
+- `checks` in `keg.yaml` are commands a piece of work runs before each
+  commit (below). `keg up` does not run them: run the tests yourself, in
+  a machine, before you release.
 
 ## HTTPS and the world
 

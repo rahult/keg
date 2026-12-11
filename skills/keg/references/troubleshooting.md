@@ -13,7 +13,7 @@ Read what Keg said: its errors say what to do. Then find the line here.
 | `an agent's machine has its folder and no other of the node's, and publishes no ports` | `-v` or `-p` on a machine | Leave them out; make it from the project's folder. |
 | `the folder cannot be shared` (Mac) | Made from a home folder or a disk's top | Run it from the project's own folder. |
 | `address already in use`, `port N ... belongs to <service>` | Another program or service holds the port | Use another port (`run.port` in keg.yaml, `--port`). Never stop what holds it unless you made it. |
-| `port 7380 is in use by another program, so names are on 7381` | Another Keg or program holds the usual name port | Use the address Keg prints (`keg vm status`, what `keg up` says). |
+| `port 7380 is in use by another program, so names are on 7381` | Another Keg or program holds the usual name port | Use the address Keg prints (`keg ports`, what `keg up` says). |
 | `waiting for a person: keg approve N --env E` | The release waits for approval | Stop and tell the person. Never approve. |
 | `(the output is for a person to read: keg changes)` | A release failed; its detail is the person's | Say it failed, ask for `keg changes`; fix what you can see (the Dockerfile, the port, the health path). |
 | `migration X was changed after it was applied` | A migration that ran was edited | Put the file back as it was; add a new migration. |
