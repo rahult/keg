@@ -142,6 +142,22 @@
 
   // ---- Containers and Builder tabs
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.views-tabs [role="tab"]'));
+  // A plate slides under the chosen tab; without script the chosen tab is simply dark.
+  var tabBar = document.querySelector('.views-tabs');
+  var ind = null;
+  if (tabBar) {
+    ind = document.createElement('span');
+    ind.className = 'tab-ind';
+    ind.setAttribute('aria-hidden', 'true');
+    tabBar.insertBefore(ind, tabBar.firstChild);
+  }
+  var slide = function () {
+    var tab = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0];
+    if (!ind || !tab) return;
+    ind.style.width = tab.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+    tabBar.classList.add('slides');
+  };
   var choose = function (tab) {
     tabs.forEach(function (t) {
       var on = t === tab;
@@ -149,7 +165,11 @@
       t.tabIndex = on ? 0 : -1;
       document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
     });
+    slide();
   };
+  slide();
+  window.addEventListener('resize', slide);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(slide);
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { choose(t); });
     t.addEventListener('keydown', function (e) {
