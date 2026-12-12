@@ -21,6 +21,15 @@ keg services --env staging
 - `keg promote <service> --from staging --to prod` proposes the exact
   release another environment runs; `keg rollback <service> --env prod`
   proposes the one before. Both wait where approval is needed.
+- The person's Keg Cloud instance is an environment once it is connected:
+  `keg cloud connect <instance>` (an instance they named; the node
+  connects it as the person signed in to it), then `keg up --env
+  <instance>`. Refused until the person lets an agent connect: ask them
+  to run `keg cloud connect <instance>` themselves, or `keg settings
+  experimental on agent-cloud-connect`; you cannot turn it on. `not
+  signed in`: signing in (`keg account login`) is the person's; say so.
+  An instance on Keg's private network is theirs to connect first.
+  `keg cloud ls`, `keg cloud new` and `keg cloud rm` are theirs too.
 - MCP: `keg_up` (`directory`, `env`), `keg_changes`, `keg_change`
   (one change set: what would change, its checks, its state), `keg_promote`,
   `keg_rollback`, `keg_envs`.

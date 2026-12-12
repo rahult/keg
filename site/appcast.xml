@@ -3,42 +3,36 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.25</title>
-            <pubDate>Fri, 11 Dec 2026 23:47:29 +1100</pubDate>
+            <title>0.15.26</title>
+            <pubDate>Sat, 12 Dec 2026 14:14:21 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>61</sparkle:version>
-            <sparkle:shortVersionString>0.15.25</sparkle:shortVersionString>
+            <sparkle:version>62</sparkle:version>
+            <sparkle:shortVersionString>0.15.26</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.25 fixes what Claude Code and Codex ran into when given nothing but `keg agents` and an app to build, test and release. Both now get from an empty folder to a released app, with SQLite, on their own.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.26 lets a coding agent connect your Keg Cloud instance by itself, once you allow it, so a release to it no longer stops to ask you to run one command.
 
 ## Fixed
 
-- **Keg's tools work for an agent pointed at the agent socket.** With `KEG_SOCKET=~/.keg/runtime-agent.sock`, as the guide says to set, every tool that needs the node failed with "cannot reach kegd".
-- **`keg up` and `keg_up` say where an agent's release answers**: its address on this computer and over HTTPS, one per line, or that another program holds the port. `keg_services` says where each service is reached, or why not. A first release waits a moment for the Mac to take its port, so it no longer says only "on port N of the node".
-- **`keg ports` and `keg trust --print` work for an agent.** It may read the ports once and the names' certificate authority.
-- **A port taken by another service names one that is free**, to put in `run.port`. `keg init` and `keg_init` offer a free port to begin with and say when one asked for is taken.
-- **A change set says a port and a command plainly**: `port: 8090 -> 8091`, not `Some(8090) -> Some(8091)`.
-- **Keg's health check no longer cuts an app off.** It hung up after the first bytes, so on Linux an app logged "Connection reset by peer" on every release. It now hears the answer out, for two seconds at most.
-- **SQLite is named where an agent looks.** `keg init` shows `sqlite: true` beside Postgres in the `keg.yaml` it writes, and the guide says how to ask for it. The release reference no longer says a release with SQLite waits for a person: in `local` it applies by itself.
-- **The guide and `keg sandbox --help` say what a sandbox is.** An agent's sandbox has nothing of the computer in it; a project's code is built and run in a machine.
-- **A command killed in a machine says so** (exit 137, most often the node short of memory), in `keg machine shell` and `keg_machine_run`.
-- **The cap on durable folders says how to free one**, even one still deployed (`keg rm -f ENV-SERVICE`, then `keg data rm SERVICE --env ENV`), and no longer offers more space, which does not raise it.
-- **An agent's `keg up` is told nothing of Keg Cloud ways in**, which only a person renews.
+- **An agent can connect your Keg Cloud instance, where you allow it.** `keg cloud connect NAME` with an agent's credential was refused (`an agent credential cannot call GET /v1/nodes`), and the agent had to stop and ask you to run it. Now the node connects the instance for it, as the person signed in to the node, and so only an instance Keg Cloud lets you connect.
+  - Off until you turn it on: `keg settings experimental on agent-cloud-connect`, at a terminal on the node's own computer (or in the Mac app's settings). Not from the console served as a service, not from another machine, and not with `all`. Until then the agent is told to ask you.
+  - The agent is told what was done, and never the way in.
+  - Whether its release there waits for you (`keg approve`) is still the instance's own policy to say.
+  - With no one signed in, the agent is told that signing in (`keg account login`) is yours.
+  - Only an agent on the node's own computer: one from another machine, at a door or started for a piece of work is refused.
+  - An agent never puts the node on Keg's private network: an instance reached only there is yours to connect the first time.
+  - Listing your instances, opening an instance's console, `keg cloud new` and `keg cloud rm` stay yours.
+- **An agent from another machine is known as one.** Its requests reach the node at a socket of their own, as a person's from another machine do, and no longer at the socket of the agents on the computer.
+- **The skill tells an agent how**: `keg cloud connect <instance>`, then `keg up --env <instance>`, and what to ask you when it is refused.
 
 ## Experimental
 
-Nothing new is experimental, and nothing graduated in this release.
+- **New: `agent-cloud-connect`**, off by default. While it is on, anything on the computer that can use the node's socket for agents, which every user of the computer can, can have an instance of yours connected there. Turn it off with `keg settings experimental off agent-cloud-connect`.
 
-## Known limits
-
-- The HTTPS address of a release is trusted by this computer only after a person runs `keg trust`.
-- `keg init` writes no Dockerfile for a folder with no project in it yet; the agent writes one.
-- `keg up` of a service that has not changed makes a new release all the same.
-- A Mac updates Keg with the app, not with `keg node update`.
+Nothing graduated in this release.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.25/Keg-0.15.25.zip" length="43289901" type="application/octet-stream" sparkle:edSignature="dWtnLolSfDW63HTwvqEsF5IhjmXN3Sp+1ctrG5nm+8CqGaoTb/pe3rEk8qKZlRELeEWs0MP6GpGGAu06tK0iBg=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.26/Keg-0.15.26.zip" length="43297684" type="application/octet-stream" sparkle:edSignature="cLIMHggcrDuyIDm6sn1pxhnsN058xtkomtiyVomOKYSekz3ZB/XiLaCpQdGCqoIldz629J3xlmVHfc7s6f+ECA=="/>
         </item>
     </channel>
 </rss>

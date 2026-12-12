@@ -73,6 +73,7 @@ keg machine ls
 | An app on Keg's capabilities | `keg app new <name>`, then `keg up` | `keg_up` |
 | Release beyond `local` | `keg up --env staging`: it waits for a person | `keg_up` |
 | What waits for a person | `keg env ls`, then `keg changes --env <env>` | `keg_envs`, `keg_changes` |
+| Release to their Keg Cloud instance | `keg cloud connect <instance>`, then `keg up --env <instance>` | then `keg_up` |
 | Clean up what you made | `keg machine rm <name>`, `keg backing stop <name>` | `keg_machine_remove`, `keg_backing_stop` |
 
 Run every command of the project (`npm`, `node`, `python`, `cargo`, its

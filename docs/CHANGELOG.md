@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.15.26] — 2026-12-12
+
+### Fixed
+- **An agent can connect your Keg Cloud instance.** `keg cloud connect NAME` with an agent's credential was refused (`an agent credential cannot call GET /v1/nodes`), because the command added the node and the environment itself, which only a person may; the agent had to stop and ask you to run it. Now, where you allow it, the node connects the instance for it (`POST /v1/cloud/instances/NAME/connect`), as the person signed in to the node and so only an instance Keg Cloud lets you connect. It is off until you turn it on (experimental, `keg settings experimental on agent-cloud-connect`), by name and at a terminal on the node's own computer: not from the console served as a service, not from another machine, and not with `all`. Until then the agent is told to ask you for either. The agent is told what was done and never the way in, and whether its release there waits for you (`keg approve`) is still the instance's own policy to say. With no one signed in the agent is told that signing in is yours. An agent never puts the node on Keg's private network: an instance reached only there is yours to connect the first time. Only an agent on the node's own computer: one at a door or started for a piece of work is refused, and so is one from another machine, whose requests now reach the node at a socket of their own that marks them (they shared the socket of the agents on the computer before). While it is on, any user of that computer can use the node's socket for agents, and so can have an instance of yours connected there. Listing your instances and opening an instance's console stay a person's.
+
 ## [0.15.25] — 2026-12-11
 
 Found by giving Claude Code and Codex nothing but `keg agents` and a to-do app to build and release.

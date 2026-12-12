@@ -1182,6 +1182,22 @@ sign-in.
   anyone who holds it can use, is refused (`forbidden`, saying the command
   to run) and shows `keg cloud connect NAME` to copy; `keg ui --local` and
   the Mac app, which reach the node at its own socket, keep the button.
+  An agent's too only where the person turned `agent-cloud-connect` on
+  (experimental, off until then; turned on by name at the node's own
+  socket, never by the console's service, from another machine or with
+  `all`), and then on the node's own computer at its socket for agents
+  (`keg cloud connect NAME` with an agent's credential asks it): never
+  one that came from another machine, which the node's listener passes
+  to a socket of its own that marks it, at a door, or started for a
+  piece of work (`forbidden`, each). The node connects as the person
+  whose sign-in it keeps, so only an instance Keg Cloud lets that person
+  connect; the answer says nothing of the way in; a release to the
+  environment it makes is applied or waits for a person by the
+  instance's own policy; and the node is never put on Keg's private
+  network for an agent, nor is `private-network` turned on: an instance
+  reached only there, on a node not on it, is refused (`wrong_state`)
+  before anything is collected, and is the person's to connect. The
+  list and the console's link stay a person's.
   The same rules as the command: NAME a plain name (`invalid_request`); an
   environment or node of that name that is not the instance's is never
   replaced, and is refused (`wrong_state`) before anything is collected; a
