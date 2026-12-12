@@ -1,44 +1,82 @@
-// The homepage's one moving moment: the four floors come up, a change rises
-// through Run and Build and stops at Ship, where the visitor is the person who
-// approves it. Also: the rail that follows the floors, and the console tabs.
+// The homepage's one line from code to a running server. In the opening, a
+// change travels it from Run through Build and stops at Ship, where the visitor
+// is the person who approves it. Down the page, the same line fills as you
+// read, and stops at Ship too until someone approves. Also: the console tabs
+// and the captions under each film.
 (function () {
   window.kegStory = true;
-  var motion = document.documentElement.classList.contains('js-anim');
+  var root = document.documentElement;
+  var motion = root.classList.contains('js-anim');
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, motion ? ms : 0); }); };
+  var FLOORS = ['run', 'build', 'ship', 'host'];
+  var gates = Array.prototype.slice.call(document.querySelectorAll('[data-gate]'));
+  var approved = false;
+  var onApproved = function () {};
 
-  // ---- The stack
-  var stack = document.getElementById('stack');
-  if (stack) {
-    var slabs = {};
-    stack.querySelectorAll('.slab').forEach(function (s) { slabs[s.dataset.floor] = s; });
-    var list = stack.querySelector('.slabs');
-    var agent = stack.querySelector('.stack-agent');
-    var said = agent.querySelector('.said');
+  // ---- The line in the opening
+  var line = document.getElementById('line');
+  var heroGate = line && line.querySelector('[data-gate]');
+  var play = function () { return Promise.resolve(); };
+  var approve = function () {};
+  if (line) {
+    var stops = {};
+    line.querySelectorAll('.stop').forEach(function (s) { stops[s.dataset.floor] = s; });
+    var list = line.querySelector('.stops');
+    var brief = line.querySelector('.brief');
+    var said = brief.querySelector('.said');
     var sentence = said.textContent;
-    var gate = document.getElementById('gate');
-    var shipOut = document.getElementById('ship-out');
-    var hostOut = document.getElementById('host-out');
-    var done = stack.querySelector('.cap-done');
+    var clock = document.getElementById('clock');
+    var shipOut = line.querySelector('[data-out="ship"]');
+    var hostOut = line.querySelector('[data-out="host"]');
+    var done = line.querySelector('.cap-done');
+
+    var pipe = document.createElement('div');
+    pipe.className = 'pipe';
+    pipe.setAttribute('aria-hidden', 'true');
+    var held = document.createElement('span');
+    held.className = 'pipe-held';
     var fill = document.createElement('span');
     fill.className = 'pipe-fill';
-    fill.setAttribute('aria-hidden', 'true');
-    list.appendChild(fill);
-    var level = null;
+    pipe.appendChild(held);
+    pipe.appendChild(fill);
+    list.appendChild(pipe);
+    var capsule = document.createElement('span');
+    capsule.className = 'capsule';
+    capsule.setAttribute('aria-hidden', 'true');
+    capsule.textContent = '18';
+    list.appendChild(capsule);
 
-    // The pipe fills from Run's pip up to the pip of the floor the change has reached.
-    var pipeTo = function (floor) {
-      level = floor;
-      var base = slabs.run.querySelector('.pip').getBoundingClientRect();
-      var box = list.getBoundingClientRect();
-      var x = base.left + base.width / 2 - box.left - 1.5;
-      fill.style.left = x + 'px';
-      list.style.setProperty('--pipe-x', x + 'px');
-      if (!floor) { fill.style.height = '0px'; return; }
-      var top = slabs[floor].querySelector('.pip').getBoundingClientRect();
-      fill.style.bottom = (box.bottom - (base.top + base.height / 2)) + 'px';
-      fill.style.height = Math.max(0, (base.top + base.height / 2) - (top.top + top.height / 2)) + 'px';
+    var level = 'run';
+    var centre = function (floor) {
+      var n = stops[floor].querySelector('.node').getBoundingClientRect();
+      var b = list.getBoundingClientRect();
+      return { x: n.left + n.width / 2 - b.left, y: n.top + n.height / 2 - b.top };
     };
-    window.addEventListener('resize', function () { pipeTo(level); });
+    // Lay the pipe from Run's node to Host's, across or down, whichever way the stops run.
+    var across = true;
+    var lay = function () {
+      var a = centre('run'), z = centre('host'), s = centre('ship');
+      across = Math.abs(z.x - a.x) > Math.abs(z.y - a.y);
+      pipe.classList.toggle('h', across);
+      pipe.classList.toggle('v', !across);
+      if (across) {
+        Object.assign(pipe.style, { left: a.x + 'px', top: (a.y - 1.5) + 'px', width: (z.x - a.x) + 'px', height: '3px' });
+        Object.assign(held.style, { left: (s.x - a.x) + 'px', width: (z.x - s.x) + 'px', top: '', height: '' });
+      } else {
+        Object.assign(pipe.style, { left: (a.x - 1.5) + 'px', top: a.y + 'px', width: '3px', height: (z.y - a.y) + 'px' });
+        Object.assign(held.style, { top: (s.y - a.y) + 'px', height: (z.y - s.y) + 'px', left: '', width: '' });
+      }
+      flowTo(level, true);
+    };
+    var flowTo = function (floor, now) {
+      level = floor;
+      var a = centre('run'), z = centre('host'), p = centre(floor);
+      var f = across ? (p.x - a.x) / (z.x - a.x) : (p.y - a.y) / (z.y - a.y);
+      if (now) { fill.style.transition = capsule.style.transition = 'none'; }
+      fill.style.transform = across ? 'scale(' + f + ', 1)' : 'scale(1, ' + f + ')';
+      capsule.style.transform = 'translate(' + p.x + 'px, ' + p.y + 'px) translate(-50%, -50%)';
+      if (now) { void fill.offsetWidth; fill.style.transition = capsule.style.transition = ''; }
+    };
 
     var type = function (el, text) {
       if (!motion) { el.textContent = text; return Promise.resolve(); }
@@ -47,97 +85,186 @@
         var i = 0;
         (function next() {
           el.textContent = text.slice(0, ++i);
-          if (i < text.length) setTimeout(next, 22); else resolve();
+          if (i < text.length) setTimeout(next, 20); else resolve();
         })();
       });
     };
+    // The agent's 4 minutes 54 seconds, counted in a second and a half.
+    var RUN = 294;
+    var stamp = function (s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); };
+    var count = function (ms) {
+      if (!motion) { clock.textContent = stamp(RUN); return; }
+      var t0 = performance.now();
+      (function tick(t) {
+        var k = Math.min(1, (t - t0) / ms);
+        clock.textContent = stamp(RUN * (1 - Math.pow(1 - k, 2)));
+        if (k < 1) requestAnimationFrame(tick);
+      })(t0);
+    };
     var show = function (floor, cls) {
-      slabs[floor].classList.add(cls || 'lit');
-      slabs[floor].querySelector('.slab-out').classList.add('on');
+      stops[floor].classList.add(cls || 'lit');
+      stops[floor].querySelector('.stop-out').classList.add('on');
     };
 
     var reset = function () {
-      ['run', 'build', 'ship', 'host'].forEach(function (f) {
-        slabs[f].classList.remove('lit', 'waiting');
-        slabs[f].querySelector('.slab-out').classList.remove('on');
+      FLOORS.forEach(function (f) {
+        stops[f].classList.remove('lit', 'waiting');
+        stops[f].querySelector('.stop-out').classList.remove('on');
       });
-      agent.classList.remove('on');
-      stack.classList.remove('approved');
-      gate.classList.remove('ready', 'done');
-      gate.textContent = 'Approve';
+      approved = false;
+      root.classList.remove('approved');
+      line.classList.remove('held', 'surge');
+      brief.classList.remove('on');
+      clock.textContent = stamp(0);
+      gates.forEach(function (g) { g.classList.remove('ready', 'done'); g.textContent = 'Approve'; });
       shipOut.textContent = 'change set 18 waits for a person';
       hostOut.textContent = 'nothing new yet';
       done.textContent = '';
-      pipeTo(null);
+      flowTo('run', true);
+      onApproved();
     };
 
-    var playing = false;
-    var play = async function (first) {
-      playing = true;
+    var busy = false, queued = false, atGate = false;
+    play = async function (first) {
+      busy = true;
       if (first) {
-        ['run', 'build', 'ship', 'host'].forEach(function (f, i) {
-          setTimeout(function () { slabs[f].classList.add('in'); }, motion ? i * 110 : 0);
+        FLOORS.forEach(function (f, i) {
+          setTimeout(function () { stops[f].classList.add('in'); }, motion ? i * 110 : 0);
         });
-        await wait(650);
+        await wait(600);
       }
-      show('run'); pipeTo('run');
-      await wait(700);
-      agent.classList.add('on');
+      lay();
+      capsule.classList.add('on');
+      show('run');
+      await wait(600);
+      brief.classList.add('on');
+      clock.textContent = stamp(0);
       await type(said, sentence);
-      await wait(350);
-      show('build'); pipeTo('build');
-      await wait(1000);
-      show('ship', 'waiting'); pipeTo('ship');
-      gate.classList.add('ready');
-      playing = false;
+      await wait(250);
+      flowTo('build');
+      count(1500);
+      await wait(1500);
+      show('build');
+      await wait(500);
+      flowTo('ship');
+      await wait(900);
+      show('ship', 'waiting');
+      line.classList.add('held');
+      gates.forEach(function (g) { g.classList.add('ready'); });
+      atGate = true;
+      busy = false;
+      if (queued) { queued = false; approve(); }
     };
 
-    gate.addEventListener('click', async function () {
-      if (playing) return;
-      if (gate.classList.contains('done')) { reset(); await wait(250); play(false); return; }
-      playing = true;
-      slabs.ship.classList.remove('waiting');
-      slabs.ship.classList.add('lit');
-      gate.classList.remove('ready');
+    approve = async function () {
+      if (busy || !atGate) { queued = true; return; }
+      if (approved) { atGate = false; reset(); await wait(250); play(false); return; }
+      busy = true;
+      approved = true;
+      root.classList.add('approved');
+      line.classList.remove('held');
+      stops.ship.classList.remove('waiting');
+      stops.ship.classList.add('lit');
+      gates.forEach(function (g) { g.classList.remove('ready'); });
+      onApproved();
       await type(shipOut, 'change set 18 approved by you');
-      pipeTo('host');
-      await wait(500);
+      line.classList.remove('surge'); void line.offsetWidth; line.classList.add('surge');
+      flowTo('host');
+      await wait(900);
       show('host');
       await type(hostOut, 'release 18 runs on local');
-      stack.classList.add('approved');
       done.textContent = 'Approved, and it runs. In the real run, change set 18 still waits for its owner.';
-      gate.textContent = 'Again';
-      gate.classList.add('ready', 'done');
-      playing = false;
-    });
+      heroGate.textContent = 'Again';
+      heroGate.classList.add('ready', 'done');
+      busy = false;
+    };
+    gates.forEach(function (g) { g.addEventListener('click', function () { approve(); }); });
 
-    // Without motion, the stack is already there; play it straight to the gate.
+    window.addEventListener('resize', lay);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(lay);
+
+    // Without motion, the line is already there; play it straight to the gate.
     if (motion && 'IntersectionObserver' in window) {
+      clock.textContent = stamp(0);
       var seen = new IntersectionObserver(function (entries) {
         if (entries.some(function (e) { return e.isIntersecting; })) { seen.disconnect(); play(true); }
-      }, { threshold: 0.3 });
-      seen.observe(stack);
+      }, { threshold: 0.35 });
+      seen.observe(line);
     } else {
-      document.documentElement.classList.remove('js-anim');
+      root.classList.remove('js-anim');
       motion = false;
       play(true);
     }
   }
 
-  // ---- The rail follows the floor in view
-  var rail = document.querySelectorAll('[data-rail]');
-  if (rail.length && 'IntersectionObserver' in window) {
+  // ---- The line down the page fills as you read, and holds at Ship.
+  var walk = document.getElementById('walk');
+  if (walk) {
+    var wfill = walk.querySelector('.walk-fill');
+    var stations = Array.prototype.slice.call(walk.querySelectorAll('.station'));
+    var top = 0, height = 1, at = [], shipAt = 0, last = -1;
+    var measure = function () {
+      var b = walk.getBoundingClientRect();
+      top = b.top + window.scrollY;
+      height = Math.max(1, walk.offsetHeight);
+      at = stations.map(function (s) {
+        var n = s.querySelector('.node').getBoundingClientRect();
+        return n.top + n.height / 2 - b.top;
+      });
+      shipAt = at[stations.findIndex(function (s) { return s.id === 'ship'; })];
+      walk.style.setProperty('--held', shipAt + 'px');
+      last = -1;
+      draw();
+    };
+    var draw = function () {
+      var y = motion ? window.scrollY + window.innerHeight * 0.55 - top : Infinity;
+      var f = Math.max(0, Math.min(y, approved ? height : shipAt));
+      if (f === last) return;
+      last = f;
+      wfill.style.transform = 'scaleY(' + (f / height) + ')';
+      stations.forEach(function (s, i) {
+        var here = at[i] <= f + 1;
+        var stop = s.id === 'ship' && here && !approved;
+        s.classList.toggle('reached', here && !stop);
+        s.classList.toggle('stopped', stop);
+      });
+      walk.classList.toggle('held', !approved && y > shipAt);
+    };
+    var queuedDraw = false;
+    window.addEventListener('scroll', function () {
+      if (queuedDraw) return;
+      queuedDraw = true;
+      requestAnimationFrame(function () { queuedDraw = false; draw(); });
+    }, { passive: true });
+    window.addEventListener('resize', measure);
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(walk);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    // When someone approves, what was held runs on, smoothly rather than in a jump.
+    onApproved = function () {
+      if (motion) {
+        wfill.style.transition = 'transform 1.1s cubic-bezier(.65, 0, .35, 1)';
+        setTimeout(function () { wfill.style.transition = ''; }, 1150);
+      }
+      last = -1;
+      draw();
+    };
+    measure();
+  }
+
+  // ---- The bar marks the station you are reading.
+  var marks = document.querySelectorAll('.bar-floors a');
+  if (marks.length && 'IntersectionObserver' in window) {
     var mark = function (id) {
-      rail.forEach(function (a) {
-        var here = a.dataset.rail === id;
+      marks.forEach(function (a) {
+        var here = a.getAttribute('href') === '#' + id;
         a.classList.toggle('here', here);
         if (here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
     };
-    var floors = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+    var reading = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.classList.contains('station') ? e.target.id : null); });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('.floor').forEach(function (f) { floors.observe(f); });
+    document.querySelectorAll('.station, .open, .cellar, .views, .new, .install').forEach(function (s) { reading.observe(s); });
   }
 
   // ---- Containers and Builder tabs
