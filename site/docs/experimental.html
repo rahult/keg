@@ -140,6 +140,11 @@ keg settings experimental on all       # every one, each after what it needs; `o
 <td>An agent connects your Keg Cloud instance (new in 0.15.26): an agent working on the node's own computer runs <code>keg cloud connect NAME</code> itself, and the node connects the instance as the person signed in to it, so the agent can go on to <code>keg up --env NAME</code>. Keg Cloud answers only for an instance that person may connect; the agent is told what was done and nothing of the way in; a release there is applied or waits by the instance's own policy. Turned on by name, by the person at a terminal on the node's own computer: never by the console served as a service, from another machine, or with <code>all</code> (which leaves it off and says so). While it is on, anything on that computer that can use the node's socket for agents, which every user of the computer can, can have an instance of the person's connected there. An agent never has the node join Keg's private network or turn <code>private-network</code> on: an instance reached only there is the person's to connect the first time. Never an agent from another machine, one at the door, or one started for a piece of work.</td>
 <td><code>accounts</code></td>
 </tr>
+<tr>
+<td><code>glances</code></td>
+<td>How busy each node is, at a glance (new in 0.15.27): under each node and Keg Cloud instance in the Mac app's and the console's lists, its processor, memory and disk as short bars (orange from 75%, red from 90%), and its processor over the last hour as a line. A node keeps the last hour of its own a minute at a time (<code>GET /v1/usage</code> says it as <code>recent</code>, and a member may read it) and says it to Keg Cloud with what it already says every five minutes; an instance's figures are what its node last said there, faded when it is away. The iPhone app has its own switch, under Account › Experimental.</td>
+<td></td>
+</tr>
 </tbody>
 </table></div>
 <p>Not experimental, and always on: the vault itself (entries, and grants to an app's or a work's service, since 0.13.0), Keg's own model gateway that the assistant, works and apps use, and Chat Completions at a work's door.</p>

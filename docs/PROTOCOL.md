@@ -858,6 +858,10 @@ so is the same call made for a member by Keg's tools (the read tier) or by
 a confirmation. The list is `keg_api::member_may`:
 
 - `GET /v1/ping`, `/v1/whoami`, `/v1/system/experimental`, `/v1/ports`;
+- how busy and how full the node is as a whole: `GET /v1/usage` (its
+  processors, memory, disk and running containers, and `recent`, the last
+  hour a minute at a time, each a share of what it has; nothing of any one
+  container);
 - what runs and what changed: `GET /v1/envs`, `/v1/services`,
   `/v1/services/current`, `/v1/changesets`, `/v1/changesets/ID` and
   `/v1/events`, each of an environment on this node only;
@@ -1108,7 +1112,12 @@ members are let in with members' invitations: it never keeps anyone's
 sign-in.
 
 - `GET /v1/account`: `{"signed_in", "user", "name", "email", "since",
-  "listed", "cloud", "not_kept"?}`. `cloud` is always said: true only
+  "listed", "cloud", "not_kept"?, "computer"?}`. `computer` (0.15.27,
+  while someone is signed in) is what names this computer to Keg Cloud
+  when a way in to an instance is asked for: sixteen hex digits the node
+  made at random once and keeps, so that each computer of a person's has
+  a way in of its own and asking again withdraws no other computer's.
+  `cloud` is always said: true only
   while the node keeps a sign-in to act with. A node signed in before it
   kept one, or whose sign-in Keg's sign-in no longer takes, says false:
   the console then says "Sign in again to see your instances here" and

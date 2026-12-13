@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.15.27] — 2026-12-13
+
+### Added
+- **How busy each node is, at a glance** (experimental, `glances`, off until turned on; on the iPhone, Account › Experimental › Show How Busy Each Node Is). Under each node and Keg Cloud instance in the lists, without opening it: its processor, memory and disk as short bars, orange from 75% and red from 90%, and its processor over the last hour as a line. In the iPhone app (nodes, instances and computers), the Mac app's and the console's Keg Cloud instances, and Keg Cloud's own instance and node lists. A node keeps the last hour of its own use a minute at a time (`GET /v1/usage` says it as `recent`) and says it to Keg Cloud with what it already says every five minutes, as figures and nothing named; an instance's are what its node last said there, faded when it is away. An instance shows them once its node runs this release.
+- **A member may read how busy and how full a node is** (`GET /v1/usage`: the node's totals, no container's), so a phone joined with a member's invitation shows the glance too.
+
+### Keg Cloud
+- **One instance from several computers at once.** `keg cloud connect NAME` from a second computer cut the first one off, and each computer's weekly renewal then cut off the other: Keg Cloud gave a person one way in to an instance and withdrew the last whenever another was asked for. Now each computer has a way in of its own, so a laptop, a Mac mini and the agents on each use the same instance together. A node names its computer to Keg Cloud with sixteen random hex digits that say nothing of it (`keg account whoami` shows the first six). A person has five computers on an instance at most; Instances at cloud.runkeg.com lists yours with "Remove this computer", for one lost or no longer used, which withdraws its way in on the instance at once and leaves the rest. In a team nothing is looser: a way in under a member's name for a computer Keg Cloud never gave one is withdrawn at the next check, and someone who leaves loses every computer's. Needs Keg 0.15.27 on the computer; an older Keg has the one way in as before.
+- **Chat apps and agents that list Keg Cloud's MCP server see what it is.** `serverInfo` now carries a title, a one-line description, https://runkeg.com as its website, Keg's own version (it said 1.0.0) and Keg's icon, served from mcp.runkeg.com itself, which also has a favicon and a short page at `/`. What a client keeps of a server it already added it may not read again until the server is added anew.
+
+### Keg for iPhone
+- **Keg Updates shows on a node's page.** It never did: the section waited for an answer it only asked for once it was on screen, and it was not on screen until it had one. It now shows what the node's row heard and then asks for itself.
+- **Each node's row says how its Keg stands**: "Keg 0.15.26 is out", "…; it updates by itself", "Updates Keg by itself", or an update that was rolled back or failed. A node's page also says the last update that took ("Updated from 0.15.24 to 0.15.25.").
+- **The app can say when a newer build of itself is out** (experimental, Account › Experimental › Say When a Newer App Is Out, off until you turn it on). It reads runkeg.com/iphone.json every few hours, badges the Account tab, and opens TestFlight; TestFlight installs it.
+- **Signing in after Sign Out asks who you are.** It went straight to the last person's permission page: the sign-in shared Safari's cookies, so Keg's sign-in still knew them after the app had let go. Each sign-in now uses a private browser session.
+- Builds 0.15.25 (3), (4) and (5) uploaded to TestFlight.
+
+### Fixed
+- **An agent is told that signing in is yours before anything happens.** `keg account login` with an agent's credential opened the browser, let the sign-in finish and was refused only at the end (`an agent credential cannot call PUT /v1/account`). Now it is refused at once, with nothing opened or kept, and says to ask you to run it at your own terminal; `keg account logout` the same. Where the node keeps no sign-in, an agent's `keg cloud connect NAME` says that too, and not to run the login itself.
+
 ## [0.15.26] — 2026-12-12
 
 ### Fixed
