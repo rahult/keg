@@ -405,10 +405,37 @@ mac     = base64url(HMAC-SHA256(key = the app&#39;s token as text, message = the
 <li>Pipelined requests, chunked and streamed answers, answers to <code>HEAD</code>, and <code>Expect: 100-continue</code> are carried as they are. An answer whose end cannot be told (no length and not chunked, or two lengths that differ) is passed on to the end of the connection, and no request after it is sent on.</li>
 </ul>
 <h3 id="a-public-service-experimental-public-services">A public service (experimental, <code>public-services</code>)</h3>
-<p>A service whose <code>keg.yaml</code> says <code>public: true</code> under <code>run</code>, and has a <code>port</code>, is answered to the world by the node's front door at <code>https://SERVICE.&lt;the node's public name&gt;</code>, from the moment a deploy of it is serving and until a deploy whose definition no longer says so. The front door ends TLS, with a certificate got for that name as a share's is, and passes the connection to the service's port as it is.</p>
+<p>For a service with <code>run.port</code>, the destination node decides whether to serve it at <code>https://SERVICE.&lt;the node's public name&gt;</code> when a deployment succeeds. The node terminates TLS and forwards requests to that port.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>run.public</code></th>
+<th>Keg Cloud instance</th>
+<th>Self-hosted node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Omitted</td>
+<td>Public</td>
+<td>Private</td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td>Public</td>
+<td>Public</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td>Private</td>
+<td>Private</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keg Cloud configures the node's public name as <code>INSTANCE.runkeg.dev</code>. The environment name does not affect the default. An explicit <code>false</code> travels with a release and removes its previous route on redeployment.</p>
 <ul>
 <li>Only on a node started with <code>--public-domain</code>, and only while <code>public-services</code> is on. Otherwise the line is read and nothing is public.</li>
-<li>The name is the service's own. If another environment's service has it, or something is shared under it, the environment's name is added (<code>SERVICE-ENV</code>); the node's log says which.</li>
+<li>The name is the service's own. If another environment's service has it, or something is shared under it, the environment's name is added (<code>SERVICE-ENV</code>). Read the assigned HTTPS URL from <code>ServiceInfo.public</code>.</li>
 <li>A service that is not running is not answered. There is no sign-in in front of a public service: it is the service's to ask who is calling.</li>
 </ul>
 <pre class="yaml"><code>service: web

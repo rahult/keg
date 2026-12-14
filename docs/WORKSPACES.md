@@ -552,7 +552,7 @@ tied to nothing is told that a release ties it.
   commits (through a rollback, the release it went back to), when it was
   made, whether its container runs or exited and with what code, whether
   its health check answers now (one it can ask: HTTP or gRPC), its public
-  address if its `keg.yaml` says `public: true`, and one line each for
+  address if published, and one line each for
   what waits for you and for what failed or was refused since it was
   applied. No secret and no value of its environment is said.
 - `service_logs`: the last lines (100, or as many as asked, 500 at most

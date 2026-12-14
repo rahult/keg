@@ -221,7 +221,7 @@ keg settings experimental on all       # every one, each after what it needs; `o
 </tr>
 <tr>
 <td><code>public-services</code></td>
-<td>A service whose definition says <code>public: true</code> under <code>run</code> is answered to the world over HTTPS at a name of its own under the node's public name (<code>https://SERVICE.&lt;node's name&gt;</code>), from its deploy there until a deploy that no longer says so. Only on a node started with <code>--public-domain</code>. New in 0.15.11: the name gains its environment's if another has it and only the node's log says so; there is no sign-in in front of it, and whoever can deploy to the node can make a service public</td>
+<td>A deployed service with <code>run.port</code> gets public HTTPS by default on Keg Cloud. Set <code>run.public: false</code> to keep it private. A self-hosted node requires <code>--public-domain</code> and an explicit <code>run.public: true</code>. Anyone can reach a public service. The service handles its own authentication.</td>
 </tr>
 <tr>
 <td><code>remote-builds</code></td>

@@ -3,41 +3,35 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.27</title>
-            <pubDate>Mon, 14 Dec 2026 08:13:21 +1100</pubDate>
+            <title>0.15.28</title>
+            <pubDate>Tue, 15 Dec 2026 09:11:07 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>63</sparkle:version>
-            <sparkle:shortVersionString>0.15.27</sparkle:shortVersionString>
+            <sparkle:version>64</sparkle:version>
+            <sparkle:shortVersionString>0.15.28</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.27 lets one Keg Cloud instance be used from several computers at once, tells an agent at once that signing in is yours, and can show how busy each node is without opening it.
+            <description sparkle:format="markdown"><![CDATA[Keg Cloud now gives a deployed service with a port a public HTTPS address by default. The Mac app and web console open that address, and a workspace that deploys a release reports its URL.
 
-## Keg Cloud
+## Before you deploy
 
-- **One instance from several computers at once.** `keg cloud connect NAME` from a second computer cut the first one off, and each computer's weekly renewal then cut off the other. Now each computer has a way in of its own, so a laptop, a Mac mini and the agents on each use the same instance together.
-  - A node names its computer to Keg Cloud with sixteen random hex digits that say nothing of it or of you. `keg account whoami` shows the first six.
-  - Five computers a person on an instance at most. Instances at cloud.runkeg.com lists yours, each with **Remove this computer**, which withdraws that computer's way in on the instance.
-  - A computer whose way in ran out and was never asked for again stops counting.
-  - On a team's instance, someone who leaves loses every computer's way in, and a way in under a member's name that Keg Cloud never gave is withdrawn at the next check, as before.
-  - Each computer needs Keg 0.15.27. One with an older Keg keeps the single way in it had, and counts as one of the five.
+Anyone can reach a public service. The service handles its own sign-in. To keep a service private, set `public: false` under `run` in `keg.yaml` before deploying.
 
-## Added
+```yaml
+run:
+  port: 8080
+  public: false
+```
 
-- **A member may read how busy and how full a node is** (the node's totals, no container's), so a phone joined with a member's invitation can show it.
+Upgrading Keg alone leaves running services unchanged. The default applies when the next release goes live, including in a Cloud instance's local environment. The change summary shows whether the release requests a public address.
 
-## Fixed
-
-- **An agent is told that signing in is yours before anything happens.** `keg account login` with an agent's credential opened the browser, let the sign-in finish and was refused only at the end. Now it is refused at once, with nothing opened or kept, and says to ask you to run it at your own terminal; `keg account logout` the same. Where the node keeps no sign-in, an agent's `keg cloud connect NAME` says that too.
+Update both the machine preparing a release and the Cloud instance before relying on an explicit opt-out. Earlier versions could drop `public: false` when saving a release. If a service must stay private, deploy it again with that setting using the updated version before promoting it. Check older releases before rolling back.
 
 ## Experimental
 
-- **New: `glances`**, off by default: how busy each node is, at a glance. Under each node and Keg Cloud instance in the lists, its processor, memory and disk as short bars (orange from 75%, red from 90%) and its processor over the last hour as a line. Turn it on with `keg settings experimental on glances`. An instance shows figures once its node runs Keg 0.15.27.
-- `agent-cloud-connect`, new in 0.15.26, stays experimental and off by default.
-
-Nothing graduated in this release.
+Keg Cloud enables `public-services` when it sets up an instance. A node with that feature turned off stays private. On a self-hosted node, a service still needs `public: true` to opt in. Workspace previews keep their separate access settings. No experimental features graduate in this release.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.27/Keg-0.15.27.zip" length="43343402" type="application/octet-stream" sparkle:edSignature="XQsMXViLGBJso4I4QRM3rt2Cq6Uv6xaV4WqQzrlwhit584MuzZ39hAS3n5X1eFl7fmWbrRGEmEro+IL8m00nCQ=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.28/Keg-0.15.28.zip" length="43349649" type="application/octet-stream" sparkle:edSignature="WwRJQ+JXEuvzSk5CP9iH4B8TWk1WYM71mRxVemU2bz0HVsabuBo4y5Zh9ksC3etx6xH+RcvEKWGldw4iQHZHBw=="/>
         </item>
     </channel>
 </rss>

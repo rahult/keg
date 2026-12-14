@@ -88,7 +88,10 @@ for `keg changes` or the service's output.
 
 ## HTTPS and the world
 
-- Each service also answers over HTTPS at the address `keg up` prints.
+- On Keg Cloud, services with a port get public HTTPS by default.
+  Set `run.public: false` for private services. Use the address returned
+  by the deployment. A workspace preview has separate access settings.
+- Local HTTPS uses the node's certificate authority.
   Check it with `keg trust --print > ca.pem` and
   `curl --cacert ca.pem <address>`. Never run `keg trust` without `--print`.
 - Opening a service to the world (`keg share`) is the person's.

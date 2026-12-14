@@ -823,19 +823,26 @@ on, and:
 
 ### A public service (experimental, `public-services`)
 
-A service whose `keg.yaml` says `public: true` under `run`, and has a
-`port`, is answered to the world by the node's front door at
-`https://SERVICE.<the node's public name>`, from the moment a deploy of
-it is serving and until a deploy whose definition no longer says so. The
-front door ends TLS, with a certificate got for that name as a share's
-is, and passes the connection to the service's port as it is.
+For a service with `run.port`, the destination node decides whether to
+serve it at `https://SERVICE.<the node's public name>` when a deployment
+succeeds. The node terminates TLS and forwards requests to that port.
+
+| `run.public` | Keg Cloud instance | Self-hosted node |
+|---|---|---|
+| Omitted | Public | Private |
+| `true` | Public | Public |
+| `false` | Private | Private |
+
+Keg Cloud configures the node's public name as `INSTANCE.runkeg.dev`.
+The environment name does not affect the default. An explicit `false`
+travels with a release and removes its previous route on redeployment.
 
 - Only on a node started with `--public-domain`, and only while
   `public-services` is on. Otherwise the line is read and nothing is
   public.
 - The name is the service's own. If another environment's service has
   it, or something is shared under it, the environment's name is added
-  (`SERVICE-ENV`); the node's log says which.
+  (`SERVICE-ENV`). Read the assigned HTTPS URL from `ServiceInfo.public`.
 - A service that is not running is not answered. There is no sign-in in
   front of a public service: it is the service's to ask who is calling.
 

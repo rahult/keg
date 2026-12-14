@@ -123,7 +123,17 @@ The kubeconfig's context, cluster and user are all `keg`, so it sits beside othe
 docker run --rm -v /run/host-services/ssh-auth.sock:/ssh-agent -e SSH_AUTH_SOCK=/ssh-agent alpine/git ls-remote git@github.com:you/private.git
 ```
 
-**HTTPS, here and for the world.** What `keg up` deploys answers on this computer at `https://SERVICE.keg.localhost` (in `local`; `SERVICE.ENV.keg.localhost` elsewhere), with a certificate from the node's own authority, which vouches for names under `keg.localhost` and nothing else; `keg trust` has this computer's browsers accept it. For the world, give a node you run a public name:
+**Public HTTPS on Keg Cloud.** Starting with Keg 0.15.28, deploying a service with `run.port` publishes it over HTTPS by default on Cloud instances with public services enabled. Use the address returned by the deployment, usually `https://SERVICE.INSTANCE.runkeg.dev`. Anyone can reach that URL. The application handles its own authentication.
+
+For a private service, set `public: false` under `run` in `keg.yaml` before deploying. Use Keg 0.15.28 or later on both the sending and receiving nodes so the opt-out travels with the release. Earlier releases could omit an explicit false, so check the setting before a promotion or rollback. Upgrading alone leaves existing routes unchanged.
+
+```yaml
+run:
+  port: 8080
+  public: false
+```
+
+**Local HTTPS and sharing from a self-hosted node.** What `keg up` deploys answers on this computer at `https://SERVICE.keg.localhost` (in `local`; `SERVICE.ENV.keg.localhost` elsewhere), with a certificate from the node's own authority, which vouches for names under `keg.localhost` and nothing else; `keg trust` has this computer's browsers accept it. For the world, give a node you run a public name:
 
 ```sh
 # on the server: *.apps.example.com points at it, ports 80 and 443 reach it

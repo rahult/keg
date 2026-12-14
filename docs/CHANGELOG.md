@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.15.28] — 2026-12-15
+
+### Changed
+- **Keg Cloud publishes services with a port over HTTPS by default.** Set `public: false` under `run` in `keg.yaml` for a private service. Upgrading alone leaves live routes unchanged. The default applies on deployment, including promotion and rollback. Self-hosted nodes still require an explicit opt-in.
+- The Mac app, the web console and workspace releases show the assigned public address. The change summary says when a deployment will publish a service or remove its address.
+
 ## [0.15.27] — 2026-12-13
 
 ### Added
