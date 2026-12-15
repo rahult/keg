@@ -42,6 +42,17 @@ class CheckSite(unittest.TestCase):
         code, out = run(SITE, "--draft")
         self.assertEqual(code, 0, out)
 
+    def test_cloud_explains_what_is_billed_published_approved_and_reported(self):
+        page = (SITE / "keg-cloud.html").read_text()
+        for claim in ("US$16", "per month", "0.15.28", "public HTTPS by default",
+                      "public: false", "account-runs", "auto", "person", "manual",
+                      "refund", "cancellation", "contact@runkeg.com"):
+            with self.subTest(claim=claim):
+                self.assertIn(claim, page)
+        for stale in ("nothing is for sale yet", "Nothing is public that", "Never told",
+                      "holds each release until a person approves"):
+            self.assertNotIn(stale, page + (SITE / "index.html").read_text())
+
     def test_missing_version_line_fails(self):
         f = self.site / "index.html"
         lines = [l for l in f.read_text().splitlines() if "<p>Keg 0." not in l]
