@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.30] — 2026-12-16
+
+### Added
+- **`keg vm restart`** stops the Mac's VM and starts it again with the settings it had. After an update the VM goes on running the older Keg until it is restarted, and `keg update` now names this one command. Every container in it stops; deployed services and machines that were running start again.
+- **The Mac app says when an update is not finished.** While its Linux machine still runs an older Keg than the app, a bar over every page and an item in the menu bar say so, with **Restart Keg…**, which names the containers that stop before it does anything.
+
 ## [0.15.29] — 2026-12-15
 
 ### Keg for iPhone and iPad

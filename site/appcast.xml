@@ -3,41 +3,30 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.29</title>
-            <pubDate>Tue, 15 Dec 2026 19:40:55 +1100</pubDate>
+            <title>0.15.30</title>
+            <pubDate>Wed, 16 Dec 2026 04:29:00 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>65</sparkle:version>
-            <sparkle:shortVersionString>0.15.29</sparkle:shortVersionString>
+            <sparkle:version>66</sparkle:version>
+            <sparkle:shortVersionString>0.15.30</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.29 lets a computer of yours name what runs on it in your account's list, so Keg for iPhone and iPad can show it, and brings a first, experimental kind of virtual machine to a Linux host. Both are off until you turn them on.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.30 makes an update on a Mac easier to finish. Updating the Mac app replaces the app, but Keg's Linux machine goes on running the older Keg until it is restarted. Keg now says so, and restarts it for you.
+
+## New
+
+- **The Mac app says when an update is not finished.** While the Linux machine still runs an older Keg than the app, a bar over every page and an item in the menu bar offer **Restart Keg…**. It names the containers that stop before it does anything.
+- **`keg vm restart`** stops the Linux machine and starts it again with the settings it had. `keg update` now names this one command.
+
+Every container stops in a restart. Deployed services and machines that were running start again by themselves; a container you started yourself may need starting again.
+
+The bar shows for this update too: once the app is on 0.15.30, use **Restart Keg…** to finish it.
 
 ## Experimental
 
-- **New: `account-runs`**, off by default: what runs here, in your account's list. A computer signed in to your Keg account (a Mac mini, say) names its services and containers, and whether each is running, with what it already tells Keg Cloud every five minutes. Keg for iPhone and iPad then opens that computer to its services and containers.
-  - To read only. Keg Cloud is given no way in to the computer: nothing is started, stopped or opened from there.
-  - The first 40 services and 40 containers are named, running ones first. Nothing of a container's variables, files, ports or logs is said.
-  - Whoever is signed in to the account, and the members of a team the computer is listed for, can read the names.
-  - Turn it on with `keg settings experimental on account-runs`, or under Settings › Experimental in the Mac app. It needs `accounts`. Turned off, the next telling names nothing and Keg Cloud forgets the names.
-- **New: `guests`**, off by default: virtual machines on a Linux host. `keg guest create NAME --cores N --memory GB --disk GB [--script FILE]` makes one, stopped; `start`, `stop`, `rm`, `ls` and `resize` keep it.
-  - The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest, and gives guests nine tenths of its disk at most. `keg guest ls` says what room is left. A disk only grows.
-  - A guest is a person's, not an agent's.
-  - It needs Linux with `/dev/kvm` and `qemu-utils`, and the node run as root on cgroup v2. In this release a guest has no network. A start can take two minutes.
-- `glances` (0.15.27) and `agent-cloud-connect` (0.15.26) stay experimental and off by default.
-
-Nothing graduated in this release.
-
-## Keg for iPhone and iPad
-
-The app has its own builds, through TestFlight. Build 0.15.27 (8) works with this release:
-
-- **What runs on your own computers**, as above, once the computer runs Keg 0.15.29 with `account-runs` on.
-- **Containers**: every container on a node or instance, with its logs and **Start**, **Stop…** and **Restart…**.
-- **Open what is deployed**: a service with a public address opens in a browser of the app's own, over HTTPS only.
-- **An iPad app**: the same app, with a sidebar and Split View.
+Nothing new is experimental in this release, and nothing graduated. `account-runs` and `guests` (0.15.29), `glances` (0.15.27) and `agent-cloud-connect` (0.15.26) stay experimental and off by default.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.29/Keg-0.15.29.zip" length="43558645" type="application/octet-stream" sparkle:edSignature="cQGBVDNtY67c1zg0lwfO/QMyXxTBuc8rkjsg7Gb6aSJ5vqkAHOkXt6BBYGZdvbWeQTsaHbfk2nx2r3WsYx3GAA=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.30/Keg-0.15.30.zip" length="43570949" type="application/octet-stream" sparkle:edSignature="SOlnP3zrLWMkTdjZHV8lBRMSCqwPTzlut6WDd8SNH5Zz1nSHFruPrT87v2OCZOgwJI6I8XMG9mCeIKoGo6RZBg=="/>
         </item>
     </channel>
 </rss>
