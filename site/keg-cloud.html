@@ -49,7 +49,7 @@
         </div>
       </div>
 <pre class="cmd" tabindex="0">keg account login
-keg cloud new shop
+keg cloud connect shop
 keg up --env shop
 <span class="o">https://storefront.shop.runkeg.dev</span></pre>
     </div>
@@ -60,18 +60,21 @@ keg up --env shop
   <div class="wrap">
     <div class="head">
       <h2>What is open today</h2>
-      <p class="lead">Keg Cloud is in early access, and nothing is for sale yet.</p>
+      <p class="lead">The Small pilot is by invitation. US$16 per month covers one Linux instance with 2 vCPUs, 4 GB of memory and a 40 GB disk. The software on your own machines stays free.</p>
     </div>
     <table class="facts">
       <thead><tr><td></td><th scope="col">Every account</th><th scope="col">Early access</th></tr></thead>
       <tbody>
         <tr><th scope="row">Your own computers</th><td data-of="Every account">Each Mac or Linux machine you sign in, whether it is here, and how many containers it runs</td><td data-of="Early access">The same</td></tr>
         <tr><th scope="row">Your team</th><td data-of="Every account">Invite people by email and give them roles</td><td data-of="Early access">Share an instance with them</td></tr>
-        <tr><th scope="row">Instances</th><td data-of="Every account">Use one that a team you are in has</td><td data-of="Early access">Make your own, where it is turned on for your account</td></tr>
+        <tr><th scope="row">Instances</th><td data-of="Every account">Use one that a team you are in has</td><td data-of="Early access">Connect to the instance set up for your account</td></tr>
       </tbody>
     </table>
     <div class="stack">
-      <p class="lead">To make your own instance, write to <a href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">contact@runkeg.com</a> from the address you sign in with, and say what you want to run.</p>
+      <p class="lead">For an invitation, write to <a href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">contact@runkeg.com</a> from the address you sign in with, and say what you want to run.</p>
+      <p>Bring a project you can rebuild from a copy you keep elsewhere. The pilot is for development. Keep your own backups and leave sensitive or irreplaceable data off the instance.</p>
+      <p>We confirm capacity before checkout. Billing recurs monthly until you cancel. Stopping or removing a machine does not cancel a subscription. When a plan ends, the machine stops and its disk is retained pending removal.</p>
+      <p>For cancellation, a refund request, help exporting or deleting your data, or an abuse report, email <a href="mailto:contact@runkeg.com">contact@runkeg.com</a>. Include your instance name and leave out credentials. If you were charged without receiving an instance, contact us before trying again.</p>
       <div class="actions"><a class="btn" href="mailto:contact@runkeg.com?subject=Keg%20Cloud%20early%20access">Request early access</a></div>
     </div>
   </div>
@@ -83,15 +86,15 @@ keg up --env shop
     <div class="trio">
       <div>
         <h3>Deploy to it</h3>
-        <p>It is an environment like any other. <code>keg up</code> sends your project, and a release you send is applied at once, with no approval step. A release a coding agent proposes waits for you.</p>
+        <p>Check the target environment before deploying. With <code>person</code>, your releases can go live immediately and an agent’s wait for you. With <code>manual</code>, every release waits. With <code>auto</code>, eligible proposals can go live without a review.</p>
         <pre class="cmd" tabindex="0">keg up --env shop</pre>
       </div>
       <div>
-        <h3>Put a service on the web</h3>
-        <p>Say so in its <code>keg.yaml</code> and it answers over HTTPS at a name of its own. Nothing is public that doesn't say so.</p>
+        <h3>Choose who can reach it</h3>
+        <p>Since 0.15.28, a deployed Cloud service with a port gets public HTTPS by default. Anyone can reach it. Your app handles sign-in. For a private deployment, update both ends, then set this in <code>keg.yaml</code> before deploying. Check older releases before promotion or rollback.</p>
         <pre class="cmd" tabindex="0">run:
   port: 8080
-  public: true</pre>
+  public: false</pre>
       </div>
       <div>
         <h3>Open its console</h3>
@@ -115,7 +118,7 @@ keg up --env shop
       </div>
       <div>
         <h3>Remove it</h3>
-        <p>An instance is yours to stop, start and remove. Removing one removes what is on it.</p>
+        <p>You can stop and start your instance. Back up your files before removal. If it is protected, ask support to remove it.</p>
         <pre class="cmd" tabindex="0">keg cloud rm shop</pre>
       </div>
     </div>
@@ -137,7 +140,7 @@ codex mcp add keg-cloud --url https://mcp.runkeg.com/mcp</pre>
     <dl class="more one">
       <div><dt>A workspace is ready</dt><dd>The agent writes files and runs commands at once, in a walled machine on your instance with node, python and git. It makes nothing on your computer.</dd></div>
       <div><dt>You look at what it built</dt><dd>What it runs gets a private preview address. Your browser is shown a code, and you let it in from your instance's page.</dd></div>
-      <div><dt>You decide what ships</dt><dd>The agent proposes a release and cannot approve one. It waits in your console under Needs you.</dd></div>
+      <div><dt>You decide what ships</dt><dd>The agent cannot approve its own proposal. Choose <code>person</code> or <code>manual</code> to require your review in the console under Needs you.</dd></div>
       <div><dt>It reaches your instances only</dt><dd>An agent signed in as you works on your instances, and no one else's.</dd></div>
     </dl>
   </div>
@@ -147,12 +150,12 @@ codex mcp add keg-cloud --url https://mcp.runkeg.com/mcp</pre>
   <div class="wrap split">
     <div class="stack">
       <h2>What it knows about your computers</h2>
-      <p class="lead">Only what is here, only from a computer you signed in, and only until you sign it out.</p>
+      <p class="lead">A computer reports to your account while it is signed in.</p>
       <p class="soft">Accounts are still an experimental feature of Keg. Signing in turns it on for that computer. <code>keg account logout</code> takes the computer off your list.</p>
     </div>
     <dl class="more one">
       <div><dt>Told at sign-in, then every five minutes</dt><dd>The computer's name, whether it is a Mac or Linux and its processor, Keg's version, how many containers it has and how many run.</dd></div>
-      <div><dt>Never told</dt><dd>What the containers are: no names, no images, no files.</dd></div>
+      <div><dt>Optional names</dt><dd>With <code>account-runs</code> enabled, up to 40 services and 40 containers report their names and running state to your account and the team the computer is listed for. This is off by default. Reports exclude files, logs and environment variables.</dd></div>
       <div><dt>Without an account</dt><dd>Keg tells Keg Cloud nothing at all, and everything on your own machines works.</dd></div>
     </dl>
   </div>

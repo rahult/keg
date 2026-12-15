@@ -29,6 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check public links, download information and Cloud promises
+        run: |
+          python3 -m unittest tools.test_check_site
+          python3 tools/check_site.py site
+
       - uses: actions/configure-pages@v5
         with:
           # Auto-enable Pages (source: GitHub Actions) on first deploy.

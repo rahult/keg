@@ -18,19 +18,16 @@ def html_classes(d):
     return m.group(1).split() if m else []
 
 
-def visible(d, cls):
-    return len(re.findall(rf'class="{cls}[^"]*\bis-visible\b', d))
-
-
 class Story(unittest.TestCase):
     def test_page_loads_story_js(self):
         self.assertIn('<script src="story.js" defer></script>', (SITE / "index.html").read_text())
 
-    def test_film_in_view_is_revealed_and_steps_below_are_not(self):
-        d = dom(SITE / "index.html")
+    def test_the_opening_stops_at_ship_until_a_person_approves(self):
+        d = dom(SITE / "index.html", budget=10000)
         self.assertIn("js-anim", html_classes(d))
-        self.assertEqual(visible(d, "film-frame"), 1)
-        self.assertEqual(visible(d, "step-card"), 0)
+        self.assertRegex(d, r'class="stop\b[^"]*\bwaiting\b[^"]*" data-floor="ship"')
+        self.assertNotIn("approved", html_classes(d))
+        self.assertIn('data-out="host">nothing new yet</span>', d)
 
     def test_reduced_motion_never_hides_anything(self):
         d = dom(SITE / "index.html", "--force-prefers-reduced-motion")
