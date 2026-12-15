@@ -483,6 +483,16 @@ run:
 <p>What is taken: files, folders and symbolic links only; no path that is absolute or has <code>..</code> in it; nothing written through a link; a link only up as far as the folder itself and then down, never <code>..</code> after a name; modes kept to read, write and execute; at most 2 GiB and 200,000 entries, and never into the last 2 GiB of the node's disk. Anything else refuses the whole folder, and nothing of it is left.</p>
 <p>A long name, or a note before an entry, is 64 KiB at most, and the whole is counted as it is unpacked, so a few bytes sent cannot become more than a folder may be.</p>
 <p>The sending node sends only what the build reads: the folder that is built from, less what the <code>.dockerignore</code> there leaves out (never the Dockerfile or the ignore file), the <code>keg.yaml</code>, and an app's <code>migrations</code>. Nothing else beside them in the folder is sent. An ignore file that is there and cannot be read stops the send. It sends only when the other node's processor, as its <code>GET /v1/ping</code> says, is not its own.</p>
+<h3 id="guests-experimental-guests">Guests (experimental, <code>guests</code>)</h3>
+<p>A Linux host with <code>/dev/kvm</code> runs Ubuntu virtual machines of its own, each a whole instance. Every route is a person's, never an agent's or a door's. Memory and disk are whole GB; the node keeps them in MiB.</p>
+<ul>
+<li><code>GET /v1/guests</code> answers <code>{"guests": [...], "room": {"cores", "memory_gb", "disk_gb"}, "ready"}</code>. A guest is <code>{"name", "cores", "memory_gb", "disk_gb", "run", "state", "said"}</code>, <code>state</code> one of <code>stopped</code>, <code>running</code> and <code>failed</code> (set to run and not running), <code>said</code> the last thing said of it, as why it did not start. <code>room</code> is what is still free to promise, rounded down; its memory is what one more guest may have, the 256 MB each running guest's monitor costs taken off. <code>ready</code> is there only when the host cannot run guests, and says why.</li>
+<li><code>POST /v1/guests</code>, <code>{"name", "cores", "memory_gb", "disk_gb", "script"}</code> makes a guest, stopped. <code>script</code> is what it runs as it first starts (cloud-init user data); without one it boots and does nothing.</li>
+<li><code>PUT /v1/guests/NAME</code>, any of <code>{"cores", "memory_gb", "disk_gb"}</code>, at least one, changes a guest. One that runs is started again with the new figures; while the host could not start it again it is refused, saying why. A disk only grows.</li>
+<li><code>POST /v1/guests/NAME/start</code> and <code>POST /v1/guests/NAME/stop</code> set a guest to run, or not, and answer it.</li>
+<li><code>DELETE /v1/guests/NAME</code> removes a stopped guest and its disk; one that runs is refused, saying to stop it first.</li>
+</ul>
+<p>A guest that would pass what the host may promise is refused, saying which and how much is free. In this release a guest has no network.</p>
 <h3 id="kegs-private-network-experimental-private-network">Keg's private network (experimental, <code>private-network</code>)</h3>
 <p>A node joins Keg's private network for <code>keg cloud connect</code>, where Keg Cloud says the instance is on it, and then reaches a node on it there first.</p>
 <ul>

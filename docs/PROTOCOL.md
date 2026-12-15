@@ -1007,6 +1007,35 @@ Dockerfile or the ignore file), the `keg.yaml`, and an app's
 file that is there and cannot be read stops the send. It sends only when
 the other node's processor, as its `GET /v1/ping` says, is not its own.
 
+### Guests (experimental, `guests`)
+
+A Linux host with `/dev/kvm` runs Ubuntu virtual machines of its own,
+each a whole instance. Every route is a person's, never an agent's or a
+door's. Memory and disk are whole GB; the node keeps them in MiB.
+
+- `GET /v1/guests` answers `{"guests": [...], "room": {"cores",
+  "memory_gb", "disk_gb"}, "ready"}`. A guest is `{"name", "cores",
+  "memory_gb", "disk_gb", "run", "state", "said"}`, `state` one of
+  `stopped`, `running` and `failed` (set to run and not running), `said`
+  the last thing said of it, as why it did not start. `room` is what is
+  still free to promise, rounded down; its memory is what one more guest
+  may have, the 256 MB each running guest's monitor costs taken off. `ready` is there only when the
+  host cannot run guests, and says why.
+- `POST /v1/guests`, `{"name", "cores", "memory_gb", "disk_gb",
+  "script"}` makes a guest, stopped. `script` is what it runs as it first
+  starts (cloud-init user data); without one it boots and does nothing.
+- `PUT /v1/guests/NAME`, any of `{"cores", "memory_gb", "disk_gb"}`, at
+  least one, changes a guest. One that runs is started again with the new
+  figures; while the host could not start it again it is refused, saying
+  why. A disk only grows.
+- `POST /v1/guests/NAME/start` and `POST /v1/guests/NAME/stop` set a
+  guest to run, or not, and answer it.
+- `DELETE /v1/guests/NAME` removes a stopped guest and its disk; one that
+  runs is refused, saying to stop it first.
+
+A guest that would pass what the host may promise is refused, saying
+which and how much is free. In this release a guest has no network.
+
 ### Keg's private network (experimental, `private-network`)
 
 A node joins Keg's private network for `keg cloud connect`, where Keg

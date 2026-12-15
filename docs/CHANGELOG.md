@@ -1,6 +1,18 @@
 # Changelog
 
-## [Unreleased]
+## [0.15.29] — 2026-12-15
+
+### Keg for iPhone and iPad
+- **What runs on your own computers.** A computer signed in to your account (a Mac mini, say) opens in the app to its services and containers by name, with whether each runs, as it last told Keg Cloud. To read only: Keg Cloud has no way in to a computer, so nothing is started, stopped or opened from there. The computer says so only where you turn on **What runs here, in your account's list** under Experimental (`account-runs`, off by default, Keg 0.15.29): it then names the first 40 services and 40 containers with what it already tells Keg Cloud every five minutes, and nothing of their variables, files, ports or logs. Turned off, the next telling names nothing and Keg Cloud forgets them.
+- **Containers.** Every container on a node or instance, running ones first, from the Services tab (a Services / Containers switch) and from a **Containers** row on each node's page. A container's page has its state, image, ports, the service it runs, its limits, folders and restart rule, its **Logs**, and **Start**, **Stop…** and **Restart…**; Stop and Restart ask first and then ask for Face ID or the passcode, as approving does. The names of its variables are not shown. Removing one, and making one, stay on the Mac.
+- **Open what is deployed, in Keg.** A service with a public address (`public: true` under `run`, on a node with a public name) has **Open** on its page, on its container's, and under **Addresses** on its node's page, with what is shared through another node. It opens in a browser of the app's own: back, forward, reload, share, Open in Safari. It loads HTTPS only and stays on that address and names under it; a link anywhere else leaves for Safari. It keeps its own cookies, so a sign-in to your app lasts (Account › **Clear Website Data…**), and shares nothing with Keg's own sign-in or your nodes. A share that is plain HTTP on a port opens in Safari instead. A service with none says how to give it one.
+- **An iPad app.** The same app on an iPad: the tabs become a sidebar, Instances and Services are a list beside what is picked, the browser's controls sit beside the address, and it takes part in Split View in every orientation. Sentences say "this iPad" there.
+- **A pipeline of its own to TestFlight.** A tag `iphone-vVERSION-BUILD` tests, archives and uploads the app (`.github/workflows/iphone.yml`, `Scripts/release-iphone.sh`), apart from Keg's release; the script does the same by hand.
+- Build 0.15.27 (6) uploaded to TestFlight, by that pipeline.
+- **Fixed:** right after signing in, Account said 0 instances and 0 computers until the account had been read; it now says it is reading it, or why it could not. In a narrow list a computer's name no longer breaks over two lines beside "Last here": when it was last here goes under the name. Build 0.15.27 (7).
+
+### Added
+- **Guests: virtual machines on a Linux host** (experimental, `guests`, off until turned on). `keg guest create NAME --cores N --memory GB --disk GB [--script FILE]` makes one, stopped; `start`, `stop`, `rm`, `ls` and `resize` (`--cores`, `--memory`, `--disk`; a disk only grows, and a guest that runs is started again) keep it. The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest for its monitor, and gives guests nine tenths of its disk at most; `ls` says what room is left. A guest is a person's, not an agent's. It needs Linux with `/dev/kvm` and `qemu-utils`, and the node run as root on cgroup v2; in this release a guest has no network, and it has not yet been run on a real host. Routes: `GET`/`POST /v1/guests`, `PUT`/`DELETE /v1/guests/NAME`, `POST /v1/guests/NAME/start` and `/stop`. See docs/GUESTS.md.
 
 ## [0.15.28] — 2026-12-15
 

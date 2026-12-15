@@ -3,35 +3,41 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.28</title>
-            <pubDate>Tue, 15 Dec 2026 09:11:07 +1100</pubDate>
+            <title>0.15.29</title>
+            <pubDate>Tue, 15 Dec 2026 19:40:55 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>64</sparkle:version>
-            <sparkle:shortVersionString>0.15.28</sparkle:shortVersionString>
+            <sparkle:version>65</sparkle:version>
+            <sparkle:shortVersionString>0.15.29</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg Cloud now gives a deployed service with a port a public HTTPS address by default. The Mac app and web console open that address, and a workspace that deploys a release reports its URL.
-
-## Before you deploy
-
-Anyone can reach a public service. The service handles its own sign-in. To keep a service private, set `public: false` under `run` in `keg.yaml` before deploying.
-
-```yaml
-run:
-  port: 8080
-  public: false
-```
-
-Upgrading Keg alone leaves running services unchanged. The default applies when the next release goes live, including in a Cloud instance's local environment. The change summary shows whether the release requests a public address.
-
-Update both the machine preparing a release and the Cloud instance before relying on an explicit opt-out. Earlier versions could drop `public: false` when saving a release. If a service must stay private, deploy it again with that setting using the updated version before promoting it. Check older releases before rolling back.
+            <description sparkle:format="markdown"><![CDATA[Keg 0.15.29 lets a computer of yours name what runs on it in your account's list, so Keg for iPhone and iPad can show it, and brings a first, experimental kind of virtual machine to a Linux host. Both are off until you turn them on.
 
 ## Experimental
 
-Keg Cloud enables `public-services` when it sets up an instance. A node with that feature turned off stays private. On a self-hosted node, a service still needs `public: true` to opt in. Workspace previews keep their separate access settings. No experimental features graduate in this release.
+- **New: `account-runs`**, off by default: what runs here, in your account's list. A computer signed in to your Keg account (a Mac mini, say) names its services and containers, and whether each is running, with what it already tells Keg Cloud every five minutes. Keg for iPhone and iPad then opens that computer to its services and containers.
+  - To read only. Keg Cloud is given no way in to the computer: nothing is started, stopped or opened from there.
+  - The first 40 services and 40 containers are named, running ones first. Nothing of a container's variables, files, ports or logs is said.
+  - Whoever is signed in to the account, and the members of a team the computer is listed for, can read the names.
+  - Turn it on with `keg settings experimental on account-runs`, or under Settings › Experimental in the Mac app. It needs `accounts`. Turned off, the next telling names nothing and Keg Cloud forgets the names.
+- **New: `guests`**, off by default: virtual machines on a Linux host. `keg guest create NAME --cores N --memory GB --disk GB [--script FILE]` makes one, stopped; `start`, `stop`, `rm`, `ls` and `resize` keep it.
+  - The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest, and gives guests nine tenths of its disk at most. `keg guest ls` says what room is left. A disk only grows.
+  - A guest is a person's, not an agent's.
+  - It needs Linux with `/dev/kvm` and `qemu-utils`, and the node run as root on cgroup v2. In this release a guest has no network. A start can take two minutes.
+- `glances` (0.15.27) and `agent-cloud-connect` (0.15.26) stay experimental and off by default.
+
+Nothing graduated in this release.
+
+## Keg for iPhone and iPad
+
+The app has its own builds, through TestFlight. Build 0.15.27 (8) works with this release:
+
+- **What runs on your own computers**, as above, once the computer runs Keg 0.15.29 with `account-runs` on.
+- **Containers**: every container on a node or instance, with its logs and **Start**, **Stop…** and **Restart…**.
+- **Open what is deployed**: a service with a public address opens in a browser of the app's own, over HTTPS only.
+- **An iPad app**: the same app, with a sidebar and Split View.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.28/Keg-0.15.28.zip" length="43349649" type="application/octet-stream" sparkle:edSignature="WwRJQ+JXEuvzSk5CP9iH4B8TWk1WYM71mRxVemU2bz0HVsabuBo4y5Zh9ksC3etx6xH+RcvEKWGldw4iQHZHBw=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.29/Keg-0.15.29.zip" length="43558645" type="application/octet-stream" sparkle:edSignature="cQGBVDNtY67c1zg0lwfO/QMyXxTBuc8rkjsg7Gb6aSJ5vqkAHOkXt6BBYGZdvbWeQTsaHbfk2nx2r3WsYx3GAA=="/>
         </item>
     </channel>
 </rss>

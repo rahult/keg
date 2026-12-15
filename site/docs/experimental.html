@@ -145,6 +145,16 @@ keg settings experimental on all       # every one, each after what it needs; `o
 <td>How busy each node is, at a glance (new in 0.15.27): under each node and Keg Cloud instance in the Mac app's and the console's lists, its processor, memory and disk as short bars (orange from 75%, red from 90%), and its processor over the last hour as a line. A node keeps the last hour of its own a minute at a time (<code>GET /v1/usage</code> says it as <code>recent</code>, and a member may read it) and says it to Keg Cloud with what it already says every five minutes; an instance's figures are what its node last said there, faded when it is away. The iPhone app has its own switch, under Account › Experimental.</td>
 <td></td>
 </tr>
+<tr>
+<td><code>guests</code></td>
+<td>Guests on a host (new in 0.15.29): a Linux host runs Ubuntu virtual machines of its own, each with its own cores, memory and disk: <code>keg guest create</code>, <code>start</code>, <code>stop</code>, <code>resize</code>, <code>rm</code> and <code>ls</code> (<code>v1/guests</code>). The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest, and gives guests nine tenths of its disk at most. A person's, not an agent's. Needs Linux with <code>/dev/kvm</code> and <code>qemu-utils</code>, and the node run as root on cgroup v2. In this release a guest has no network. See GUESTS.md.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>account-runs</code></td>
+<td>What runs here, in your account's list (new in 0.15.29; needs <code>accounts</code>): with what the node already tells Keg Cloud every five minutes, it names its services (with their environment) and its containers (with their image) and says whether each is running, the first 40 of each, running ones first. Keg for iPhone and iPad then opens a computer in the account's list to its services and containers, to read only: Keg Cloud is given no way in to the node. Keg Cloud keeps the names until the node next says; turned off, the next telling names nothing and Keg Cloud forgets them. Nothing of a container's variables, files, ports or logs is said.</td>
+<td></td>
+</tr>
 </tbody>
 </table></div>
 <p>Not experimental, and always on: the vault itself (entries, and grants to an app's or a work's service, since 0.13.0), Keg's own model gateway that the assistant, works and apps use, and Chat Completions at a work's door.</p>
