@@ -41,9 +41,16 @@ jobs:
 
       # The site is hand-written HTML with no build step, so the directory
       # ships as-is. site/CNAME is what points keg.rahultrikha.com here.
-      - uses: actions/upload-pages-artifact@v4
+      # Only the disclosure file should be public from a hidden directory.
+      - name: Check the hidden paths in the Pages upload
+        run: |
+          test -f site/.well-known/security.txt
+          test -z "$(find site -path '*/.*' ! -path site/.well-known ! -path site/.well-known/security.txt -print -quit)"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
+          include-hidden-files: true
 
       # Twice in two releases the deploy did not find the artifact the step
       # above had just uploaded ("No artifacts named github-pages were found

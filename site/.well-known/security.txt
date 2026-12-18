@@ -1,0 +1,6 @@
+Contact: mailto:security@runkeg.dev
+Expires: 2027-11-30T00:00:00Z
+Preferred-Languages: en
+Canonical: https://runkeg.dev/.well-known/security.txt
+Canonical: https://runkeg.com/.well-known/security.txt
+Policy: https://runkeg.com/keg-cloud.html#report-abuse
