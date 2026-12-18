@@ -82,6 +82,25 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 </aside>
 <main>
 <h1 id="changelog">Changelog</h1>
+<h2 id="unreleased">Unreleased</h2>
+<h2 id="01532--2026-12-18">[0.15.32] — 2026-12-18</h2>
+<ul>
+<li><strong>One Keg machine interface for Codex.</strong> Local machines are preferred. Discover available cloud instances, switch targets without editing settings and start a new cloud project when local Keg is unavailable.</li>
+<li><strong>Project access.</strong> Approve an exact project folder in the Mac app or the node console. Machine creation resumes after approval. A renewable lease ends temporary grants when an MCP client disappears.</li>
+<li><strong>Keg Cloud.</strong> Account-based selection and the existing optional paired sandbox remain available. The hosted machine calls can name the target for each request.</li>
+</ul>
+<h2 id="01531--2026-12-18">[0.15.31] — 2026-12-18</h2>
+<ul>
+<li><strong>CI/CD in the Mac app.</strong> See builds, deployments, disk usage and cleanup history from a local Keg worker. Share read-only reports with a paired iPhone or the same Keg Cloud account. Build logs stay on the Mac.</li>
+<li>This Mac-only release retains the 0.15.30 command and VM. The restart reminder compares the running node with the bundled runtime.</li>
+</ul>
+<h2 id="other-work-in-progress">Other work in progress</h2>
+<ul>
+<li><strong>Fixed: a Mac that was only idle was shown as away in your account's list.</strong> Keg's VM sleeps when it has nothing to do, and asleep it told Keg Cloud nothing, so after twelve minutes the Mac was "Away" in Keg for iPhone and iPad and at cloud.runkeg.com. The Mac now wakes the sleeping VM for about a second, at most every five minutes, to say it is there. Only where Keg is signed in to an account; not while the VM is powered off (<code>keg settings sleep deep on</code>, with nothing running) or the Mac itself sleeps.</li>
+<li><code>keg init</code> explains when a port gets public HTTPS on Keg Cloud and how to keep it private.</li>
+<li>Cloud checkout is by invitation for a provisioned Small instance. A larger subscription keeps a smaller machine running while a move is arranged. Admin shows payments that need attention.</li>
+<li>New Cloud instances cannot introduce a second owner on shared browser domains until isolation is verified. See <code>docs/CLOUD-PILOT.md</code> for the new settings, rollout and recovery checks.</li>
+</ul>
 <h2 id="01530--2026-12-16">[0.15.30] — 2026-12-16</h2>
 <h3 id="added">Added</h3>
 <ul>
@@ -101,7 +120,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 </ul>
 <h3 id="added-1">Added</h3>
 <ul>
-<li><strong>Guests: virtual machines on a Linux host</strong> (experimental, <code>guests</code>, off until turned on). <code>keg guest create NAME --cores N --memory GB --disk GB [--script FILE]</code> makes one, stopped; <code>start</code>, <code>stop</code>, <code>rm</code>, <code>ls</code> and <code>resize</code> (<code>--cores</code>, <code>--memory</code>, <code>--disk</code>; a disk only grows, and a guest that runs is started again) keep it. The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest for its monitor, and gives guests nine tenths of its disk at most; <code>ls</code> says what room is left. A guest is a person's, not an agent's. It needs Linux with <code>/dev/kvm</code> and <code>qemu-utils</code>, and the node run as root on cgroup v2; in this release a guest has no network, and it has not yet been run on a real host. Routes: <code>GET</code>/<code>POST /v1/guests</code>, <code>PUT</code>/<code>DELETE /v1/guests/NAME</code>, <code>POST /v1/guests/NAME/start</code> and <code>/stop</code>. See docs/GUESTS.md.</li>
+<li><strong>Guests: virtual machines on a Linux host</strong> (experimental, <code>guests</code>, off until turned on). <code>keg guest create NAME --cores N --memory GB --disk GB [--script FILE]</code> makes one, stopped; <code>start</code>, <code>stop</code>, <code>rm</code>, <code>ls</code> and <code>resize</code> (<code>--cores</code>, <code>--memory</code>, <code>--disk</code>; a disk only grows, and a guest that runs is started again) keep it. The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest for its monitor, and gives guests nine tenths of its disk at most; <code>ls</code> says what room is left. A guest is a person's, not an agent's. It needs Linux with <code>/dev/kvm</code> and <code>qemu-utils</code>, and the node run as root on cgroup v2; in this release a guest has no network, and real guests have been booted only by the launcher's tests in CI, not yet through a node on a host of its own. Routes: <code>GET</code>/<code>POST /v1/guests</code>, <code>PUT</code>/<code>DELETE /v1/guests/NAME</code>, <code>POST /v1/guests/NAME/start</code> and <code>/stop</code>. See docs/GUESTS.md.</li>
 </ul>
 <h2 id="01528--2026-12-15">[0.15.28] — 2026-12-15</h2>
 <h3 id="changed">Changed</h3>

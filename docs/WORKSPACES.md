@@ -295,6 +295,14 @@ the page with the code.
 
 ### ChatGPT
 
+For Keg Cloud, use **`https://mcp.runkeg.com/mcp`** with OAuth and
+[choose a machine](https://cloud.runkeg.com/connect). The account
+connector supports existing Keg Cloud machines and available monthly
+plans. See [Connecting ChatGPT](KEG-CLOUD.md#connecting-chatgpt).
+
+For direct pairing to a single node, open sign-ins first as described
+above and use the node's own address.
+
 On chatgpt.com (the web only): Plugins > + > "Add custom MCP server";
 give it a name, the address and OAuth. OpenAI's help centre gives tools
 that change things only to Business and Enterprise/Edu workspaces; on

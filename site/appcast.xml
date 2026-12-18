@@ -1,31 +1,38 @@
-<?xml version="1.0" standalone="yes"?>
+<?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
-    <channel>
-        <title>Keg</title>
-        <item>
-            <title>0.15.31</title>
-            <pubDate>Fri, 18 Dec 2026 14:44:10 +1100</pubDate>
-            <link>https://runkeg.com/</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>68</sparkle:version>
-            <sparkle:shortVersionString>0.15.31</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg for Mac now shows **CI/CD** in the sidebar in both Builder and Containers.
+  <channel>
+    <title>Keg</title>
+    <item>
+      <title>0.15.32</title>
+      <pubDate>Fri, 18 Dec 2026 09:13:57 GMT</pubDate>
+      <link>https://runkeg.com/</link>
+      <sparkle:version>71</sparkle:version>
+      <sparkle:shortVersionString>0.15.32</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.32</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">Keg 0.15.32 lets Codex use one Keg connection for development machines on this computer and in Keg Cloud.
 
-- See what the local Keg worker built, which revision is deployed, and the steps and logs for each run.
-- Check disk usage and cleanup history on the internal drive and the configured Atlas drive. Free space can also change because of other disk activity.
-- Choose **CI/CD → Share** to let Keg on your iPhone read the dashboard on the local network or through the same Keg Cloud account. Sharing starts off. Logs remain on the Mac.
+## Development machines
 
-The dashboard reads a configured local worker. Installing this update does not start builds or clean disks on its own. Only register branches you trust to run on your Mac.
+- Keg tries the local agent socket first. If it is unavailable, Keg can use your selected cloud instance or the only running instance you can use. With several choices and no default, it asks which one. It never buys or provisions a server.
+- Ask Codex to switch to local, cloud or automatic selection. The same tools create, list, run, stop and remove machines. Files stay on the machine where you worked. A cloud project has its own folder in `/work`.
+- Cloud access uses the Codex CLI and your Keg Cloud sign-in. Local projects work independently.
 
-This Mac update keeps the 0.15.30 command, Linux machine and standalone downloads. A Mac already running that runtime needs no VM restart for this update.
+## Project access
+
+The Mac app shows the requested folder and the name the client reports. Allow one machine, allow the session, remember the folder for local agents or decline. After approval Keg shares the folder while the VM runs and the agent resumes. Temporary access expires if the agent disappears. You can revoke access in Coding agents.
+
+This update includes a new command and Linux VM. After installing it, restart Keg's VM to run the new daemon. This stops containers. Deployed services and machines return automatically. Later folder approvals do not require a restart.
+
+## Mac image builds
+
+A Dockerfile step that changes a file’s permissions now preserves the file’s contents in the next layer. After restarting the updated VM, use `--no-cache` when rebuilding affected images.
 
 ## Experimental
 
-The CI worker runs trusted projects on the build Mac. Sharing is optional. The existing experimental features and their defaults are unchanged.
-]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.31/Keg-0.15.31.zip" length="48611450" type="application/octet-stream" sparkle:edSignature="mHritGHHKK+2QIrrzonwZxepr17ajWr40Lh+jlsf8SSmFVi4Yk5BXfjMSoAFZhmIwAFyQUk0cqFKlSJHYaVECA=="/>
-        </item>
-    </channel>
+Existing experimental features retain their defaults. No feature graduates in this release.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.32/Keg-0.15.32.zip" length="49245564" type="application/octet-stream" sparkle:edSignature="q0IarUc07kQGqEYe0pyAosprts/VkF9hnnEj7iqNuNVoJncTxPC3ujU2wSjK9iW+aUxXXuFxM/W39+UAGsMjDw==" />
+    </item>
+  </channel>
 </rss>

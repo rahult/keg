@@ -976,6 +976,83 @@ node's user, and on a Mac reached from the Mac alone.
 refused to another machine as to a member: `keg ui` against a node it
 reaches from another machine serves the page itself, as `--local` does.
 
+### Machine targets in Codex
+
+`keg mcp` answers discovery even without a running VM. It checks the
+agent socket on first use. Local machine calls need no Cloud connection.
+A missing or refused socket or a local availability timeout permits
+Cloud discovery. Permission errors, approval requests, invalid credentials
+and failures after dispatch never cause a call to be replayed elsewhere.
+
+`keg_instances` lists the current target, availability and the account's
+instances. `keg_use` accepts a `name` of `auto`, `local`, `cloud` or
+`cloud:<instance>`. Automatic selection prefers local, then the saved
+cloud choice or the only accessible running instance. Multiple choices
+without a default return `choose_instance`. An empty account returns
+`no_cloud_instance`. No call buys, provisions or starts a host.
+
+A connection keeps its selected target to protect existing machines
+with identical names. Use `keg_use` to switch or re-evaluate. No files
+are transferred. The shared tools are `keg_workspace_check`,
+`keg_workspace_request`, `keg_machines`, `keg_machine_create`,
+`keg_machine_run`, `keg_machine_stop` and `keg_machine_remove`.
+For a fresh project an omitted folder means the working directory
+locally or `/work` on Cloud. Cloud removal also deletes that folder.
+Service deployment, local sandbox and backing tools stay local.
+
+The CLI uses an ephemeral Codex app-server connection to the Keg Cloud
+MCP service for OAuth and calls, without a model turn or configuration
+writes. The hosted service can pin each machine call to an instance
+name, rechecking account and team access. With older connectors, Keg
+uses the original workspace tools and rechecks the OAuth client's
+selection before each call. That check and dispatch are separate on
+older servers. Switching a legacy cloud default affects other sessions
+of that OAuth client.
+
+`Scripts/check-unified-mcp.py KEG_BINARY VM_DIRECTORY` exercises Codex
+with only the Keg tools exposed, a disposable VM and a real signed-in
+cloud account. It creates and removes two temporary cloud workspaces
+in sequence. Use an account with a selected or sole running instance.
+
+### Project access for development machines
+
+A local agent socket and an agent invitation can each serve many clients.
+Each `keg mcp` process sends a fresh 256-bit secret in
+`X-Keg-Machine-Session` on machine and project-access calls. The node
+retains a hash and distinguishes requests relayed from another computer.
+The client name comes from MCP initialization and is displayed as
+unverified. Neither the name nor a request ID confers access.
+
+| Call | Who | Effect |
+|---|---|---|
+| `POST /v1/machine-access/check` | Agent | Check `folder` without prompting. With `request_id`, check that request in this session. |
+| `POST /v1/machine-access/request` | Agent | Ask for the canonical project folder. The same pending request returns the same ID for ten minutes. |
+| `GET /v1/machine-access` | Owner | List pending requests and active project grants. |
+| `POST /v1/machine-access/{id}/decide` | Owner | Send `decision` with `once`, `session`, `always` or `deny`. |
+| `DELETE /v1/machine-access/{id}` | Owner | Revoke the grant and stop its machines. |
+| `POST /v1/machine-access/renew` | Agent | Renew only this session's unexpired temporary grants. |
+| `POST /v1/machine-access/close` | Agent | End this session's temporary grants and pending requests. |
+
+Checks with a request ID can wait for up to 2,000 ms per call via
+`wait_ms`. A `machine_access.changed` event tells the app to refresh.
+On a Mac the app first shares the approved folder for writing while the
+VM runs. Keg checks the path again at approval and machine creation.
+The startup shares and `--agent-workspace` settings stay unchanged.
+
+One-time access covers a single machine and its commands for the session.
+Session access covers multiple machines at that exact path. Permanent
+access covers local MCP agents only. Temporary grants end on a clean
+disconnect or a daemon restart. While connected, the MCP server renews
+them every 15 seconds. If it is killed, access expires 60 seconds after
+the last renewal. The node stops the affected machines on its next
+15-second sweep. Revocation leaves machine storage intact.
+These grants do not extend deployment, build-context or migration rights.
+
+The hosted Keg Cloud connector checks the owner's existing account and
+instance permissions. It implements the same check, request, create, list
+and run tools through the selected instance's isolated workspace in
+`/work`. The connector cannot grant access to arbitrary host folders.
+
 ### A folder sent to be built (experimental, `remote-builds`)
 
 A node whose processor is not this one's builds what it is sent, since
@@ -1405,12 +1482,12 @@ off. A node from before this route answers `not_found` (404), `{"error":
 `GET /v1/access/keg-cloud` is still an identity's name, as on any node.
 ## What is recorded today and read later
 
-Every connection Keg encrypts agrees its key with a hybrid exchange first:
-X25519 together with ML-KEM-768, the key exchange standardised to withstand
-a quantum computer (FIPS 203). Someone who records a connection today and
-has such a computer later reads nothing of it, and it is no weaker than
-X25519 alone if ML-KEM is ever found wanting. The other side that has no
-hybrid exchange is answered with X25519, as before: nothing is refused.
+Keg's Rust TLS stack prefers hybrid X25519 and ML-KEM-768. This protects
+the session key against recording today for decryption later, subject
+to the assumptions of the negotiated algorithms. General clients can
+still negotiate a classical group. The Cloud control plane requires TLS
+1.3 with X25519MLKEM768 on both instance links, including over the private
+network. An older endpoint without this group receives no request.
 
 | Connection | Hybrid exchange | With whom |
 |---|---|---|
@@ -1418,9 +1495,11 @@ hybrid exchange is answered with X25519, as before: nothing is refused.
 | Names over HTTPS, public services, previews, mail (`--names-tls`) | `X25519MLKEM768` | Browsers and clients that offer it (current Chrome, Firefox, Safari, curl with OpenSSL 3.5) |
 | What the node asks of others: registries, model providers, the certificate authority, sign-in | `X25519MLKEM768` | Servers that offer it |
 | The SSH door | `mlkem768x25519-sha256` | OpenSSH 9.9 and later |
+| Cloud to instance and connector | `X25519MLKEM768` only | Keg 0.15.24 or later with a compatible TLS stack |
+| Cloud deployment and unlock scripts | `mlkem768x25519-sha256` only | SSH connections made by those scripts |
 
-What is at rest (the vault, sealed with ChaCha20-Poly1305 under a key from
-Argon2) is not a key exchange, and a quantum computer does not open it.
+Storage encryption is separate. Volume encryption protects locked storage.
+It cannot prevent a privileged host operator from reading an unlocked volume.
 
 What is not covered, and why:
 

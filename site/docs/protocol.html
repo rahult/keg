@@ -474,6 +474,63 @@ run:
 <p>What opens the console is kept sealed in the vault as Keg's alone (<code>keg/console</code>), so that the node's database by itself does not give it; its container is told only its SHA-256 (<code>KEG_UI_TOKEN_SHA256</code>), which opens nothing, and the link is given by <code>POST /v1/system/console</code>. A node that kept it in the clear (<code>console.token</code>) takes it in once, and the link a person has goes on working.</p>
 <p>Nothing shares a namespace with a container: Keg's API takes no <code>--pid</code>, <code>--ipc</code>, <code>--volumes-from</code> or <code>--network container:</code>, and its Docker API makes none of them. The Docker API (<code>docker.sock</code>) is the person's at the node itself, as the node's own socket is: it is closed to all but the node's user, and on a Mac reached from the Mac alone.</p>
 <p><code>POST /v1/system/console</code>, which answers with what opens the console, is refused to another machine as to a member: <code>keg ui</code> against a node it reaches from another machine serves the page itself, as <code>--local</code> does.</p>
+<h3 id="machine-targets-in-codex">Machine targets in Codex</h3>
+<p><code>keg mcp</code> answers discovery even without a running VM. It checks the agent socket on first use. Local machine calls need no Cloud connection. A missing or refused socket or a local availability timeout permits Cloud discovery. Permission errors, approval requests, invalid credentials and failures after dispatch never cause a call to be replayed elsewhere.</p>
+<p><code>keg_instances</code> lists the current target, availability and the account's instances. <code>keg_use</code> accepts a <code>name</code> of <code>auto</code>, <code>local</code>, <code>cloud</code> or <code>cloud:&lt;instance&gt;</code>. Automatic selection prefers local, then the saved cloud choice or the only accessible running instance. Multiple choices without a default return <code>choose_instance</code>. An empty account returns <code>no_cloud_instance</code>. No call buys, provisions or starts a host.</p>
+<p>A connection keeps its selected target to protect existing machines with identical names. Use <code>keg_use</code> to switch or re-evaluate. No files are transferred. The shared tools are <code>keg_workspace_check</code>, <code>keg_workspace_request</code>, <code>keg_machines</code>, <code>keg_machine_create</code>, <code>keg_machine_run</code>, <code>keg_machine_stop</code> and <code>keg_machine_remove</code>. For a fresh project an omitted folder means the working directory locally or <code>/work</code> on Cloud. Cloud removal also deletes that folder. Service deployment, local sandbox and backing tools stay local.</p>
+<p>The CLI uses an ephemeral Codex app-server connection to the Keg Cloud MCP service for OAuth and calls, without a model turn or configuration writes. The hosted service can pin each machine call to an instance name, rechecking account and team access. With older connectors, Keg uses the original workspace tools and rechecks the OAuth client's selection before each call. That check and dispatch are separate on older servers. Switching a legacy cloud default affects other sessions of that OAuth client.</p>
+<p><code>Scripts/check-unified-mcp.py KEG_BINARY VM_DIRECTORY</code> exercises Codex with only the Keg tools exposed, a disposable VM and a real signed-in cloud account. It creates and removes two temporary cloud workspaces in sequence. Use an account with a selected or sole running instance.</p>
+<h3 id="project-access-for-development-machines">Project access for development machines</h3>
+<p>A local agent socket and an agent invitation can each serve many clients. Each <code>keg mcp</code> process sends a fresh 256-bit secret in <code>X-Keg-Machine-Session</code> on machine and project-access calls. The node retains a hash and distinguishes requests relayed from another computer. The client name comes from MCP initialization and is displayed as unverified. Neither the name nor a request ID confers access.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Who</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/machine-access/check</code></td>
+<td>Agent</td>
+<td>Check <code>folder</code> without prompting. With <code>request_id</code>, check that request in this session.</td>
+</tr>
+<tr>
+<td><code>POST /v1/machine-access/request</code></td>
+<td>Agent</td>
+<td>Ask for the canonical project folder. The same pending request returns the same ID for ten minutes.</td>
+</tr>
+<tr>
+<td><code>GET /v1/machine-access</code></td>
+<td>Owner</td>
+<td>List pending requests and active project grants.</td>
+</tr>
+<tr>
+<td><code>POST /v1/machine-access/{id}/decide</code></td>
+<td>Owner</td>
+<td>Send <code>decision</code> with <code>once</code>, <code>session</code>, <code>always</code> or <code>deny</code>.</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/machine-access/{id}</code></td>
+<td>Owner</td>
+<td>Revoke the grant and stop its machines.</td>
+</tr>
+<tr>
+<td><code>POST /v1/machine-access/renew</code></td>
+<td>Agent</td>
+<td>Renew only this session's unexpired temporary grants.</td>
+</tr>
+<tr>
+<td><code>POST /v1/machine-access/close</code></td>
+<td>Agent</td>
+<td>End this session's temporary grants and pending requests.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Checks with a request ID can wait for up to 2,000 ms per call via <code>wait_ms</code>. A <code>machine_access.changed</code> event tells the app to refresh. On a Mac the app first shares the approved folder for writing while the VM runs. Keg checks the path again at approval and machine creation. The startup shares and <code>--agent-workspace</code> settings stay unchanged.</p>
+<p>One-time access covers a single machine and its commands for the session. Session access covers multiple machines at that exact path. Permanent access covers local MCP agents only. Temporary grants end on a clean disconnect or a daemon restart. While connected, the MCP server renews them every 15 seconds. If it is killed, access expires 60 seconds after the last renewal. The node stops the affected machines on its next 15-second sweep. Revocation leaves machine storage intact. These grants do not extend deployment, build-context or migration rights.</p>
+<p>The hosted Keg Cloud connector checks the owner's existing account and instance permissions. It implements the same check, request, create, list and run tools through the selected instance's isolated workspace in <code>/work</code>. The connector cannot grant access to arbitrary host folders.</p>
 <h3 id="a-folder-sent-to-be-built-experimental-remote-builds">A folder sent to be built (experimental, <code>remote-builds</code>)</h3>
 <p>A node whose processor is not this one's builds what it is sent, since what is built here would not run there.</p>
 <ul>
@@ -599,7 +656,7 @@ run:
 <p>The identity is found again by <code>account</code> among those not revoked, never by its name, which the person may change. Found, every token it had ends and a new one is given: its id, its name and its workspaces stay. Not found (none yet, or only revoked ones), a new one is made: a revoked one is never brought back. The token is good at the door's own address (<code>url</code>) and nowhere else, and is ended like any other with <code>keg access revoke</code>. The event <code>access.keg_cloud_identity</code> says <code>{identity, account, made, days}</code>, never the token.</p>
 <p>Refused: <code>invalid_request</code> (400) for an account, label or days as above, or a door with no name yet; <code>forbidden</code> (403) to anyone but the person or the service that stands in for them; <code>experimental_off</code> (403) with <code>door</code> off. A node from before this route answers <code>not_found</code> (404), <code>{"error": {"code": "not_found", "message": "the Keg API has no route POST /v1/access/keg-cloud"}}</code>, or <code>experimental_off</code> with both doors off; <code>GET /v1/access/keg-cloud</code> is still an identity's name, as on any node.</p>
 <h2 id="what-is-recorded-today-and-read-later">What is recorded today and read later</h2>
-<p>Every connection Keg encrypts agrees its key with a hybrid exchange first: X25519 together with ML-KEM-768, the key exchange standardised to withstand a quantum computer (FIPS 203). Someone who records a connection today and has such a computer later reads nothing of it, and it is no weaker than X25519 alone if ML-KEM is ever found wanting. The other side that has no hybrid exchange is answered with X25519, as before: nothing is refused.</p>
+<p>Keg's Rust TLS stack prefers hybrid X25519 and ML-KEM-768. This protects the session key against recording today for decryption later, subject to the assumptions of the negotiated algorithms. General clients can still negotiate a classical group. The Cloud control plane requires TLS 1.3 with X25519MLKEM768 on both instance links, including over the private network. An older endpoint without this group receives no request.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -629,9 +686,19 @@ run:
 <td><code>mlkem768x25519-sha256</code></td>
 <td>OpenSSH 9.9 and later</td>
 </tr>
+<tr>
+<td>Cloud to instance and connector</td>
+<td><code>X25519MLKEM768</code> only</td>
+<td>Keg 0.15.24 or later with a compatible TLS stack</td>
+</tr>
+<tr>
+<td>Cloud deployment and unlock scripts</td>
+<td><code>mlkem768x25519-sha256</code> only</td>
+<td>SSH connections made by those scripts</td>
+</tr>
 </tbody>
 </table></div>
-<p>What is at rest (the vault, sealed with ChaCha20-Poly1305 under a key from Argon2) is not a key exchange, and a quantum computer does not open it.</p>
+<p>Storage encryption is separate. Volume encryption protects locked storage. It cannot prevent a privileged host operator from reading an unlocked volume.</p>
 <p>What is not covered, and why:</p>
 <ul>
 <li><strong>Certificates and signatures</strong> (the node's own authority, invitations, Let's Encrypt's certificates, SSH keys, sign-in tokens) are Ed25519, ECDSA and RSA. Forging one needs the quantum computer at the time of the connection, not later, and no public authority yet issues a certificate signed any other way.</li>

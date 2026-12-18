@@ -55,7 +55,8 @@ keg machine ls
 - An agent may: read what runs, try code in a sandbox, make machines in the folders the node gives to agents, start its own backing services, send images and propose releases.
 - `keg vm status` (Mac) says whether the node runs; `keg ports`, its ports and where each is reached. Use the addresses Keg prints.
 - `keg settings experimental`: what is still being tried, each off until a person turns it on. Refused as off: tell the person.
-- Tools named `keg_machine_create`, `keg_machine_run`, `keg_backing_start`, `keg_up` mean the Keg MCP server is connected: prefer them. Each has a CLI twin below. Adding the server is the person's: `keg agents --connect claude` (or `codex`, `pi`). `workspace_new`, `run` and `keg_use` mean Keg Cloud's server is connected: work in a workspace.
+- Prefer `keg_machine_create` and `keg_machine_run`. Local first, then the chosen or sole usable Cloud machine. Ask if ambiguous. Never provision or upload a folder.
+- `keg_instances` lists, `keg_use` switches local/cloud/auto or by name. Hosted `workspace_new` and `run` work in a workspace.
 
 ## You want, you do
 

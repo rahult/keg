@@ -101,11 +101,14 @@ keg settings sleep deep on         # the VM is powered off while nothing runs
 - **quiet** (was `quiet-sleep`): the VM sleeps after its idle minute even
   with containers running, when none has used the processor in that
   minute; a connection to any of them wakes it. A container that does
-  something on a timer of its own does it late.
+  something on a timer of its own does it late. Signed in to a Keg
+  account, the VM is also woken for about a second, at most every five
+  minutes, to tell Keg Cloud it is there.
 - **deep** (was `deep-sleep`): the VM is powered off after its idle minute
   when nothing runs at all, and holds none of the Mac's memory; the next
   command starts it again in about a quarter of a second. What was only
-  in its memory is gone at the next start.
+  in its memory is gone at the next start. Powered off, it tells Keg
+  Cloud nothing, and is shown there as away.
 
 They are in the Mac app's Settings, under General, and on the console's
 Settings page. `GET` and `PUT /v1/system/settings` carry them as

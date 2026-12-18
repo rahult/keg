@@ -8,7 +8,9 @@ Read what Keg said: its errors say what to do. Then find the line here.
 | `forbidden`, 403 | The same | The same |
 | `keg: command not found` | Keg is not installed here | Say so. Installing Keg is the person's. |
 | `cannot reach kegd at ...` / `Is kegd running?` | The node is not running | On a Mac: `keg vm status`; starting it (`keg vm start`) is the person's unless they asked you to. On Linux: say so. |
-| `outside the directories this node gives to agents` | Your machine's folder is not in the agent workspace | Say so; the person gives agents a folder (`keg vm start --agent-workspace <folder>` on a Mac, `kegd --agent-workspace` on Linux). |
+| `outside the directories this node gives to agents` | The project needs permission | Use `keg_workspace_request` over MCP for that exact folder. Only the owner can approve it. |
+| `workspace_pending` | Keg is waiting for the owner | Show the request ID. Retry `keg_machine_create` with that `request_id` in this session after approval. |
+| `workspace_denied` | The owner declined | Stop. Leave the VM and its permissions alone. |
 | `there is already a machine named X` | You (or an earlier session) made it | `keg machine ls`: if its folder is yours, use it. |
 | `an agent's machine has its folder and no other of the node's, and publishes no ports` | `-v` or `-p` on a machine | Leave them out; make it from the project's folder. |
 | `the folder cannot be shared` (Mac) | Made from a home folder or a disk's top | Run it from the project's own folder. |

@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+## [0.15.32] — 2026-12-18
+
+- **One Keg machine interface for Codex.** Local machines are preferred.
+  Discover available cloud instances, switch targets without editing
+  settings and start a new cloud project when local Keg is unavailable.
+- **Project access.** Approve an exact project folder in the Mac app or
+  the node console. Machine creation resumes after approval. A renewable
+  lease ends temporary grants when an MCP client disappears.
+- **Keg Cloud.** Account-based selection and the existing optional paired
+  sandbox remain available. The hosted machine calls can name the target
+  for each request.
+
+## [0.15.31] — 2026-12-18
+
+- **CI/CD in the Mac app.** See builds, deployments, disk usage and cleanup
+  history from a local Keg worker. Share read-only reports with a paired
+  iPhone or the same Keg Cloud account. Build logs stay on the Mac.
+- This Mac-only release retains the 0.15.30 command and VM. The restart
+  reminder compares the running node with the bundled runtime.
+
+## Other work in progress
+
+- **Fixed: a Mac that was only idle was shown as away in your account's list.** Keg's VM sleeps when it has nothing to do, and asleep it told Keg Cloud nothing, so after twelve minutes the Mac was "Away" in Keg for iPhone and iPad and at cloud.runkeg.com. The Mac now wakes the sleeping VM for about a second, at most every five minutes, to say it is there. Only where Keg is signed in to an account; not while the VM is powered off (`keg settings sleep deep on`, with nothing running) or the Mac itself sleeps.
+- `keg init` explains when a port gets public HTTPS on Keg Cloud and how to keep it private.
+- Cloud checkout is by invitation for a provisioned Small instance. A larger subscription keeps a smaller machine running while a move is arranged. Admin shows payments that need attention.
+- New Cloud instances cannot introduce a second owner on shared browser domains until isolation is verified. See `docs/CLOUD-PILOT.md` for the new settings, rollout and recovery checks.
+
 ## [0.15.30] — 2026-12-16
 
 ### Added
@@ -18,7 +47,7 @@
 - **Fixed:** right after signing in, Account said 0 instances and 0 computers until the account had been read; it now says it is reading it, or why it could not. In a narrow list a computer's name no longer breaks over two lines beside "Last here": when it was last here goes under the name. Build 0.15.27 (7).
 
 ### Added
-- **Guests: virtual machines on a Linux host** (experimental, `guests`, off until turned on). `keg guest create NAME --cores N --memory GB --disk GB [--script FILE]` makes one, stopped; `start`, `stop`, `rm`, `ls` and `resize` (`--cores`, `--memory`, `--disk`; a disk only grows, and a guest that runs is started again) keep it. The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest for its monitor, and gives guests nine tenths of its disk at most; `ls` says what room is left. A guest is a person's, not an agent's. It needs Linux with `/dev/kvm` and `qemu-utils`, and the node run as root on cgroup v2; in this release a guest has no network, and it has not yet been run on a real host. Routes: `GET`/`POST /v1/guests`, `PUT`/`DELETE /v1/guests/NAME`, `POST /v1/guests/NAME/start` and `/stop`. See docs/GUESTS.md.
+- **Guests: virtual machines on a Linux host** (experimental, `guests`, off until turned on). `keg guest create NAME --cores N --memory GB --disk GB [--script FILE]` makes one, stopped; `start`, `stop`, `rm`, `ls` and `resize` (`--cores`, `--memory`, `--disk`; a disk only grows, and a guest that runs is started again) keep it. The host promises its cores up to three times over, keeps 4 GB of memory for itself and 256 MB beside each running guest for its monitor, and gives guests nine tenths of its disk at most; `ls` says what room is left. A guest is a person's, not an agent's. It needs Linux with `/dev/kvm` and `qemu-utils`, and the node run as root on cgroup v2; in this release a guest has no network, and real guests have been booted only by the launcher's tests in CI, not yet through a node on a host of its own. Routes: `GET`/`POST /v1/guests`, `PUT`/`DELETE /v1/guests/NAME`, `POST /v1/guests/NAME/start` and `/stop`. See docs/GUESTS.md.
 
 ## [0.15.28] — 2026-12-15
 

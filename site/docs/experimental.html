@@ -246,8 +246,8 @@ keg settings experimental on all       # every one, each after what it needs; `o
 keg settings sleep quiet on        # the VM sleeps while its containers are quiet
 keg settings sleep deep on         # the VM is powered off while nothing runs</code></pre>
 <ul>
-<li><strong>quiet</strong> (was <code>quiet-sleep</code>): the VM sleeps after its idle minute even with containers running, when none has used the processor in that minute; a connection to any of them wakes it. A container that does something on a timer of its own does it late.</li>
-<li><strong>deep</strong> (was <code>deep-sleep</code>): the VM is powered off after its idle minute when nothing runs at all, and holds none of the Mac's memory; the next command starts it again in about a quarter of a second. What was only in its memory is gone at the next start.</li>
+<li><strong>quiet</strong> (was <code>quiet-sleep</code>): the VM sleeps after its idle minute even with containers running, when none has used the processor in that minute; a connection to any of them wakes it. A container that does something on a timer of its own does it late. Signed in to a Keg account, the VM is also woken for about a second, at most every five minutes, to tell Keg Cloud it is there.</li>
+<li><strong>deep</strong> (was <code>deep-sleep</code>): the VM is powered off after its idle minute when nothing runs at all, and holds none of the Mac's memory; the next command starts it again in about a quarter of a second. What was only in its memory is gone at the next start. Powered off, it tells Keg Cloud nothing, and is shown there as away.</li>
 </ul>
 <p>They are in the Mac app's Settings, under General, and on the console's Settings page. <code>GET</code> and <code>PUT /v1/system/settings</code> carry them as <code>quiet_sleep</code> and <code>deep_sleep</code>.</p>
 <h2 id="turning-one-on-and-off">Turning one on and off</h2>
