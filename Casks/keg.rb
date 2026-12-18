@@ -1,6 +1,6 @@
 cask "keg" do
-  version "0.15.32"
-  sha256 "5192eea8ff2b17bd656f1ef864965427390853c4e170735078563ab1bdffb02f"
+  version "0.15.33"
+  sha256 "46487842f2a3cd4fc74bda9fba8aaf8a578c396b8f4fb6ff94bd58ac04c397fd"
 
   url "https://github.com/rahult/keg/releases/download/v#{version}/Keg-#{version}.dmg",
       verified: "github.com/rahult/keg/"
