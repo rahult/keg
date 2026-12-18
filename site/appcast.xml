@@ -3,30 +3,29 @@
     <channel>
         <title>Keg</title>
         <item>
-            <title>0.15.30</title>
-            <pubDate>Wed, 16 Dec 2026 04:29:00 +1100</pubDate>
+            <title>0.15.31</title>
+            <pubDate>Fri, 18 Dec 2026 14:44:10 +1100</pubDate>
             <link>https://runkeg.com/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>66</sparkle:version>
-            <sparkle:shortVersionString>0.15.30</sparkle:shortVersionString>
+            <sparkle:version>68</sparkle:version>
+            <sparkle:shortVersionString>0.15.31</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Keg 0.15.30 makes an update on a Mac easier to finish. Updating the Mac app replaces the app, but Keg's Linux machine goes on running the older Keg until it is restarted. Keg now says so, and restarts it for you.
+            <description sparkle:format="markdown"><![CDATA[Keg for Mac now shows **CI/CD** in the sidebar in both Builder and Containers.
 
-## New
+- See what the local Keg worker built, which revision is deployed, and the steps and logs for each run.
+- Check disk usage and cleanup history on the internal drive and the configured Atlas drive. Free space can also change because of other disk activity.
+- Choose **CI/CD → Share** to let Keg on your iPhone read the dashboard on the local network or through the same Keg Cloud account. Sharing starts off. Logs remain on the Mac.
 
-- **The Mac app says when an update is not finished.** While the Linux machine still runs an older Keg than the app, a bar over every page and an item in the menu bar offer **Restart Keg…**. It names the containers that stop before it does anything.
-- **`keg vm restart`** stops the Linux machine and starts it again with the settings it had. `keg update` now names this one command.
+The dashboard reads a configured local worker. Installing this update does not start builds or clean disks on its own. Only register branches you trust to run on your Mac.
 
-Every container stops in a restart. Deployed services and machines that were running start again by themselves; a container you started yourself may need starting again.
-
-The bar shows for this update too: once the app is on 0.15.30, use **Restart Keg…** to finish it.
+This Mac update keeps the 0.15.30 command, Linux machine and standalone downloads. A Mac already running that runtime needs no VM restart for this update.
 
 ## Experimental
 
-Nothing new is experimental in this release, and nothing graduated. `account-runs` and `guests` (0.15.29), `glances` (0.15.27) and `agent-cloud-connect` (0.15.26) stay experimental and off by default.
+The CI worker runs trusted projects on the build Mac. Sharing is optional. The existing experimental features and their defaults are unchanged.
 ]]></description>
-            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.30/Keg-0.15.30.zip" length="43570949" type="application/octet-stream" sparkle:edSignature="SOlnP3zrLWMkTdjZHV8lBRMSCqwPTzlut6WDd8SNH5Zz1nSHFruPrT87v2OCZOgwJI6I8XMG9mCeIKoGo6RZBg=="/>
+            <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.31/Keg-0.15.31.zip" length="48611450" type="application/octet-stream" sparkle:edSignature="mHritGHHKK+2QIrrzonwZxepr17ajWr40Lh+jlsf8SSmFVi4Yk5BXfjMSoAFZhmIwAFyQUk0cqFKlSJHYaVECA=="/>
         </item>
     </channel>
 </rss>
