@@ -3,22 +3,20 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.34</title>
-      <pubDate>Sat, 19 Dec 2026 06:05:11 GMT</pubDate>
+      <title>0.15.35</title>
+      <pubDate>Sat, 19 Dec 2026 14:09:27 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>73</sparkle:version>
-      <sparkle:shortVersionString>0.15.34</sparkle:shortVersionString>
+      <sparkle:version>75</sparkle:version>
+      <sparkle:shortVersionString>0.15.35</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.34</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Automatic Cloud fallback for busy local machines
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.35</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## TestFlight crash monitoring
 
-Keg still prefers your Mac. When local memory is under pressure or the node cannot reserve a start slot within 250 milliseconds, a new machine requested by name can start on your selected or only eligible running Keg Cloud instance. Its working folder starts empty. Keg never uploads your local project.
+The CI/CD dashboard shows TestFlight reports by build when the Mac worker has a crash monitor configured. Possible refresh crashes are marked separately. A dash means an Apple count is unavailable. Logs and tester details stay off the shared dashboard.
 
-Choose local to wait for capacity. Local folders, images and approval requests stay local. Commands continue on the machine where the project started.
-
-This update also improves starts after the Mac VM wakes and shares build capacity across local jobs.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.34/Keg-0.15.34.zip" length="49631518" type="application/octet-stream" sparkle:edSignature="cjHkUchbtZTdI/ewOpcZtKpQrBPkmvinUFqS/dicMPzUTMx4rozl3Cp2dHDABwV7yFxeNPobcZT+FE6fq5i0Dw==" />
+This Mac update keeps the signed 0.15.34 command and Linux VM.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.35/Keg-0.15.35.zip" length="49657064" type="application/octet-stream" sparkle:edSignature="H/PVvfkIIKd0z82KX+1CzUzoG9EnI4fFR8L7a94MWBulL9DfXSFKJOsPRcnnYrHOvH68COOBU+fvzHvgxdBIAg==" />
     </item>
   </channel>
 </rss>
