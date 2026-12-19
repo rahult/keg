@@ -3,22 +3,22 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.33</title>
-      <pubDate>Fri, 18 Dec 2026 15:20:06 GMT</pubDate>
+      <title>0.15.34</title>
+      <pubDate>Sat, 19 Dec 2026 06:05:11 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>72</sparkle:version>
-      <sparkle:shortVersionString>0.15.33</sparkle:shortVersionString>
+      <sparkle:version>73</sparkle:version>
+      <sparkle:shortVersionString>0.15.34</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.33</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## CI/CD worker management
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.34</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Automatic Cloud fallback for busy local machines
 
-Open **CI/CD → Workers** in Keg to see where jobs run. Choose one eligible worker or a pool for future runs. Active builds keep their current assignment.
+Keg still prefers your Mac. When local memory is under pressure or the node cannot reserve a start slot within 250 milliseconds, a new machine requested by name can start on your selected or only eligible running Keg Cloud instance. Its working folder starts empty. Keg never uploads your local project.
 
-To make changes from a paired iPhone or your Keg Cloud account, open **CI/CD → Share** on the Mac and enable **Allow iPhone to change workers**. Sharing starts read-only.
+Choose local to wait for capacity. Local folders, images and approval requests stay local. Commands continue on the machine where the project started.
 
-This update includes a new CI worker. Managed installations use their installed polling worker, which also needs updating to enable edits. The standalone command and Linux VM stay on 0.15.32.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.33/Keg-0.15.33.zip" length="49450201" type="application/octet-stream" sparkle:edSignature="PQT94K74VdUn/RFMDPCm+TUyGCV1tKM+NfR+Pimb6s+6V9XEXxelIzbGZRYw7JNCXUzOrIW59QmdtY+jcioWBQ==" />
+This update also improves starts after the Mac VM wakes and shares build capacity across local jobs.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.34/Keg-0.15.34.zip" length="49631518" type="application/octet-stream" sparkle:edSignature="cjHkUchbtZTdI/ewOpcZtKpQrBPkmvinUFqS/dicMPzUTMx4rozl3Cp2dHDABwV7yFxeNPobcZT+FE6fq5i0Dw==" />
     </item>
   </channel>
 </rss>
