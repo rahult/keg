@@ -3,20 +3,30 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.35</title>
-      <pubDate>Sat, 19 Dec 2026 14:09:27 GMT</pubDate>
+      <title>0.15.36</title>
+      <pubDate>Sun, 20 Dec 2026 17:50:38 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>75</sparkle:version>
-      <sparkle:shortVersionString>0.15.35</sparkle:shortVersionString>
+      <sparkle:version>77</sparkle:version>
+      <sparkle:shortVersionString>0.15.36</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.35</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## TestFlight crash monitoring
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.36</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Containers no longer freeze when memory runs short
 
-The CI/CD dashboard shows TestFlight reports by build when the Mac worker has a crash monitor configured. Possible refresh crashes are marked separately. A dash means an Apple count is unavailable. Logs and tester details stay off the shared dashboard.
+Since 0.15.34, containers that together came close to the memory Keg gives them could stand still instead of being told they were out of memory. Keg now lets Linux free cached files first, then end a process that still needs more. If a build or service went quiet without an error, this update is for you.
 
-This Mac update keeps the signed 0.15.34 command and Linux VM.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.35/Keg-0.15.35.zip" length="49657064" type="application/octet-stream" sparkle:edSignature="H/PVvfkIIKd0z82KX+1CzUzoG9EnI4fFR8L7a94MWBulL9DfXSFKJOsPRcnnYrHOvH68COOBU+fvzHvgxdBIAg==" />
+## Also in this update
+
+- A command run in a container just after heavy work now waits its turn. Since 0.15.34 it could fail with exit code 126.
+- Images pinned by both a tag and a digest, such as `postgres:16@sha256:…`, now run with Docker's tools. Before, Keg downloaded them and then said "No such image".
+- Agents can check that a server in a workspace answers before opening a preview, see what setup is left for you, and promote a release they have evaluated.
+- Previews on getkeg.dev open in a sandboxed viewer, behind the same approval as before.
+- `keg dev` works with services.
+- On a Mac, an agent that wakes the sleeping VM keeps its own connection, separate from yours.
+- In CI/CD, a run whose branch has moved on is marked superseded instead of failed.
+
+This update includes a new command and Linux VM. Containers restart when the VM does.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.36/Keg-0.15.36.zip" length="49692788" type="application/octet-stream" sparkle:edSignature="gjwRat/w5VcPBS7k6jRl3uvz7B/TPNKE0GE5tcZWCUgBHDRKcfEFVkF3ruVX8LqO3M+Q5fdYYGT+fauxXjNSCQ==" />
     </item>
   </channel>
 </rss>
