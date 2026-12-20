@@ -82,6 +82,21 @@ keg up --env shop
 
 <section class="band">
   <div class="wrap">
+    <div class="head" id="pilot-terms">
+      <h2>Before joining the pilot</h2>
+      <p>Rahul Trikha operates Keg Cloud. The proposed pilot is for one person using one Small instance for development. Sales are closed. We’ll confirm the region, total price in US dollars, any applicable tax, renewal date and support arrangements with you before you can subscribe.</p>
+    </div>
+    <div class="stack">
+      <h3>Renewals, cancellations and refunds</h3>
+      <p>The proposed subscription renews each month until cancelled. To stop renewal, cancel through your billing account or email <a href="mailto:contact@runkeg.com">contact@runkeg.com</a> from the address you use to sign in. Check the confirmation for the effective end date. Stopping the server alone leaves the subscription in place.</p>
+      <p>If a payment goes through without a working instance, don’t pay again. Send the transaction reference and instance name to support so we can arrange delivery or a refund. Never send card details. Nothing in these pilot conditions limits rights or remedies that apply under consumer law.</p>
+      <h3>Projects and privacy</h3>
+      <p>Use a project you can rebuild. Export your files before cancellation. Stopping a workspace keeps its files. At the end of a plan, the instance stops and the disk stays in place pending removal. Contact us to arrange an export or request deletion. Copies in backups, logs and third-party apps can have different retention periods.</p>
+      <p>A managed preview supports bundled pages and local read requests. An exported file is a snapshot. Private download links also expire within 30 minutes. Keep credentials out of previews and downloads. See <a href="https://mcp.runkeg.com/privacy">how the plugin processes data</a> and <a href="https://mcp.runkeg.com/tools">how to manage access</a>.</p>
+      <h3>Acceptable use and support</h3>
+      <p>Run only code and data you have permission to use. Do not use the service for phishing, malware, spam, unauthorized access or disruption of other services. Keep your account secure and review what your agents publish.</p>
+      <p>For setup, billing or export help, email <a href="mailto:contact@runkeg.com">contact@runkeg.com</a> with your instance name and the time of the problem. The pilot has no guaranteed uptime, response time or recovery time.</p>
+    </div>
     <div class="head" id="report-abuse">
       <h2>Report abuse or a security issue</h2>
       <p>To report phishing, malware or other abuse on a site hosted under runkeg.dev, email <a href="mailto:abuse@runkeg.dev">abuse@runkeg.dev</a>. Include the affected hostname, when you saw the issue and a brief description. You don’t need a Keg account.</p>
@@ -144,7 +159,7 @@ codex mcp add keg-cloud --url https://mcp.runkeg.com/mcp</pre>
     </div>
     <dl class="more one">
       <div><dt>A workspace is ready</dt><dd>The agent writes files and runs commands at once, in a walled machine on your instance with node, python and git. It makes nothing on your computer.</dd></div>
-      <div><dt>You look at what it built</dt><dd>What it runs gets a private preview address. Your browser is shown a code, and you let it in from your instance's page.</dd></div>
+      <div><dt>You look at what it built</dt><dd>Ask for a private link in chat. For a managed preview, sign in with the Keg account that requested it. The link expires within 30 minutes and stops working when the server stops. A machine with its own preview domain can ask you to approve a browser code instead.</dd></div>
       <div><dt>You decide what ships</dt><dd>The agent cannot approve its own proposal. Choose <code>person</code> or <code>manual</code> to require your review in the console under Needs you.</dd></div>
       <div><dt>It reaches your instances only</dt><dd>An agent signed in as you works on your instances, and no one else's.</dd></div>
     </dl>
@@ -186,6 +201,8 @@ codex mcp add keg-cloud --url https://mcp.runkeg.com/mcp</pre>
     <a href="https://docs.runkeg.com/changelog">Changelog</a>
     <a href="https://github.com/rahult/keg/releases">Releases</a>
     <a href="https://cloud.runkeg.com/">Sign in to Keg Cloud</a>
+    <a href="#pilot-terms">Pilot conditions</a>
+    <a href="https://mcp.runkeg.com/privacy">Plugin privacy</a>
     <a href="#report-abuse">Report abuse</a>
     <a href="https://github.com/rahult/keg/issues">Report a problem</a>
   </nav>

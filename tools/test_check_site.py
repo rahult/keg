@@ -53,6 +53,13 @@ class CheckSite(unittest.TestCase):
                       "holds each release until a person approves"):
             self.assertNotIn(stale, page + (SITE / "index.html").read_text())
 
+    def test_pilot_explains_the_pause_private_access_and_data_exit(self):
+        page = (SITE / "keg-cloud.html").read_text()
+        for item in ("New sales and instance creation are paused", 'id="pilot-terms"',
+                     "30 minutes", "refund", "cancel through", "request deletion",
+                     "Acceptable use", "https://mcp.runkeg.com/privacy", "guaranteed uptime"):
+            self.assertIn(item, page)
+
     def test_both_pages_show_how_to_report_abuse(self):
         # runkeg.dev lands on the homepage, and the Public Suffix List asks that
         # the suffix site show an abuse address or a link named "Report abuse".
