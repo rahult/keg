@@ -53,6 +53,17 @@ class CheckSite(unittest.TestCase):
                       "holds each release until a person approves"):
             self.assertNotIn(stale, page + (SITE / "index.html").read_text())
 
+    def test_both_pages_show_how_to_report_abuse(self):
+        # runkeg.dev lands on the homepage, and the Public Suffix List asks that
+        # the suffix site show an abuse address or a link named "Report abuse".
+        home = (SITE / "index.html").read_text()
+        cloud = (SITE / "keg-cloud.html").read_text()
+        self.assertIn('<a href="keg-cloud.html#report-abuse">Report abuse</a>', home)
+        self.assertIn("abuse@runkeg.dev", home)
+        self.assertIn('id="report-abuse"', cloud)
+        self.assertIn('<a href="#report-abuse">Report abuse</a>', cloud)
+        self.assertIn("abuse@runkeg.dev", cloud)
+
     def test_missing_version_line_fails(self):
         f = self.site / "index.html"
         lines = [l for l in f.read_text().splitlines() if "<p>Keg 0." not in l]
