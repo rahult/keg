@@ -5,6 +5,8 @@ film           a <video> waits to be pressed, has a poster and captions, and
                each file it plays exists and is at most 8 MB.
 local_refs     every local src and href on the homepage and Keg Cloud page exists.
 reduced_motion once story.js exists, a stylesheet answers prefers-reduced-motion.
+install_steps  the pages with the Linux install steps name no version. Releases
+               do not touch these pages, so a version there goes stale.
 placeholders   no element still marked data-placeholder (pictures not yet taken
                from the recorded run). --draft reports them without failing.
 """
@@ -14,6 +16,8 @@ from html.parser import HTMLParser
 VERSION = re.compile(r"Keg \d+\.\d+\.\d+ · \d{1,2} [A-Z][a-z]+ \d{4}")
 MAX_FILM = 8 * 1024 * 1024
 PAGES = ("index.html", "keg-cloud.html")
+INSTALL_PAGES = ("../README.md", "../docs/GETTING-STARTED.md", "docs/index.html")
+FIXED_ARCHIVE = re.compile(r"keg-\d+\.\d+\.\d+-linux-\w+")
 
 
 class Tags(HTMLParser):
@@ -75,6 +79,11 @@ def check(site):
     css = "".join(f.read_text() for f in site.glob("*.css"))
     if (site / "story.js").exists() and "prefers-reduced-motion" not in css:
         fails.append(("reduced_motion", "story.js exists but no stylesheet has a prefers-reduced-motion block"))
+
+    for page in INSTALL_PAGES:
+        f = site / page
+        for name in sorted(set(FIXED_ARCHIVE.findall(f.read_text()))) if f.is_file() else []:
+            fails.append(("install_steps", f"{f.name} names {name}, which the next release will not have"))
 
     marks = [a["data-placeholder"] for page in PAGES for _, a in tags(site / page) if "data-placeholder" in a]
     if marks:

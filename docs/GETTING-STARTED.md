@@ -11,10 +11,13 @@ brew tap rahult/keg https://github.com/rahult/keg
 brew install --cask rahult/keg/keg
 ```
 
-**On Linux** (cgroup v2, root, `nsenter`, `ip` from iproute2, and `iptables` or `nft`): download the archive for your processor from the [latest release](https://github.com/rahult/keg/releases/latest), `keg-VERSION-linux-x86_64.tar.gz` or `keg-VERSION-linux-aarch64.tar.gz`, and put the three programs in it on the PATH:
+**On Linux** (cgroup v2, root, `nsenter`, `ip` from iproute2, and `iptables` or `nft`): this fetches the [latest release](https://github.com/rahult/keg/releases/latest) for your processor (x86-64 or arm64) and puts the three programs in it on the PATH:
 
 ```sh
-tar -xzf keg-0.15.32-linux-x86_64.tar.gz
+base=https://github.com/rahult/keg/releases/latest/download
+file=$(curl -fsSL $base/manifest.json | grep -o "keg-[0-9.]*-linux-$(uname -m).tar.gz")
+curl -fLO $base/$file
+tar -xzf $file
 sudo install -m 755 bin/keg bin/kegd bin/keg-agent /usr/local/bin/
 ```
 
