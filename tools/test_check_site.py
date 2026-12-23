@@ -38,6 +38,12 @@ class CheckSite(unittest.TestCase):
         code, out = run(self.site)
         self.assertEqual(code, 0, out)
 
+    def test_install_steps_that_name_a_version_fail(self):
+        (self.tmp / "README.md").write_text("tar -xzf keg-0.15.32-linux-x86_64.tar.gz")
+        code, out = run(self.site)
+        self.assertEqual(code, 1)
+        self.assertIn("install_steps: README.md names keg-0.15.32-linux-x86_64", out)
+
     def test_live_site_passes_as_draft(self):
         code, out = run(SITE, "--draft")
         self.assertEqual(code, 0, out)
