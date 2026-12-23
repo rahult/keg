@@ -3,38 +3,22 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.38</title>
-      <pubDate>Tue, 22 Dec 2026 19:39:26 GMT</pubDate>
+      <title>0.15.39</title>
+      <pubDate>Wed, 23 Dec 2026 07:08:26 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>78</sparkle:version>
-      <sparkle:shortVersionString>0.15.38</sparkle:shortVersionString>
+      <sparkle:version>79</sparkle:version>
+      <sparkle:shortVersionString>0.15.39</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.38</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Review an agent’s local deployment once
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.39</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Review machine updates and deployments on Mac
 
-Use `keg up --plan` to check the current local release and SQLite prerequisites. An agent can submit a private build with `keg up --review` or the local MCP tool `keg_up` with `review: true`. Review the specific release in the Keg console. The node applies that release when you approve it, and the agent can follow the same change number. Approval gives no permanent permission.
+Open Needs Your Attention to see older machines, Cloud instances, deployment requests and changes awaiting approval. Missing and offline reports remain distinct from confirmed updates. An owner can request an update for a running instance they manage or an eligible linked node.
 
-For a first SQLite release, you can include an offline database backup in the same decision. Keg checks the file again before import and refuses to replace an existing service or volume. If Workspace Parts is off, the console asks explicitly before enabling it across the node. See `keg skill show release` for the folder layout and limits.
+Review the source release, image digest and destination before deploying. For different CPU architectures, build the image for the destination first. SQLite replacement is a separate owner decision. Check both images when they differ, pause all writers and verify a recoverable backup before approving. Keep the source fenced until the destination data and client connections have been verified.
 
-CI now releases resources between steps. A verified adapter can use an already reserved Linux VM during a sustained Mac memory warning when there is enough headroom. Critical pressure still blocks new work. A queue timeout identifies the ticket, step and reason after 15 minutes.
-
-A Mac with two reserved VMs can run a single compiler when 3 GiB is available and pressure is normal. Linux CI can report and trim stale debug builds under the shared worker lock.
-
-On Mac, the sign-in page waits for Keg to confirm the account. If the browser succeeds but the local node cannot finish, the app explains what happened. An older signed-out response can no longer replace a newer sign-in.
-
-The command also checks local services without waiting on unrelated linked nodes. This update includes a new CLI and Linux VM. Schedule the VM restart when it is safe to interrupt local containers.
-
-## Check every machine
-
-Open Settings → Updates to compare the app and running node with published releases. Sign in to include the machines and Cloud instances on your account. Offline reports are identified separately. Refresh checks versions without installing anything.
-
-## Move a service privately
-
-An agent can request promotion of a specific running release with `keg transfer`. The local owner reviews it once, and the destination still applies its own policy. SQLite replacement needs a separate decision naming the destination release. It replaces the entire database. Pause writers and keep a backup before cutover. Both nodes must support this workflow.
-
-SQLite snapshots now flush intermediate writes in 16 MiB batches while retaining one consistent read transaction.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.38/Keg-0.15.38.zip" length="47303727" type="application/octet-stream" sparkle:edSignature="PG8aukZJaeze3FEt7tcVXefpt8nZ1VB7a5o2A7Ta6BTfCGV3KvOviwixEr7bUP91VLPZ3ynjA6ryqW5Gvb9KBw==" />
+This release includes the Mac app, CLI and Linux runtime. Restart the local machine when safe to load the new runtime and see pending transfers. Running local services will be interrupted briefly.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.39/Keg-0.15.39.zip" length="47441668" type="application/octet-stream" sparkle:edSignature="T9FHXhm86sNWtJBvltVtsUjYzgKuY1yqmCFkZMsf6hSnPR6V0jmJ8WWEdykL7hlOzil/m2z+HKFYGXfXHEXADQ==" />
     </item>
   </channel>
 </rss>
