@@ -3,22 +3,26 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.40</title>
-      <pubDate>Thu, 24 Dec 2026 03:30:27 GMT</pubDate>
+      <title>0.15.41</title>
+      <pubDate>Thu, 24 Dec 2026 06:44:28 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>91</sparkle:version>
-      <sparkle:shortVersionString>0.15.40</sparkle:shortVersionString>
+      <sparkle:version>94</sparkle:version>
+      <sparkle:shortVersionString>0.15.41</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.40</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Updates you can start, and names looked up with your own DNS
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.41</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Update your servers from anywhere you are signed in
 
-Settings › Updates now has the same Update button as Needs Your Attention. A Cloud instance you manage, or a server you added with `keg node add`, is updated from the app. For any other server of your own, the button shows the command to run on it. The app also waits long enough to confirm an update that takes a few minutes.
+A server of your own on an older Keg now has an Update button on Keg Cloud's Nodes page, in the Mac app and in Keg for iPhone. `keg cloud update NAME` does the same. Keg Cloud still has no way in to the server. The server hears that you asked when it next reports, within about five minutes. It then finds, checks and installs the latest release itself, and puts the old one back if the new one does not start. If an update fails, you are told why. Only you can ask, and only for your own servers. `keg node account-update off` on a server turns this off.
 
-On some Macs every pull failed because macOS did not answer the VM's DNS questions, most often while a VPN's background service held the DNS port. Keg 0.15.37 to 0.15.39 then used public DNS servers. The VM now asks the same Mac over IPv6, so image pulls and ordinary containers use your own DNS settings. Walled containers still use public resolvers. If names cannot be looked up, `keg vm dns` says why and prints a report you can read and send. It sends nothing itself.
+The buttons for your own servers appear once Keg Cloud is updated too, which follows this release. Until then you are shown the command to run on the server.
+
+Servers on 0.15.40 or earlier need one last update by hand, as they do not know to listen for this: run `sudo keg node update --wait` on each. A Mac's Keg still updates with its app, on that Mac.
+
+The Mac app no longer lists your account's machines while it says to sign in. Both now go by the same sign-in.
 
 This release includes the Mac app, CLI and Linux runtime. Restart the local machine when it is safe, to load the new runtime. Deployed services come back by themselves; containers started by hand do not.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.40/Keg-0.15.40.zip" length="47483854" type="application/octet-stream" sparkle:edSignature="6N4EG7EGXMh6rJU7M8eNLbaMMRSgy+/z7w60jsGvPDduIHYHOuPxP3tH1j4Us6SCR19QGWSMK2+FQzGzI1ErCA==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.41/Keg-0.15.41.zip" length="47466802" type="application/octet-stream" sparkle:edSignature="2oXo3ZuyPVKZ57qX6IRnlDMa4uSbn2NppUhu+yJHVVE1FAOvFmjYmu42t3ROUI4iAL04IbjR2SZ8jtLJDGA+Bw==" />
     </item>
   </channel>
 </rss>
