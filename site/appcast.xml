@@ -3,22 +3,22 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.39</title>
-      <pubDate>Wed, 23 Dec 2026 07:08:26 GMT</pubDate>
+      <title>0.15.40</title>
+      <pubDate>Thu, 24 Dec 2026 03:30:27 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>79</sparkle:version>
-      <sparkle:shortVersionString>0.15.39</sparkle:shortVersionString>
+      <sparkle:version>91</sparkle:version>
+      <sparkle:shortVersionString>0.15.40</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.39</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Review machine updates and deployments on Mac
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.40</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Updates you can start, and names looked up with your own DNS
 
-Open Needs Your Attention to see older machines, Cloud instances, deployment requests and changes awaiting approval. Missing and offline reports remain distinct from confirmed updates. An owner can request an update for a running instance they manage or an eligible linked node.
+Settings › Updates now has the same Update button as Needs Your Attention. A Cloud instance you manage, or a server you added with `keg node add`, is updated from the app. For any other server of your own, the button shows the command to run on it. The app also waits long enough to confirm an update that takes a few minutes.
 
-Review the source release, image digest and destination before deploying. For different CPU architectures, build the image for the destination first. SQLite replacement is a separate owner decision. Check both images when they differ, pause all writers and verify a recoverable backup before approving. Keep the source fenced until the destination data and client connections have been verified.
+On some Macs every pull failed because macOS did not answer the VM's DNS questions, most often while a VPN's background service held the DNS port. Keg 0.15.37 to 0.15.39 then used public DNS servers. The VM now asks the same Mac over IPv6, so image pulls and ordinary containers use your own DNS settings. Walled containers still use public resolvers. If names cannot be looked up, `keg vm dns` says why and prints a report you can read and send. It sends nothing itself.
 
-This release includes the Mac app, CLI and Linux runtime. Restart the local machine when safe to load the new runtime and see pending transfers. Running local services will be interrupted briefly.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.39/Keg-0.15.39.zip" length="47441668" type="application/octet-stream" sparkle:edSignature="T9FHXhm86sNWtJBvltVtsUjYzgKuY1yqmCFkZMsf6hSnPR6V0jmJ8WWEdykL7hlOzil/m2z+HKFYGXfXHEXADQ==" />
+This release includes the Mac app, CLI and Linux runtime. Restart the local machine when it is safe, to load the new runtime. Deployed services come back by themselves; containers started by hand do not.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.40/Keg-0.15.40.zip" length="47483854" type="application/octet-stream" sparkle:edSignature="6N4EG7EGXMh6rJU7M8eNLbaMMRSgy+/z7w60jsGvPDduIHYHOuPxP3tH1j4Us6SCR19QGWSMK2+FQzGzI1ErCA==" />
     </item>
   </channel>
 </rss>
