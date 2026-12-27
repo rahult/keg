@@ -3,54 +3,51 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.42</title>
-      <pubDate>Sun, 27 Dec 2026 09:18:30 GMT</pubDate>
+      <title>0.15.43</title>
+      <pubDate>Sun, 27 Dec 2026 22:28:55 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>96</sparkle:version>
-      <sparkle:shortVersionString>0.15.42</sparkle:shortVersionString>
+      <sparkle:version>98</sparkle:version>
+      <sparkle:shortVersionString>0.15.43</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.42</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## A new look, safer updates, and Docker options that hold
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.43</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Fewer commands, one way to answer, and releases that can stop first
 
 ### Before you update
 
-- **Restart Keg's runtime agent afterwards**, when it is safe. Some of the fixes below only work after that. On a Mac, use Stop Keg and Start Keg. On a server, run `sudo systemctl kill kegd`; Keg starts again by itself. Deployed services come back; containers started by hand do not.
-- **Let builds finish first.** The update from 0.15.41 cuts off one that is running. Later updates wait for it.
-- **Update the Mac and iPhone apps too.** Older ones still show and answer what waits, but may leave out the reason.
-
-### What may behave differently
-
-- **Docker's safety options now hold.** Keg accepted `--read-only`, `--cap-drop`, `--cap-add`, `no-new-privileges`, `--pids-limit` and `--tmpfs` from `docker` and `docker compose`, and did nothing. Now it does them. An older container gets them at its next start, and may stop working if it relied on their absence.
-- **Some compose files are refused.** Keg now says so when it cannot do what a file asks for. In place of a volume with `driver_opts`, give the service the folder (`volumes: ["/srv/data:/data"]`) or `tmpfs: ["/cache"]`. An `internal: true` network has to go: Keg cannot shut a network in, so its containers can reach the internet.
-- **A new service on Keg Cloud is private.** Write `public: true` under `run` in `keg.yaml` to give it an address anyone can open. What is public already stays public.
-
-### Fixed
-
-- **Mounts could land outside the container.** With some images, `docker:29-cli` among them, a mounted file or folder was missing in the container, and Keg made an empty one on the computer it runs on. In a Mac's Keg, that is inside its virtual machine. This needs the restart above.
-- **A power cut just after a deploy or an update** no longer leaves a service, or Keg itself, unable to start. An approval is on the disk before Keg acts on it.
-- **A service that does not come up after a restart is tried again.** It used to stay down until you started it.
-- **"No space left on device" with gigabytes free** no longer comes from many small files in a service's data.
-- **`keg work update` keeps your changes.** It threw away files you had not committed.
-- **Pulls go on after a dropped connection**, instead of failing the deploy.
+- **Update the Mac and iPhone apps too.** Older ones still show and answer what waits, but do not show what is new in it.
+- **If you may go back to 0.15.42 later**, answer what waits for you first. A waiting release that uses `replace: stop-first`, or `needs` under `evals:`, cannot be approved there: propose it again without the word.
 
 ### New
 
-- **One look for the console, Keg Cloud, the Mac app and the iPhone app.** Yellow means it waits for you; red means it failed. Home on the Mac says first what is wrong, then what waits.
-- **Builds wait their turn**, for up to two hours, and say behind what. A second one used to fail after two minutes. Yours go before those of agents.
-- **Go back to any release a service still has:** `keg rollback SERVICE --env ENV --to RELEASE`.
-- **Copies off the server.** `keg copies setup FOLDER` has Keg write sealed copies of the whole server, which only your recovery key opens. `copies: daily` in `keg.yaml` asks for one a day.
-- **Servers watch their apps after an update.** From the update after this one, a server puts the old Keg back if an app that answered before stops answering within ten minutes. `keg node update --back` goes back when you ask.
-- **Two Kegs on one Mac:** `keg vm start --web-ports off` leaves ports 80 and 443 to the other.
+- **`keg --help` lists 23 commands, where it listed about ninety.** The others are found under one of those: `keg image pull`, `keg service ls`, `keg node share`. Every old word still works and does the same. At a terminal, `keg` says what the ones that will go are called now.
+- **One way to answer in the terminal.** Under each thing that waits, `keg needs` prints how to answer it, such as `keg approve work-7` or `keg reject work-7`. It shows what is asked and asks you once more.
+- **One release can stop before the next one starts.** Write `replace: stop-first` under `run` in `keg.yaml` for a service that keeps files of its own, so that the old and the new one never write at the same time. Whoever connects meanwhile waits up to two minutes. If the new one does not come up, the old one is started again.
+- **One project can go before the others:** `keg resources focus shop --hours 3`.
+- **A check can have a score.** `pass: 0.9` at a check in `keg.yaml` lets it pass with nine in ten of its cases.
+
+### Fixed
+
+- **What you stop, remove or change just after Keg starts counts.** Keg could start it again from what was so before.
+- **A container made with `docker run` starts again from the image it was made of**, as with Docker, though the image's name was given to another since. It could lose what it had written.
+- **A half-made copy no longer stays on a full disk**, where it took the room the next copy needed.
+- **The Mac app can make a preview public** that has parts of its workspace reached through it, and **the console can answer** an agent that asks for a project's folder. Keg refused both.
 
 ### To try, off until you turn it on
 
-Thirteen experimental features are new. Among them: decisions that show what was tried, answered with a signature from your iPhone (`decisions`), pictures of a release before you say yes (`pictures`), sign-in for your own apps (`people`), and commands on time (`schedules`). They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
+- **Agree to the brief first** (`blueprints`). A piece of work asks you whether its checks are what you want before anybody begins, and Keg watches its release for ten minutes.
+- **Checks that Keg runs itself** (`commit-checks`) on what an agent proposes from a workspace, and shows you before you say yes. They run the agent's code before your yes, in a container that can reach the network.
+- **Give a piece of work to an agent you let in** (`work-in-workspaces`). It gets a workspace with the project's commits, and not the project.
+- **The same tools for your agent here and on Keg Cloud** (`one-tool-list`).
+- **Sealed copies that leave the computer** (`sealed-copies`), to an S3-compatible place.
+- **More answers signed by your iPhone** (`decisions`): an app that wants in, a public preview, a folder an agent asks for. Once a phone may sign, no other machine can have Keg ask you for less.
+
+They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.42/Keg-0.15.42.zip" length="56768199" type="application/octet-stream" sparkle:edSignature="pf7TdYnKYcRD4dKQMEPhM/ZZd8kZDwIGaBdm/+pFhwEvpSsWfVk4ARJ4j5sGQ9i9XrNZhltGtfDAY0UavA5yAA==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.43/Keg-0.15.43.zip" length="57828266" type="application/octet-stream" sparkle:edSignature="Wz0y2Uvc11nOYqbif9hZw0BKwhzXbl4bfiJAGslD/G7e9cUsgB7Najl0nDxdofUqy8knBhIoRfj89ujrqhERCQ==" />
     </item>
   </channel>
 </rss>
