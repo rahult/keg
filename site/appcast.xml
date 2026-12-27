@@ -3,26 +3,54 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.41</title>
-      <pubDate>Thu, 24 Dec 2026 06:44:28 GMT</pubDate>
+      <title>0.15.42</title>
+      <pubDate>Sun, 27 Dec 2026 09:18:30 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>94</sparkle:version>
-      <sparkle:shortVersionString>0.15.41</sparkle:shortVersionString>
+      <sparkle:version>96</sparkle:version>
+      <sparkle:shortVersionString>0.15.42</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.41</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Update your servers from anywhere you are signed in
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.42</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## A new look, safer updates, and Docker options that hold
 
-A server of your own on an older Keg now has an Update button on Keg Cloud's Nodes page, in the Mac app and in Keg for iPhone. `keg cloud update NAME` does the same. Keg Cloud still has no way in to the server. The server hears that you asked when it next reports, within about five minutes. It then finds, checks and installs the latest release itself, and puts the old one back if the new one does not start. If an update fails, you are told why. Only you can ask, and only for your own servers. `keg node account-update off` on a server turns this off.
+### Before you update
 
-The buttons for your own servers appear once Keg Cloud is updated too, which follows this release. Until then you are shown the command to run on the server.
+- **Restart Keg's runtime agent afterwards**, when it is safe. Some of the fixes below only work after that. On a Mac, use Stop Keg and Start Keg. On a server, run `sudo systemctl kill kegd`; Keg starts again by itself. Deployed services come back; containers started by hand do not.
+- **Let builds finish first.** The update from 0.15.41 cuts off one that is running. Later updates wait for it.
+- **Update the Mac and iPhone apps too.** Older ones still show and answer what waits, but may leave out the reason.
 
-Servers on 0.15.40 or earlier need one last update by hand, as they do not know to listen for this: run `sudo keg node update --wait` on each. A Mac's Keg still updates with its app, on that Mac.
+### What may behave differently
 
-The Mac app no longer lists your account's machines while it says to sign in. Both now go by the same sign-in.
+- **Docker's safety options now hold.** Keg accepted `--read-only`, `--cap-drop`, `--cap-add`, `no-new-privileges`, `--pids-limit` and `--tmpfs` from `docker` and `docker compose`, and did nothing. Now it does them. An older container gets them at its next start, and may stop working if it relied on their absence.
+- **Some compose files are refused.** Keg now says so when it cannot do what a file asks for. In place of a volume with `driver_opts`, give the service the folder (`volumes: ["/srv/data:/data"]`) or `tmpfs: ["/cache"]`. An `internal: true` network has to go: Keg cannot shut a network in, so its containers can reach the internet.
+- **A new service on Keg Cloud is private.** Write `public: true` under `run` in `keg.yaml` to give it an address anyone can open. What is public already stays public.
 
-This release includes the Mac app, CLI and Linux runtime. Restart the local machine when it is safe, to load the new runtime. Deployed services come back by themselves; containers started by hand do not.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.41/Keg-0.15.41.zip" length="47466802" type="application/octet-stream" sparkle:edSignature="2oXo3ZuyPVKZ57qX6IRnlDMa4uSbn2NppUhu+yJHVVE1FAOvFmjYmu42t3ROUI4iAL04IbjR2SZ8jtLJDGA+Bw==" />
+### Fixed
+
+- **Mounts could land outside the container.** With some images, `docker:29-cli` among them, a mounted file or folder was missing in the container, and Keg made an empty one on the computer it runs on. In a Mac's Keg, that is inside its virtual machine. This needs the restart above.
+- **A power cut just after a deploy or an update** no longer leaves a service, or Keg itself, unable to start. An approval is on the disk before Keg acts on it.
+- **A service that does not come up after a restart is tried again.** It used to stay down until you started it.
+- **"No space left on device" with gigabytes free** no longer comes from many small files in a service's data.
+- **`keg work update` keeps your changes.** It threw away files you had not committed.
+- **Pulls go on after a dropped connection**, instead of failing the deploy.
+
+### New
+
+- **One look for the console, Keg Cloud, the Mac app and the iPhone app.** Yellow means it waits for you; red means it failed. Home on the Mac says first what is wrong, then what waits.
+- **Builds wait their turn**, for up to two hours, and say behind what. A second one used to fail after two minutes. Yours go before those of agents.
+- **Go back to any release a service still has:** `keg rollback SERVICE --env ENV --to RELEASE`.
+- **Copies off the server.** `keg copies setup FOLDER` has Keg write sealed copies of the whole server, which only your recovery key opens. `copies: daily` in `keg.yaml` asks for one a day.
+- **Servers watch their apps after an update.** From the update after this one, a server puts the old Keg back if an app that answered before stops answering within ten minutes. `keg node update --back` goes back when you ask.
+- **Two Kegs on one Mac:** `keg vm start --web-ports off` leaves ports 80 and 443 to the other.
+
+### To try, off until you turn it on
+
+Thirteen experimental features are new. Among them: decisions that show what was tried, answered with a signature from your iPhone (`decisions`), pictures of a release before you say yes (`pictures`), sign-in for your own apps (`people`), and commands on time (`schedules`). They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
+
+Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
+
+This release includes the Mac app, CLI and Linux runtime.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.42/Keg-0.15.42.zip" length="56768199" type="application/octet-stream" sparkle:edSignature="pf7TdYnKYcRD4dKQMEPhM/ZZd8kZDwIGaBdm/+pFhwEvpSsWfVk4ARJ4j5sGQ9i9XrNZhltGtfDAY0UavA5yAA==" />
     </item>
   </channel>
 </rss>
