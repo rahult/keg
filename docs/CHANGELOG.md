@@ -2,6 +2,216 @@
 
 ## Unreleased
 
+## [0.15.42] — 2026-12-27
+
+- **Two Kegs can live on one Mac.** `keg vm start --web-ports off` leaves ports 80 and 443 alone, and `--web-ports 17380:17443` puts names on other ones; before, whichever Keg started first took 80 and 443. Each has its own folder, computer and command.
+- **After a restart of the Mac, `keg vm stop` no longer ends another program** that has by then the number Keg's virtual machine had, and a start no longer waits for it.
+- **A build, a check or a release waits its turn, and says so.** While another build had the place, a second was refused after two minutes, and a piece of work failed for it. Now it waits, for up to two hours, as long as whoever asked is still there: `keg: it waits behind the build of shop, 2 minutes so far`. Ctrl-C leaves the line at once. What you build or release yourself goes before the builds of agents and checks that have not begun. The Builds page and `keg resources status --node` show who has the place and who waits. An agent's `run` in a workspace answers as soon as before, and `run_status` says behind what the command waits. `cargo --version` and `--help` no longer wait for a build. `docker build` and `docker compose build` pointed at Keg wait and are told in the same way.
+- **`keg up` and `keg build` print the build's lines as they come**, also into a file, and the lines of a long `RUN` while it runs.
+- **An image is taken by its digest from this computer first.** `work.image` and a workspace's image find one you just made with `keg build`, and ask a registry only for what is not here. `keg build` ends with the name and digest to write down.
+- **`COPY` keeps the time a file was last changed**, as Docker's does, so tools that build only what changed find it unchanged. With a cache kept between builds (`RUN --mount=type=cache`), such a tool now goes by those times: a changed file with an older time than the last build may not be built again.
+- **A check says which limits Keg gave it.** A check that builds begins its output with the variables Keg set, such as `GOMAXPROCS=4`, and how to leave one off.
+- **Docker's options that lock a container down now hold.** Keg's Docker socket took `--read-only`, `--cap-drop`, `--cap-add`, `--security-opt no-new-privileges`, `--pids-limit`, `--tmpfs` and `--network container:X`, did none of them and said nothing. Now it does each one. Only `docker` and `docker compose` pointed at Keg are concerned.
+- **What Keg cannot do of Docker's safety options is refused**, where it was taken in silence. A compose file with one of these no longer starts until you take it out: a seccomp, AppArmor or SELinux profile of your own, a runtime such as `runsc`, `userns_mode` other than `host`, a capability that does not exist, a masked or read-only path Keg does not close, an `internal` network, `enable_icc=false`, and a volume with a driver or driver options (NFS, tmpfs, a folder).
+- **Compose files that came up before may be refused now.** `internal: true` on a network, `driver_opts` on a volume, a volume mode that Docker does not have (`:readonly`), and a number or `true` in quotes were passed over; now nothing is made and the reply says why. Give the service a folder (`volumes: ["/srv/data:/data"]`) in place of a volume with `driver_opts`, and take `internal: true` out: Keg cannot shut a network in.
+- **A container made before this update gets its safety options at its next start**, such as `--read-only`. It ran without them, though `docker inspect` showed them. If one relied on that, it may stop working then. One with `subpath`, `--network container:X` or `--volumes-from` must be made again.
+- **What is mounted where the image has a link to the top is in the container.** In some images, `docker:29-cli` among them, `/var/run` is such a link: Docker's socket mounted there was missing, and an empty file was made on the computer instead. This needs the new runtime agent.
+- **An agent cannot fill the line of builds.** It may have six commands that build waiting, and what a person builds, starts and fetches always finds room. `docker build` by a person goes before agents' builds, as `keg build` does.
+- **`docker build` inside a command that builds no longer waits for that command**, and a `docker exec` that waits leaves the line when its client goes.
+- **Anything else Keg leaves out is said when the container is made**, and the container still runs: `devices`, `ulimits`, `sysctls`, `dns`, `group_add`, `stop_signal`, `cpu_shares`, `cpuset`, `pid: host`, `ipc: host`, `seccomp=unconfined` and more.
+- **More of Docker's commands work on Keg**: `docker cp` into a container that is not started yet and out of one that has ended, `docker pause` and `unpause`, `docker update` for CPU, memory and processes, `docker exec -u` and `--privileged`, `--volumes-from`, `subpath` of a volume, `docker logs --timestamps`, `--since` and `--until`, a container from an image's id, a build with no name, and the stop time a container was made with. A container finds its own limits in `/sys/fs/cgroup`, to be read. A build that fails gives the command's exit code in Docker's words, and what it printed.
+- **These need a new runtime agent.** After the update, Keg refuses such a container until the agent is restarted, and says how. Containers that use none of it run as before.
+- **`keg save` makes a file that older Dockers load too.** `docker load` of Docker 26 said "blobs/json: no such file".
+- **Files you hand to a piece of work are the ones you looked at.** If they changed since, Keg refuses and you look again. The console, the Mac app and `keg work attach` do this; `POST /v1/work/N/attach` takes it as `seen`.
+- **A secret is not written over by accident.** The console, the Mac app and `keg vault set` at a terminal ask before they replace one that is there. `keg vault set` in a script replaces as before, unless you add `--new`; `PUT /v1/vault` takes `replace`, and without it does what it always did.
+- **Removing for good says so.** The button on the Mac and iPhone says "Remove for Good", and the first line says what is lost, as in the console.
+- **A secret that a service lacks waits for you, in yellow and in the same words everywhere.** It is no longer also shown as a release that failed.
+- **What could not be read stands first on Needs you**, with its time and one button to try again.
+- **Keg says "release" and "computer"** where it said "change set" and "node", in reasons, feature descriptions and much of what `keg` prints. `keg up` still names the number you approve by as `change set N`.
+- **A disk is "nearly full" from 90 percent on every page.** The bars said it from 95.
+- **`keg work update` throws nothing away.** It made a work's folder anew, and with it went files you had changed there and not committed, and commits Keg had not taken in. Now it takes your commits in first, and refuses while something is not committed, naming the files. What `.gitignore` leaves out is not looked at and is still cleared.
+- **Work that failed is in `keg needs`**, with the reason and what to do. It stays there until you take it up again or stop it; `keg work stop` now also stops work that failed.
+- **A check that runs out of time says after how long**, and that `timeout:` in `keg.yaml` gives it more. A long output keeps its end, where the error is, and not only its beginning.
+- **`keg up` says before it builds that a feature is off**, where `keg.yaml` needs SQLite's folder, NATS, S3, a cache or telemetry and `parts` is not on.
+- **`keg work retry` no longer fails with "Needed a single revision"** just after you ran git in the project on a Mac: Keg asks again for up to a second.
+- **Somebody else can do the work** (experimental, `work-sources`). `keg work new --by outside` begins a piece of work that Keg's own agent leaves alone: you do it, or a program of yours. Keg takes in what was made, runs your checks on it in a machine that cannot touch it, builds and tries it, and asks you.
+- **Work knows where it came from** (experimental, `work-sources`). An order of a planning tool or an issue list becomes one piece of work, with its reason and link beside the question. The tool can pause or stop it, your yes asks the tool first, and what became of the work comes out as fields: merged, released, taken back.
+- **Keg has a new look.** The console and Keg Cloud are ink on a plain, cool ground, in light and in dark. Yellow now says one thing: this waits for you, and so does the yes to it. What failed is red, links have a line under them, and a dot says by its form whether a thing runs, so that nothing hangs on colour alone.
+- **A release says what it is for.** Whoever proposes one can add a sentence on its purpose and one on what was not tried; the decision shows both, and who asked by name: Claude, a token, or a person. `keg changes` and `GET /v1/changesets` say how it went once you said yes: when, at which address, and which release ran before.
+- **You can go back to any release a service still has**, with `keg rollback SERVICE --env ENV --to RELEASE`, not only to the one before.
+- **A service says how it is, and since when**: running, starting, paused, stopped, done or failed, with the reason in Keg's own words. That it ended by itself is always written down now, whatever is turned on, and Keg starts nothing again because of it.
+- **What a release changes is said in sentences.** "It needs a secret it did not have: STRIPE_KEY." stands where "needs a new secret" did, and one line says why it waits. Which image and which source it is stand under Exactly.
+- **The Mac app has six places** (Home, Needs you, Work, Services, Containers and Access) in place of the switch between Containers and Builder, with the computer above them. Home says first what is wrong, then what waits, what is under way and what runs. "Everything runs" is said only where all was read. A computer has a page of its own, and what was read before stays, dimmed, while it does not answer.
+- **Whatever waits for you has a row on the Mac**, also a sign-in, a preview's address, a goal to agree to, and what a newer Keg sends that the app does not know yet.
+- **Keg for iPhone has four tabs**: Needs You, Services, Work and More. Needs You has a row for each thing that waits on every computer. What each computer said last is kept on the phone, sealed, and shown with its time when nothing answers; nothing can be answered from it.
+- **The Mac app has the look of the macOS it runs on**, where macOS 26 and later drew it in the look of an older one. The foot of the sidebar no longer shows the list through it.
+- **`keg needs` shows everything that waits, and what is wrong first**: a service that ended by itself, a release that was not deployed, then each question with the command that answers it, then what waits on your other computers. It says so when one of them does not answer.
+- **A release says which of its project's checks were not run.** `keg up` runs none of the `checks` in `keg.yaml`; it now says so once, and so does the decision, under what is not proved.
+- **A piece of work says since when it is where it is**, and `keg work show` also prints which release it became and what its models cost.
+- **Keg Cloud passes on which program asks**, by the name the program gives itself, so that a decision can say who asked.
+- **The Mac app is drawn in the new look**: its window, Home, the page of a computer, Needs you, services, releases and environments. Everything that waits has one page with the answer in the same place; if the thing changed since you opened it, your answer is not sent. The size of the letters in Settings now reaches every page.
+- **Keg for iPhone has the new look too.** A decision keeps its answer in sight at the foot. Services lead with what failed, and why. A computer that refuses one question is no longer called silent.
+- **What you are asked is said more exactly in both apps.** A note goes back only to the question it was written for. What lapsed leaves the list and its number at that moment. What waited on a computer that does not answer is said with its time, and not counted as waiting now. On the Mac a release on a Keg without decisions says what is new with it, and a yes to it is asked once more.
+- **Update the apps when you update Keg on your computers.** The sentence that says why a release waits is a new one. An older Keg for iPhone does not find it: it shows no reason, or a line of what changes in its place. An older Mac app has no button to Settings beside "needs Workspace Parts" (switch it on under Settings, or with `keg settings`). Both still show the releases that wait, and answer them.
+- **The new pages of the Mac and iPhone apps are translated**, 2,635 sentences into each of their 37 other languages. A machine made the translations. Some sentences that the apps put together from parts, about what became of an answer for one, are still in English.
+- **A server watches its apps for ten minutes after an update and goes back by itself.** A signed list can also send a new version to a test server first, then to more. If Keg or an app that answered before stops answering, the old version is put back. Keg's database is copied first.
+- **An update that takes a server off Keg's private network goes back too**, and a security patch reaches servers in hours instead of days. It still starts with a test server, and is signed and watched as any other.
+- **A new service on Keg Cloud is private unless you say otherwise.** `public: true` under `run` in `keg.yaml` gives it an address anyone can open. What is public already stays public; `public: false` closes it at the next deploy. A first release that is private says so. Keg Cloud's Nodes page says which holds for the Keg on your machine.
+- **A deployed service that crashes comes back, and its fault waits for you as a draft** (experimental, `fault-drafts`). Keg writes down how it ended, starts it again, and leaves it stopped if it keeps dying. `keg work drafts` shows each fault once with how often it came, and `keg work begin` starts the work on it. Nothing begins by itself.
+- **A deployed service can be walled off** (experimental, `release-walls`). It reaches the internet and what Keg gives it, such as its database, and nothing else on your computer or network. `run.reach` in `keg.yaml` opens one address and port, and an agent's release that asks for one waits for you.
+- **A service can run a command on time** (experimental, `schedules`). `schedule:` in `keg.yaml` says what and how often; `keg schedule ls` shows how each run went, and a release says when nothing will run its schedule because the feature is off. An agent asking about its service is told of a failed run or a crash, without what was printed.
+- **Keg signs people in to your apps** (experimental, `people`). `people:` in `keg.yaml` keeps an app to you, or to those you invite, with roles for each path. `keg people invite` makes a link that works once; after that they use a passkey. A stranger is refused before your app hears of it, and four test people can try each release before it takes over.
+- **Another computer can join your server and run its checks** (experimental, `machine-link`). The computer dials out and your server holds nothing that lets it in; both sides say yes first. It runs only the checks you allowed on it, by name, in a container, and `keg node jobs` says why one waits.
+- **Everything that waits for you is one list, with its risks** (experimental, `decisions`). `keg decisions` shows each release, proposed change, piece of work and blueprint's goal the same way: what exactly it is, what was tried, and what is new beside what runs now, such as a secret, a public address or a database change that cannot be undone. Your yes is for exactly what you were shown and is used once. A phone whose key you add can sign one, and whoever carries it cannot change it.
+- **The console shows each decision whole before you answer** (experimental, `decisions`). Needs you lists what is new in each, such as a secret or a public address; open one to see what was tried and what was not. If it changes while you read, your yes waits until you look again. Answered shows who said what, and how it went.
+- **See a release before you say yes** (experimental, `pictures`). While a release waits, Keg starts a copy of it on an empty database, with no internet, and takes pictures of its home page for a phone and a desktop, beside the same pages of what runs now. `pictures:` in `keg.yaml` adds up to four pages. The console, the Mac app and the iPhone app show them, and your yes is to them too. Where there is none, the decision says why: Keg looks again a few times if the reason can pass, and you can ask once more with `keg decisions pictures ID` or in the console. Two pictures take about 10 seconds; the first time, Keg fetches a browser of about 230 MB.
+- **The Mac app shows each decision whole too** (experimental, `decisions`). Needs you is a list with the one you open beside it, in the console's order and words, a release's pictures among them, and your answer is for exactly what is on the screen. With the switch off, the app is as it was.
+- **Approve from your iPhone, signed on it** (experimental, `decisions`). Needs You shows each decision whole, and your answer is signed after Face ID with a key that never leaves the phone. You add that key once, at the computer Keg runs on. Whoever carries the answer cannot change it, and from then on a yes from another machine, Keg Cloud included, is taken only signed. Until then you answer as before, without a signature, on Keg Cloud too. A full invitation can still release something of its own. If the connection ends early, or a deployment takes more than ten minutes, the app asks your Keg how your own answer went and never sends it twice. Until it knows, it says until when the answer may still arrive. Through Keg Cloud it says that how it went is Keg Cloud's word. A yes to a picture you have not looked at asks first.
+- **Add a Node on the iPhone recommends `keg node invite --agent`**, which sees what runs and carries the answers you sign, and approves nothing by itself. A node whose invitation may not read what waits is no longer shown as failing, whether `decisions` is on or off. Otherwise, with `decisions` off, the app answers as it did.
+- **Keg for iPhone says when a release you approved failed.** It said "is deployed" whatever came of it; now it says that only of a release that runs, and otherwise what went wrong.
+- **A crash can wake an agent, and a trusted agent can ship small updates by itself** (experimental, `agent-wake` and `standing-yes`). `keg grant wake` begins work for a fault, a few times a day at most, without giving the agent what the app printed. `keg grant updates` lets one agent's plain updates of one service go live until a date you choose; anything riskier still waits for you. `keg grant ls` lists both, and `keg grant revoke` ends either.
+- **A service's work can be held to a blueprint** (experimental, `blueprints`). `keg blueprint use SERVICE` makes agents agree the goal with you, build, prove and only then propose; the agent that built it cannot review it, and the release waits for you. `keg blueprint add` writes the files, in the Open Factory Spec's format.
+- **A power cut just after a deploy no longer destroys it.** Keg said an image was ready before its files were on the disk, so a cut within seconds could leave them empty and the service unable to start. They are now on the disk first. An image that an earlier Keg left damaged is noticed and mended by itself; if that cannot be done, Keg says which image it is and how to get it back.
+- **A power cut just after Keg is installed or updated no longer leaves it unable to start.** `install-linux.sh` and `keg update` now put the new programs on the disk before they take the old ones' place, and so are the ones kept to go back to.
+- **An approval is on disk before Keg acts on it**, so a power cut in the middle can neither lose the yes nor have it used twice. What you reject or withdraw stays so in the same way.
+- **A yes to a piece of work that Keg is stopped in the middle of** is never merged twice: the next start says whether it was merged, and what is left for you to do. While the project cannot be read, the yes is kept and the work waits.
+- **A release the assistant proposed that does not come up says so.** A promotion or a going back you said yes to was recorded as done when its release failed to start. It now says that it failed and why, or that it waits for approval.
+- **A check's database is found again after Keg is killed**, and a cleanup leaves it alone while its check has it.
+- **A long build on a server of yours is waited for.** When the server said nothing for a minute while it built or fetched, `keg up` failed with "the response has no header block", though the server went on.
+- **Fetching an image waits up to three minutes for the one before it.** It gave up after 30 seconds, so `keg dev` or a piece of work begun while a large image was on its way failed with "image-pull could not start".
+- **A deploy no longer fails because a registry hung up once.** A connection that is dropped or refused, an answer that does not come in time or is cut short, and a registry that says it is busy are tried up to five times, with waits that grow from half a second, or as long as the registry asks, up to a minute. A layer cut in the middle goes on from where it was, and is checked whole all the same. `keg pull`, `keg up` and `docker pull` say when they try again. A refusal, a certificate that is not trusted or a private address is not tried again; what does not match its checksum is fetched once more.
+- **Services keep their way out to the internet when another program changes the server's firewall.** If only one of Keg's rules was taken away, Keg put it back in the wrong place and no service there heard back from outside any more. It now goes back where it belongs, and a server already in that state is put right within half a minute.
+- **A deploy lets the old release finish**, for up to 10 seconds, and one that was cut short is tidied at the next start.
+- **Previews limit callers not yet let through:** a first request has 10 seconds in all, and there may be 32 such connections from one address and 512 in all.
+- **A public service you remove leaves nothing public behind**, so a new one with its name starts private. What an earlier Keg left behind goes at the next start.
+- **Keg can check that an update is signed.** A Keg built with a public key takes its updates only from a list signed by that key, and refuses one that is changed, expired or older than the last it took. No key is built in yet, so updates work as before until one is.
+- **Your app can ask for copies off the server with one word.** `copies: daily` in `keg.yaml` (or `1h` to `24h`, or `off`) has Keg make a sealed copy of the whole server, your app's data in it, at least that often, in the place you chose with `keg copies setup FOLDER`. An agent's release that asks for this, changes it or ends it waits for you. The server says when a copy is late, your app can read when the last one was made (`KEG_COPIED`), and a full disk gives up its oldest copies but never the newest two. `keg copies` no longer needs a switch; `sealed-copies` now only means one copy a day though no app asks.
+- **One app's database can be put back alone.** A service with `copies:` in `keg.yaml` also has its Postgres database backed up once a day on the server's own disk, the last seven kept; `keg data restore SERVICE --env ENV --backup NAME` puts one back and touches no other app. The change says so before your yes, and that these are lost with the server. A release never waits for that backup, which is stopped and made later, and Keg's warnings say when there has been none for two days. `keg data rm SERVICE --env ENV --backup NAME` now takes a database's backup away too; it only found those of a durable folder.
+- **`keg node update --back` goes back to the Keg before.** It says first what that costs, service by service, and does nothing without your yes. Your data, answers and releases stay as they are. An update that failed waits in `keg needs`.
+- **An update that is cut off leaves a whole Keg.** If the power goes, the disk is full, a program is missing or the new Keg does not start, the one before runs again, and there is still one to go back to. This holds from the update after this one on.
+- **Going back is a decision on the server itself where answers are signed.** Somebody with an invitation cannot go back to a Keg that asks for no signature. Going back also names each service that would lose its wall or its blueprint.
+- **An update of a server cuts off less.** Its addresses are silent for about a tenth of a second instead of more than one, from the update after this one on. What is being built is not lost: the update says what it is and waits. A command in a workspace whose answer was lost is answered when it is given again, and is not run twice. An app that hangs by itself no longer has a sound Keg put back.
+- **A Keg that does not know a word of `keg.yaml` no longer hides the service.** After going back it is served without that word, or closed where the word may say who is let in, and `keg services` and `keg needs` say which.
+- **Your server can be built again from a sealed copy.** `keg copies setup FOLDER` has Keg write one file with its own database and keys, your releases and your services' data, sealed to a recovery key only you have. `keg copies rehearse` proves the newest opens, and `keg copies restore FILE` builds an empty node from it.
+- **Try a copy of your server beside the one in use** (experimental, `trial-copies`, Linux). `keg copies restore --trial FILE` starts a second Keg from a sealed copy, with your services and their data on other ports of the same computer. It cannot act as the real one: no way out to any network, made-up values for secrets, and schedules, mail and hooks off. `keg copies trial allow` lets one service reach one address, and `keg copies trial end` clears it all away.
+- **Services can keep as many small files as they like, until the space for data is really full.** A new server's durable folders held about 4,000 files in all, and then every write failed with "No space left on device" though gigabytes were free. The space now grows for files as it does for bytes, on servers that already exist too: nothing in them is moved. Such a server holds fewer small files for the same space than a new one, and `keg data pool --size` gives it more. It also grows sooner under a fast writer. When it is truly full, `keg ps`, the console and the Mac app say which services hold most of it and what to do.
+- **A server whose disk was full for a moment gets its space for data back.** If the space could not grow then, Keg counted it as grown and never tried again, so every write kept failing with the disk long free. It now tries each second, and a server already left like that is put right by the update.
+- **Space given back by `keg data rm` is there about a second later**, not up to a minute.
+- **Putting a copy of your own back no longer risks what is there.** `keg data restore SERVICE --env ENV FILE` now takes `pg_dump`'s custom format and SQL that names no schema, says why a file was not taken, and refuses one that is empty or cut short. It stops the service, backs up what is there first, starts the service again, and tells you the backup's name and how many tables there were and are; `keg data copy` does the same. Where a person approves releases, nothing is replaced if that backup cannot be made. If Keg is stopped in the middle, `keg ps` says what the database holds.
+- **A restore on a full disk no longer leaves your app stopped.** Keg now looks whether the backup of what is there and the new data have room before it stops anything. Where they have not, it says how much to free, and the app runs on as it was. This holds for Postgres, a durable folder and `keg data copy`. If the room goes away in the middle, Keg says so, goes on trying, and starts the app by itself once there is room.
+- **A release never goes ahead without its own backup because the daily one was still being put in its place.** The daily backup of a large database now gives way there too, as it did while it was being made, and leaves nothing half written.
+- **A release's migration can be seen and stopped.** Before your yes, the change shows the whole command, the image's own `ENTRYPOINT` included, how long it may run, and a warning where it is probably not what was meant. While it runs, `keg changes` says since when, and says so if the app itself was started by mistake. `keg reject` stops it, for a person only; what it had already written stays. A migration that fails shows its last lines, not its first, and one left running when Keg stopped is ended when Keg starts again.
+- **A service that does not come up after a restart is tried again**, after 30 seconds, one minute, two, and then every five minutes, and Keg's warnings say which one and why. It used to stay down until you started it. `keg rm`, `keg stop` and `keg start` now find such a service by its name, and one whose stored release this Keg cannot read is said too.
+- **A release comes back from its own file.** `keg load` refused a release that Keg had built and `keg save` had written, unless you gave it another name. The archive now holds the image as it was released too, and `keg load` takes that one only if it is whole and is the image the archive shows Docker. `keg save -o` and `keg volume export -o` that are refused no longer empty the file that was there, and an archive in Docker's old format is called that.
+- **`keg load` takes what Docker saves today.** An image that Docker had attested (how it was built, what is in it) was refused from a `docker save --platform` file with "available: unknown/unknown" or "does not name its image". The attestation beside the image is now passed over. A file that holds the image for another processor only says which.
+
+## [0.15.41] — 2026-12-24
+
+- **A server of your own can be updated from anywhere you are signed in.** Keg Cloud's Nodes page, the Mac app and Keg for iPhone have an Update button for each of your servers that runs an older Keg; `keg cloud update NAME` does the same. Keg Cloud still has no way in to the server: the server hears that you asked when it next reports, within about five minutes, then finds, checks and installs the latest release itself, and puts the old one back if the new one does not start. Whoever asked sees that it is waiting, updating, or why it failed. Only you can ask, and only for your own servers.
+- **It can be turned off on a server**, with `keg node account-update off` or on the server's console.
+- **Servers on 0.15.40 or earlier need one last update by hand** (`sudo keg node update --wait`), as they do not know to listen for this. The apps say so beside each. A Mac's Keg still updates with its app, on that Mac.
+- **The Mac app no longer lists your account's machines while it says to sign in.** The `keg` command and the Mac's node each keep the sign-in, and where handing it to the node had failed, the lists went by the one and the Sign In button by the other. Both now go by the node.
+- **Keg for iPhone can update a Cloud instance** you manage, and says which Keg it runs.
+
+## [0.15.40] — 2026-12-24
+
+- **Updates can be started from both places that list them.** Settings › Updates only said that an update was ready; it now has the same button as Needs Your Attention. **Review** beside a server of your own only opened that list, which had nothing to press. Such a server tells Keg Cloud it is there and takes no orders from it, so the button now shows the command to run on the server, or says to update from the app where it is a Mac. A server added with `keg node add`, and a Cloud instance you manage, are updated from the app as before.
+- **An update that takes a few minutes is no longer said to have failed.** The app waited one minute for the new version to be reported. It waits six.
+- **Other computers are offered only a version that is out.** A Mac running a build newer than the latest release offered it to servers, which refused.
+- **When your Mac does not answer the VM's DNS questions, Keg no longer goes to public servers.** 0.15.37 to 0.15.39 added public resolvers (1.1.1.1, 8.8.8.8) when the Mac did not answer the VM. That is taken out. macOS stops answering a VM over IPv4 while another program, such as a VPN's, has the DNS port; the VM now asks the same Mac over IPv6 instead, so pulls and ordinary containers keep to your DNS settings. Walled containers, which reach only the internet, are given public resolvers as before.
+- **`keg vm dns` says why names cannot be looked up**, and prints a report to read and send. It leaves out addresses and DNS settings, and sends nothing itself. A pull that fails on a name says to run it.
+
+## [0.15.39] — 2026-12-23
+
+- Needs Your Attention lists machine updates, deployment reviews and changes awaiting approval. Owners can request an update for a managed Cloud instance or linked node.
+- Private SQLite transfers can pin a separately reviewed destination image for a different architecture. Existing approvals still require the same digest by default.
+
+## [0.15.38] — 2026-12-22
+
+- SQLite backups, dumps and restores flush staged output in bounded batches so dirty file pages do not crowd out the backup helper on a slow disk.
+
+- Settings → Updates shows the Mac app, local runtime, linked nodes and machines on your Keg account. Offline and unknown versions are shown separately.
+- Agents can request private promotion and a separate SQLite replacement. Each request requires a local owner decision and expires in 15 minutes. Both nodes need this release for checked SQLite transfer.
+
+- Mac CI can use one compiler in a 3 GiB window with normal pressure. The dedicated Linux worker can report and prune old Cargo debug output under its build lock.
+
+- On Mac, the sign-in page waits for the node to confirm the account. The app shows failed handoffs and discards stale signed-out responses.
+
+- CI reserves resources per step, lets a verified guest adapter proceed under sustained Mac warnings with sufficient headroom, and reports a blocked ticket after 15 minutes. Critical pressure still stops new admissions.
+
+Use `keg up --plan` to check the current local release and SQLite prerequisites. An agent can submit a private build with `keg up --review` or the local MCP tool `keg_up` with `review: true`. Review the specific release in the Keg console. The node applies that release when you approve it, and the agent can follow the same change number. Approval gives no permanent permission.
+
+For a first SQLite release, you can include an offline database backup in the same decision. Keg checks the file again before import and refuses to replace an existing service or volume. If Workspace Parts is off, the console asks explicitly before enabling it across the node. See `keg skill show release` for the folder layout and limits.
+
+The command also checks local services without waiting on unrelated linked nodes. This update includes a new CLI and Linux VM. Schedule the VM restart when it is safe to interrupt local containers.
+
+### The Mac app and the console, after a run-through of both
+
+- **What waits for you is said in Containers mode too.** Needs you is pinned in the sidebar of both modes with its count, and Overview leads with what waits as Home does. Before, the mode a person starts in showed an orange dot on the mode switch and nothing else.
+- **What has waited longest is first, and none is left out silently.** Home and Overview name up to five things, oldest first, then "and 3 more" with Show all. Before, they named the three newest of however many there were. Needs you is in the same order, and a change there says what Home says of it (which release it replaces, since when) and why it waits where the environment's rule is the reason.
+- **One wording for the decision.** The Mac app says Approve and Deploy…, asks "Approve change #22 in staging?" and answers "Change #22 approved; cookbook is being deployed to staging", as the console does. Every button that asks first ends in `…` in both.
+- **The console's tab says where it is and how many things wait**: "(2) Changes · Keg".
+- **The Mac app does not say "Keg is not running" before it has asked.** For the moment after it opens, the sidebar says `…`.
+- **Asked first:** Apply and Restart Keg… in the Mac's Settings names the containers that stop; Revoke… of a folder's access in the console says that its machines stop.
+- **A dialog with something typed in it** is not closed by a click outside it, and Esc says once that what was typed is not kept.
+- **Read more easily.** The red of a destructive button in dark, warnings in light and the grey on the orange waiting card now meet 4.5:1. The terminal's field shows where the keyboard is. After following a link the keyboard is in the new page. More of what is pressed on a phone is 44 px. Text cut short by its column has the whole of it as a tooltip. A fold a person opened stays open when the page is drawn again.
+- **Back in the console goes back to where you were.** The browser's Back restores the page's filter and how far down it was read; a link to another page starts at its top.
+- **The console on a phone.** What waits is one line and its button to a row, so five fit the first screen. An open change leads with its decision rather than with the list's tabs. A long image name is cut, with the whole of it on hover, where it pushed its table off the screen; an image's row keeps Remove and leaves Run and Check to the image's own page. The Environments table fits.
+- **The console asks its node for everything at once.** A refresh was ten rounds of asking, each waiting for the one before; it is three. On a node far away the first page, and every change after it, shows that much sooner.
+- **Orange is for what waits for you, in the console as in the Mac app.** A piece of work that is running and a change being applied are blue. They were the same orange as what waits, so a list of work looked as if all of it did.
+- **In the console:** a running container whose use has not been read yet says `…` for Processor and Memory, not a blank and a dash; each environment's table on Services has its columns in the same places; the Storage page says why when the disk could not be read (it drew a blank page).
+- **The Mac app:** a service's and a machine's actions are in its context menu; Machines sorts by a column and Return opens a shell; each page has one filled button, named the same wherever it appears (Run a Container…, Pull Image…, New Volume…, Share…, Set…); Compose says Running or Stopped in a word; token and call counts are grouped (1,532,044); a workspace whose folder has not been measured says `…`, not 0 MB; what the app says in passing is read to VoiceOver.
+
+## [0.15.37] — 2026-12-21
+
+- **Fixed: on some Macs no image could be pulled** ("Dns Failed … Try
+  again"). Keg's VM asks the Mac for every name, and on a Mac whose DNS
+  forwarder for VMs does not answer, every lookup failed, in the node and
+  in each container, though the VM had its address and the internet. As it
+  starts, the VM now asks the server it was given one question; when
+  nothing answers within two seconds it uses public resolvers (1.1.1.1,
+  8.8.8.8) as well, and `vm.log` says so. A Mac that answers is asked as
+  before.
+
+## [0.15.36] — 2026-12-20
+
+- **Fixed: containers could freeze when memory ran short** (since 0.15.34).
+  Containers that together neared the node's memory budget could stand still
+  instead of being told they were out of memory. The kernel now frees cached
+  files at the budget, then ends a process that still needs more. A
+  container's own memory limit works as before.
+- **Fixed: images named by a tag and a digest** (`postgres:16@sha256:…`)
+  were downloaded, then not found, when Docker's tools asked for them. They
+  now run, and cleanup keeps them while a container uses them.
+- **Fixed: `docker exec` failed with exit code 126** when it was run as the
+  node was short of memory or just after (since 0.15.34). It now waits its
+  turn as a container's start does.
+- **Workspaces from chat.** An agent can check that a server in its
+  workspace answers before opening a preview, see what setup the owner
+  still has to do, and promote a release it has evaluated. The release
+  stays tied to the commit it was built from.
+- **Previews on getkeg.dev** open in a sandboxed viewer, each at an address
+  of its own, behind the same approval as before.
+- `keg dev` works with services. It follows only the release it applied and
+  keeps the approval policy the environment had.
+- On a Mac, an agent that wakes the sleeping VM no longer mixes up its
+  connection with the owner's.
+- Keg CI: a run whose branch moved on is marked superseded, not failed.
+
+## [0.15.35] — 2026-12-19
+
+- Show TestFlight crash reports and possible refresh recurrences in CI/CD. Retain the 0.15.34 runtime.
+
+## [0.15.34] — 2026-12-19
+
+- Prefer local and automatically use eligible Cloud capacity for portable MCP creates when local admission is busy.
+- Improve Mac VM wake latency and share build resources across jobs.
+
+## [0.15.33] — 2026-12-18
+
+- Manage CI workers and worker pools on Mac and iPhone. Changes apply to future runs.
+- Retain the 0.15.32 standalone runtime and update the CI worker.
+
 ## [0.15.32] — 2026-12-18
 
 - **One Keg machine interface for Codex.** Local machines are preferred.
