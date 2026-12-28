@@ -3,51 +3,44 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.43</title>
-      <pubDate>Sun, 27 Dec 2026 22:28:55 GMT</pubDate>
+      <title>0.15.44</title>
+      <pubDate>Mon, 28 Dec 2026 05:58:31 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>98</sparkle:version>
-      <sparkle:shortVersionString>0.15.43</sparkle:shortVersionString>
+      <sparkle:version>100</sparkle:version>
+      <sparkle:shortVersionString>0.15.44</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.43</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Fewer commands, one way to answer, and releases that can stop first
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.44</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Builds use what idle virtual machines leave, and Keg's own agent works without your project's folder
 
 ### Before you update
 
-- **Update the Mac and iPhone apps too.** Older ones still show and answer what waits, but do not show what is new in it.
-- **If you may go back to 0.15.42 later**, answer what waits for you first. A waiting release that uses `replace: stop-first`, or `needs` under `evals:`, cannot be approved there: propose it again without the word.
+- **If more than one Keg builds on a computer, update them all.** An older one does not know of the lending below, and may wait long for its turn.
+- **If you turned `blueprints` off to get a piece of work past its brief**, that work is held again after the update. Answer its brief, or stop the work and begin a new one.
+- **If you go back to 0.15.43**, a round of Keg's own agent that is under way in a workspace fails there. The work's branch stays as it was. Take the work up again once you are on this version.
+- **If you turned `work-in-workspaces` on in 0.15.43** to give work to an agent of yours, Keg's own agent now makes its new work in a workspace too. Each round sets aside 10 GB of disk, and fails with a sentence where there is less.
 
 ### New
 
-- **`keg --help` lists 23 commands, where it listed about ninety.** The others are found under one of those: `keg image pull`, `keg service ls`, `keg node share`. Every old word still works and does the same. At a terminal, `keg` says what the ones that will go are called now.
-- **One way to answer in the terminal.** Under each thing that waits, `keg needs` prints how to answer it, such as `keg approve work-7` or `keg reject work-7`. It shows what is asked and asks you once more.
-- **One release can stop before the next one starts.** Write `replace: stop-first` under `run` in `keg.yaml` for a service that keeps files of its own, so that the old and the new one never write at the same time. Whoever connects meanwhile waits up to two minutes. If the new one does not come up, the old one is started again.
-- **One project can go before the others:** `keg resources focus shop --hours 3`.
-- **A check can have a score.** `pass: 0.9` at a check in `keg.yaml` lets it pass with nine in ten of its cases.
+- **Builds get the processors that idle virtual machines hold.** On an 18-core Mac two idle machines kept 8 of the 14 cores that builds may use. Builds and checks now borrow them. Each machine keeps one core and all of its memory, a machine you start does not wait for the builds, and a busy computer lends nothing. `keg resources status` shows what is free to borrow.
 
 ### Fixed
 
-- **What you stop, remove or change just after Keg starts counts.** Keg could start it again from what was so before.
-- **A container made with `docker run` starts again from the image it was made of**, as with Docker, though the image's name was given to another since. It could lose what it had written.
-- **A half-made copy no longer stays on a full disk**, where it took the room the next copy needed.
-- **The Mac app can make a preview public** that has parts of its workspace reached through it, and **the console can answer** an agent that asks for a project's folder. Keg refused both.
+- **Turning `blueprints` off no longer lets work past the yes it waits for.** The brief still needs your answer, and you can still give it.
+- **A blueprint that Keg cannot read holds only its own work back.** It also hid the questions about other work.
+- **What Keg says of its experimental features is true again**, such as when it takes pictures of a release.
 
 ### To try, off until you turn it on
 
-- **Agree to the brief first** (`blueprints`). A piece of work asks you whether its checks are what you want before anybody begins, and Keg watches its release for ten minutes.
-- **Checks that Keg runs itself** (`commit-checks`) on what an agent proposes from a workspace, and shows you before you say yes. They run the agent's code before your yes, in a container that can reach the network.
-- **Give a piece of work to an agent you let in** (`work-in-workspaces`). It gets a workspace with the project's commits, and not the project.
-- **The same tools for your agent here and on Keg Cloud** (`one-tool-list`).
-- **Sealed copies that leave the computer** (`sealed-copies`), to an S3-compatible place.
-- **More answers signed by your iPhone** (`decisions`): an app that wants in, a public preview, a folder an agent asks for. Once a phone may sign, no other machine can have Keg ask you for less.
+- **Keg's own agent works in a workspace** (`work-in-workspaces`). It has the project's commits and what you handed the work. It does not have your project's folder. It cannot reach your computer's network by itself, but the project's checks can, and it may run those. It has been tried on Linux with a stand-in for the agent, not yet on a Mac or with a real model: begin with a small piece of work. An image that is made to run as root keeps the old way, and the work says so.
+- **Once your iPhone may sign, more is done only at the computer itself** (`decisions`). Besides a standing yes and an environment's setting, that is now: letting a service go from its blueprint, letting another machine's checks count, having a fault wake an agent, and turning off `blueprints`, `commit-checks`, `release-walls` or `people`. A machine you gave a full invitation can still release its own work and change the limits on models.
 
 They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.43/Keg-0.15.43.zip" length="57828266" type="application/octet-stream" sparkle:edSignature="Wz0y2Uvc11nOYqbif9hZw0BKwhzXbl4bfiJAGslD/G7e9cUsgB7Najl0nDxdofUqy8knBhIoRfj89ujrqhERCQ==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.44/Keg-0.15.44.zip" length="57855626" type="application/octet-stream" sparkle:edSignature="OIdRPqf1k+bKEXJ8oSkidFYYJ+/LA2C2x3IaTP2Blhzz1D9WK4PGSmG4YaNwX01QDTAJUiy3eTPhAM+i8w/hDA==" />
     </item>
   </channel>
 </rss>
