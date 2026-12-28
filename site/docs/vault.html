@@ -73,7 +73,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <a href="self-host">Self-hosting apps</a>
 <a href="kubernetes">Kubernetes</a>
 <h2>Building on Keg</h2>
-<a href="write-a-service">Write a service</a>
+<a href="keg-yaml">Every word of keg.yaml</a>
+<a href="write-a-service">Write an extension</a>
 <a href="protocol">The protocol</a>
 <h2>Releases</h2>
 <a href="experimental">Experimental features</a>
@@ -88,14 +89,17 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <pre class="sh"><code>keg vault set shop/stripe --note &quot;the Stripe test key&quot;   # asks for the value, not shown
 printf %s &quot;$KEY&quot; | keg vault set shop/stripe              # or from standard input
 keg vault set shop/stripe --from-env STRIPE_KEY           # or from your own variable, for scripts
+keg vault set shop/stripe --new                           # refuses where there is one already
+keg vault set shop/stripe --replace                       # replaces it, and does not ask
 keg vault ls                                               # names, notes, grants and times
 keg vault grant shop/stripe --service web --env prod --as STRIPE_KEY
 keg vault grant shop/stripe --service web --env staging --as STRIPE_KEY  # once for each
 keg vault revoke shop/stripe --service web --env prod --as STRIPE_KEY
 keg vault rm shop/stripe                                   # says what uses it, then asks</code></pre>
-<p>A value is never an argument of a command, which every user of the machine can read. It is at most 64 KiB, and may be any bytes. A name is letters, digits, <code>_</code>, <code>-</code> and <code>.</code>, in parts joined by <code>/</code>, at most 128 characters. <code>--env E</code> on any of these goes to the node of that environment, as <code>keg secret set</code> does.</p>
+<p>Where there is a secret of that name already, <code>keg vault set</code> at a terminal says what has it and asks before it replaces it, before you type the value. From standard input or with <code>--from-env</code> it replaces it, as it always did, so that a script that changes a key goes on working; <code>--new</code> makes it refuse, and <code>--replace</code> keeps it from asking at a terminal. The web page and the Mac app always ask, and Keg refuses a value from them for a name that somebody else added meanwhile.</p>
+<p>A value is never an argument of a command, which every user of the machine can read. It is at most 64 KiB, and may be any bytes. A name is letters, digits, <code>_</code>, <code>-</code> and <code>.</code>, in parts joined by <code>/</code>, at most 128 characters. <code>--env E</code> on any of these goes to the node of that environment, as <code>keg vault secret set</code> does.</p>
 <p>A grant to an app's service names its one environment: <code>keg vault grant NAME --service S</code> without <code>--env</code> is refused, saying to name one. To give an entry in several environments, grant it once for each. There is no grant to every environment of a service: one would reach <code>local</code>, where a piece of work's build is deployed, and every environment made later.</p>
-<p>The console's Vault page (in Containers and in Builder) does the same: Set an entry, Replace, Grant, Revoke and Remove. A value is typed into a password field, sent once and emptied; the page is never sent one.</p>
+<p>The console's Vault page (under Access) does the same: Set an entry, Replace, Grant, Revoke and Remove. A value is typed into a password field, sent once and emptied; the page is never sent one.</p>
 <h2 id="what-a-grant-is">What a grant is</h2>
 <p>A grant names an entry, one use, and the variable the use is given it as. The uses in this version:</p>
 <div class="table"><table>
@@ -119,7 +123,7 @@ keg vault rm shop/stripe                                   # says what uses it, 
 </tr>
 <tr>
 <td>Keg's model gateway</td>
-<td><code>keg assistant setup</code> or <code>keg assistant provider add</code>, which write <code>keg/model/&lt;provider&gt;</code></td>
+<td><code>keg system assistant setup</code> or <code>keg system assistant provider add</code>, which write <code>keg/model/&lt;provider&gt;</code></td>
 <td>the gateway's key, asked for each call it claimed</td>
 </tr>
 </tbody>
@@ -128,16 +132,16 @@ keg vault rm shop/stripe                                   # says what uses it, 
 <p>A new value reaches a use the next time it starts. <code>keg vault ls</code> says when each use last started with its entry.</p>
 <pre><code>keg vault stale            # what holds a value from before its entry was last set
 keg vault restart NAME     # restarts the containers that hold NAME&#39;s old value</code></pre>
-<p><code>keg vault stale</code> lists each container that started with an older value (a container run with <code>--secret</code>, a Compose service's) while it runs, and each service and installed service whose grant last started with one, with how it takes the new value (its next release; <code>keg system restart</code>). <code>keg vault restart NAME</code> restarts the containers, each handed the value set now, and says what else holds it. Restarting is a person's, at a terminal, the console or the app; the assistant may read the list (<code>keg.vault.stale</code>), never a value.</p>
+<p><code>keg vault stale</code> lists each container that started with an older value (a container run with <code>--secret</code>, a Compose service's) while it runs, and each service and installed service whose grant last started with one, with how it takes the new value (its next release; <code>keg system stop NAME</code>, then <code>keg system start NAME</code>). <code>keg vault restart NAME</code> restarts the containers, each handed the value set now, and says what else holds it. Restarting is a person's, at a terminal, the console or the app; the assistant may read the list (<code>keg.vault.stale</code>), never a value.</p>
 <p>What waits for a grant is a Needs-you item, with the command that makes it: a release refused a secret it needs (none granted, or one an agent's or a work's release may not be handed until a person grants it again), or a build refused an entry its <code>keg.yaml</code> asks for. It goes once a person makes the grant. Each container holding an old value is one too, with <code>keg vault restart NAME</code>.</p>
 <p>The Mac app's Vault page (in Containers and in Builder) lists the entries with their notes, when each was last set and what each is granted to, and what holds an old value, with Restart. Set and Grant are there too: a value is typed into a password field, sent once and emptied, and the app is never sent one.</p>
 <h2 id="what-an-agents-code-is-handed">What an agent's code is handed</h2>
 <p>A release an agent proposed, or one a piece of work built (whose code and <code>keg.yaml</code> an agent wrote), is handed an entry where no person approved it only when a person granted that entry to exactly that service in exactly that environment, and did so after the entry was last set. Approving the release, or granting the entry again (<code>keg vault grant</code> once more), lets it through; replacing a value means granting it again before a work's release in <code>local</code> is handed the new one. The node checks this each time such a release starts, a restart after the node's own included, and a release that would be refused it waits for a person instead of applying (an agent's that needs secrets or a database always waits, as before). An image a work built stays the work's when a person proposes it elsewhere.</p>
-<h2 id="keg-secret-and-keg-system-secret"><code>keg secret</code> and <code>keg system secret</code></h2>
-<p><code>keg secret set NAME --service S --env E</code> is short for setting the entry <code>S/E/NAME</code> and granting it to S in E as NAME (a person's grant, made with the value); <code>keg secret ls</code> lists the names granted to S in E; <code>keg secret rm</code> takes that grant away and the entry with it. Each says on standard error the vault commands it stands for. <code>keg system secret S NAME</code> writes <code>service/S/NAME</code>, granted to the installed service S alone.</p>
-<p>Both read the value as <code>keg vault set</code> does: from the terminal, not shown, or from standard input (<code>printf %s "$KEY" | keg secret set NAME --service S</code>). A value given as an argument, as scripts written before this version do, is still taken, with a line on standard error saying that it can be seen by other programs and how to pass it on standard input instead; the line never says the value.</p>
+<h2 id="keg-vault-secret-and-keg-system-secret"><code>keg vault secret</code> and <code>keg system secret</code></h2>
+<p><code>keg vault secret set NAME --service S --env E</code> is short for setting the entry <code>S/E/NAME</code> and granting it to S in E as NAME (a person's grant, made with the value); <code>keg vault secret ls</code> lists the names granted to S in E; <code>keg vault secret rm</code> takes that grant away and the entry with it. Each says on standard error the vault commands it stands for. <code>keg system secret S NAME</code> writes <code>service/S/NAME</code>, granted to the installed service S alone.</p>
+<p>Both read the value as <code>keg vault set</code> does: from the terminal, not shown, or from standard input (<code>printf %s "$KEY" | keg vault secret set NAME --service S</code>). A value given as an argument, as scripts written before this version do, is still taken, with a line on standard error saying that it can be seen by other programs and how to pass it on standard input instead; the line never says the value.</p>
 <h2 id="kegs-own-entries">Keg's own entries</h2>
-<p>Entries under <code>keg/</code> are Keg's. In this version they are the model gateway's keys: <code>keg/model/openai</code> and <code>keg/model/anthropic</code>, which <code>keg assistant setup</code> writes from a <code>.env</code> read once or typed at the terminal, and <code>keg/model/&lt;name&gt;</code> of each provider a person added with <code>keg assistant provider add</code> (with <code>keg/model-headers/&lt;name&gt;</code>, the values of the headers it is sent, if it has any). Each is given to Keg's own gateway and nothing else, which asks the node for it for each call it has claimed. A person may set, replace or remove them (<code>keg vault set keg/model/&lt;name&gt;</code> replaces a provider's key); no one may grant them, and an entry under <code>keg/model/</code> for a provider that was never added is refused. Removing a provider removes its entries. See <code>docs/ASSISTANT.md</code>.</p>
+<p>Entries under <code>keg/</code> are Keg's. In this version they are the model gateway's keys: <code>keg/model/openai</code> and <code>keg/model/anthropic</code>, which <code>keg system assistant setup</code> writes from a <code>.env</code> read once or typed at the terminal, and <code>keg/model/&lt;name&gt;</code> of each provider a person added with <code>keg system assistant provider add</code> (with <code>keg/model-headers/&lt;name&gt;</code>, the values of the headers it is sent, if it has any). Each is given to Keg's own gateway and nothing else, which asks the node for it for each call it has claimed. A person may set, replace or remove them (<code>keg vault set keg/model/&lt;name&gt;</code> replaces a provider's key); no one may grant them, and an entry under <code>keg/model/</code> for a provider that was never added is refused. Removing a provider removes its entries. See <code>docs/ASSISTANT.md</code>.</p>
 <h2 id="a-container-you-run-by-hand">A container you run by hand</h2>
 <pre><code>keg run --name web --secret shop/stripe alpine:3.20 cat /run/secrets/stripe
 keg run --name web --secret shop/stripe,env=STRIPE myimage

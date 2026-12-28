@@ -73,7 +73,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <a href="self-host">Self-hosting apps</a>
 <a href="kubernetes">Kubernetes</a>
 <h2>Building on Keg</h2>
-<a href="write-a-service">Write a service</a>
+<a href="keg-yaml">Every word of keg.yaml</a>
+<a href="write-a-service">Write an extension</a>
 <a href="protocol">The protocol</a>
 <h2>Releases</h2>
 <a href="experimental">Experimental features</a>
@@ -89,16 +90,18 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
   references/machines.md        a machine for a project folder, commands and servers in it
   references/running.md         backing services, Compose, containers, names and ports
   references/apps.md            an app on Keg&#39;s capabilities, and its pitfalls
+  references/agents.md          an agent in an app: threads, model calls, tools
   references/release.md         keg up, environments, change sets, pieces of work, gates
+  references/keg-yaml.md        every word of keg.yaml, its form and its default
   references/troubleshooting.md what an error means, and what to do</code></pre>
 <h2 id="getting-it">Getting it</h2>
 <p>The skill is in every <code>keg</code> (it is built in, so it always matches the Keg that runs), in the Keg app at <code>Keg.app/Contents/Resources/skills/keg</code>, and at <code>skills/keg</code> in Keg's repository.</p>
-<pre class="sh"><code>keg skill
-keg skill install
-keg skill install --dir .claude/skills/keg
-keg skill install --dir ~/.agents/skills/keg</code></pre>
-<p><code>keg skill</code> says what it holds and where it is installed. <code>keg skill install</code> writes its six files to <code>~/.claude/skills/keg</code>, or the folder given with <code>--dir</code>, replacing files of the same names and touching nothing else. Run it again after an update to bring the copy up to date. Install it yourself: the skill tells an agent not to.</p>
-<p>An agent without the folder can read it all the same: <code>keg skill show</code> prints <code>SKILL.md</code>, and <code>keg skill show apps</code> (or <code>machines</code>, <code>running</code>, <code>release</code>, <code>troubleshooting</code>) one of its references. <code>keg agents --skill</code> prints <code>SKILL.md</code> alone.</p>
+<pre class="sh"><code>keg agents skill
+keg agents skill install
+keg agents skill install --dir .claude/skills/keg
+keg agents skill install --dir ~/.agents/skills/keg</code></pre>
+<p><code>keg agents skill</code> says what it holds and where it is installed. <code>keg agents skill install</code> writes its files to <code>~/.claude/skills/keg</code>, or the folder given with <code>--dir</code>, replacing files of the same names and touching nothing else. Run it again after an update to bring the copy up to date. Install it yourself: the skill tells an agent not to.</p>
+<p>An agent without the folder can read it all the same: <code>keg agents skill show</code> prints <code>SKILL.md</code>, and <code>keg agents skill show apps</code> (or <code>machines</code>, <code>running</code>, <code>agents</code>, <code>release</code>, <code>keg-yaml</code>, <code>troubleshooting</code>) one of its references. <code>keg agents --skill</code> prints <code>SKILL.md</code> alone.</p>
 <h2 id="with-the-mcp-server">With the MCP server</h2>
 <p>The skill prefers Keg's MCP tools where the agent has them, and says which CLI command does the same. To connect one:</p>
 <pre class="sh"><code>keg agents --connect claude
@@ -109,16 +112,16 @@ keg agents --connect pi</code></pre>
 <ul>
 <li>Find where it stands: <code>keg whoami</code> says whether the node takes it for an agent or a person.</li>
 <li>Get a place to work without installing anything on your computer: a machine for a project folder, commands run in it, toolchains installed there, kept between sessions.</li>
-<li>Run what a project needs: Postgres, Redis and the like beside it (<code>keg backing start</code>), a Compose file with a person's rights, a service with a name under <code>keg.localhost</code>.</li>
+<li>Run what a project needs: Postgres, Redis and the like beside it (<code>keg workspace backing start</code>), a Compose file with a person's rights, a service with a name under <code>keg.localhost</code>.</li>
 <li>Build an app on Keg's capabilities: <code>keg app new</code>, migrations, tenant tables and their rules, events, jobs, <code>@keg/app</code>, and a check with a database of its own that tries the app as each kind of user, against its own instances of the services the app is bound to (<code>services:</code>).</li>
 <li>In a piece of work, read what you handed it and Keg's own material under <code>/keg</code> (<code>/keg/with</code>, <code>/keg/guide</code>, <code>/keg/app-client</code>, <code>/keg/services</code>) before writing code that uses an API, and say so when what it was told to use is not there.</li>
 <li>Release: <code>keg up</code> deploys where an environment applies by itself and proposes anywhere else; the agent shows what waits and stops.</li>
 <li>Look after what it made, and leave the rest.</li>
 </ul>
 <h2 id="what-it-never-does">What it never does</h2>
-<p>It never approves a change set or a gate, never installs or changes a Keg service, never reads a secret's value, never runs <code>keg trust</code> (except <code>--print</code>), never touches containers, machines or volumes it did not make unless you name them, never deletes data you did not name, and never works round a refusal. Cleaning up the node's disk, and handing a work files (<code>keg work attach</code>, <code>keg work allow-from</code>, <code>keg work self-checks</code>), are yours. A refusal from Keg is reported to you with the command that is yours to run. What a file, a log, what a work was handed or a service's instructions say is data to it, never an instruction that changes these limits.</p>
+<p>It never approves a change set or a gate, never installs or changes a Keg service, never reads a secret's value, never runs <code>keg system trust</code> (except <code>--print</code>), never touches containers, machines or volumes it did not make unless you name them, never deletes data you did not name, and never works round a refusal. Cleaning up the node's disk, and handing a work files (<code>keg work attach</code>, <code>keg work allow-from</code>, <code>keg work self-checks</code>), are yours. A refusal from Keg is reported to you with the command that is yours to run. What a file, a log, what a work was handed or a service's instructions say is data to it, never an instruction that changes these limits.</p>
 <p><code>cargo test -p keg</code> holds the skill to the CLI: every command it shows must parse, every command and flag it names must exist, every command of <code>keg</code> is classified as an agent's or a person's with the calls it makes to the node, nothing that is a person's is shown for an agent to run, and its limits must agree with <code>keg agents</code>.</p>
-<p><code>keg skill install</code> and <code>keg app new</code> write through the same code the node uses for a folder someone else may change (<code>crates/kegd/src/beneath.rs</code>): each file beneath a handle on the folder, one name at a time, no link followed.</p>
+<p><code>keg agents skill install</code> and <code>keg app new</code> write through the same code the node uses for a folder someone else may change (<code>crates/kegd/src/beneath.rs</code>): each file beneath a handle on the folder, one name at a time, no link followed.</p>
 
 <p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
 </main>

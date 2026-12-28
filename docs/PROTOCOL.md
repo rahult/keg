@@ -79,9 +79,9 @@ app's events allowed (below). Nothing else makes or changes one.
   wait after it. So an event a service dies on every time is `failed`
   after its 5th try, as one it fails is, and its order goes on: a poison
   event ends as a dead letter, never by holding the app's events back for
-  ever. A person can end one sooner: `keg events skip <delivery>` (or
-  "Skip" on the console's Events page) fails a delivery that waits, at
-  once; it is a dead letter like any, which `keg events retry` tries
+  ever. A person can end one sooner: `keg system events skip <delivery>` (or
+  "Skip" on the console's page What happened) fails a delivery that waits, at
+  once; it is a dead letter like any, which `keg system events retry` tries
   again. Installed again from another folder, what it held and what
   waited for it are withdrawn instead, as before.
 - How far behind a subscriber may fall on one writer's events (10,000 not
@@ -117,8 +117,8 @@ anyone's events, the node's own among them, is given nothing more until
 it has fewer: that is the store's guard against a service that never
 claims. Both are counted as missed, and shown the same way. It is never given what it missed later. How many it
 missed is shown with it (`missed` in `GET /v1/subscriptions`, `keg
-events`, the console's Events page) until a person installs the service
-again; a person fixes the service or removes it.
+system events`, the console's page What happened) until a person installs the
+service again; a person fixes the service or removes it.
 
 **Writing.** A service from outside writes at most 20 events a second
 and sets at most 20 timers a second, after as many as 100 of each at
@@ -303,7 +303,7 @@ past is read for each environment as far as what had committed when the
 node first read for the binding, a batch of 500 at a time, only while
 fewer than 500 of the app's events wait for the service (far below the
 10,000 at which it would miss what comes) and within the 1200 a minute;
-`keg system ls` and the console's System page say how far it got ("sending
+`keg system ls` and the console under Settings, Add-ons say how far it got ("sending
 the past events of desk in local from the first, as query takes them: 340
 so far", then "sent every past event of desk in local from the first:
 1234"). Installed again, or the app's database made again, it is sent the
@@ -373,7 +373,7 @@ subject again moves it. `at` is at most 366 days ahead; left out, or past,
 it fires at once. A service has at most 1000 set; `GET /v1/timers` lists
 its own, and `DELETE /v1/timers?subject=S&type=T` unsets one, answering
 `{"removed": true}` or `false`. A person's `GET /v1/timers` lists every
-timer on the node (`keg events timers`, the console's Events page).
+timer on the node (`keg system events timers`, the console's page What happened).
 
 When it fires, the event is written as the service's own (above), with
 the payload `{}`, and the timer goes, in one transaction: a node that was
@@ -461,9 +461,9 @@ without an event, with `keg.enqueue`. Its `run_at` and `held_until` are
 | Finish | `keg.run(id, token)` checks the token; `keg.finish(id)` takes none and keeps no result | `POST /v1/deliveries/ID/finish` `{"token": "...", "result": {}}`, a result of at most 4096 bytes |
 | Fail | `keg.fail(id, token, why)` | `POST /v1/deliveries/ID/fail` `{"token": "...", "error": "..."}` |
 | A hold that runs out | ready again at once | waits attempts² × 10 s, as a failure does |
-| See what failed | `keg app show`: how many failed | `keg events failed`, `GET /v1/deliveries?state=failed`, the console's Events page |
-| Try a failed one again | none | `keg events retry ID`, `POST /v1/deliveries/ID/retry` |
-| Read the log | none | `keg events [--follow] [--type T]`, `GET /v1/events?after=C&type=T&limit=100&wait=20000` |
+| See what failed | `keg app show`: how many failed | `keg system events failed`, `GET /v1/deliveries?state=failed`, the console's page What happened |
+| Try a failed one again | none | `keg system events retry ID`, `POST /v1/deliveries/ID/retry` |
+| Read the log | none | `keg system events [--follow] [--type T]`, `GET /v1/events?after=C&type=T&limit=100&wait=20000` |
 
 `GET /v1/subscriptions` lists each of the node's subscriptions, with how
 many of its deliveries are waiting, running and failed, and how many
@@ -482,15 +482,26 @@ page.
 | Type | Subject |
 |---|---|
 | `work.created`, `work.changed` | `work/<id>` |
+| `work.source_asked` | `work/<id>`, with `{gate}`, when a person says yes to work that came from a source and the source did not say `continue` in the last 10 seconds: whoever speaks with it asks it now |
 | `stage.started`, `stage.finished` | `work/<id>` |
 | `check.requested` | `work/<id>` |
 | `gate.asked`, `gate.answered` | `work/<id>` |
 | `gate.withdrawn` | `work/<id>`, with `{gate}`, when a person stops, sends back, retries or rejects work that has an open question |
 | `gate.waiting` | `work/<id>`, with `{gate}`, a day after `gate.asked` when the question is still open; once |
 | `evidence.added` | `work/<id>` |
-| `changeset.created`, `changeset.changed` | `changeset/<env>/<id>` |
+| `changeset.created`, `changeset.changed` | `changeset/<env>/<id>`, with `{id, env, state}`; `changed` also comes with the same state when a line was added to it (how its evaluation went, what its blueprint or a standing yes says): read it and its decision again |
 | `service.installed`, `service.started`, `service.stopped`, `service.removed` | `service/<name>` |
 | `service.failed` | `service/<name>`, with `{name, code}`, when a service that kept stopping by itself is left failed for a person |
+| `release.crashed` | `release/<env>/<service>`, with `{env, service, release, code}`, when a deployed service ended by itself, whatever is turned on (`code` is null when a new run did not start, which is tried only while `fault-drafts` is on). None for a stop, nor for one that ended while Keg was not running |
+| `release.given_up` | `release/<env>/<service>`, with `{env, service, release}`, when it did so six times in five minutes and is left stopped |
+| `schedule.failed` | `schedule/<env>/<service>/<name>`, with `{env, service, name, release, code}`, when a run of a schedule failed (`code` is null when it did not start, or was stopped: at its time limit, with its service, or as `schedules` was turned off); no run begins while `schedules` is off |
+| `machine.accepted`, `machine.removed` | `machine/<name>` (`machine/home` for the home this machine joined), with `{machine}` and, when accepted, `{fingerprint}`; only while `machine-link` is on |
+| `machine.job_ended` | `machine/<name>`, with `{machine, job, state}`, at the home, when a job it gave a machine came out: `passed`, `failed`, `refused` or `unknown` |
+| `release.agent_woken` | `release/<env>/<service>`, with `{env, service, release, wake, draft, kind}`, when an agent is about to be woken for a fault; only while `agent-wake` is on |
+| `release.yes_given`, `release.yes_withdrawn` | `release/<env>/<service>`, with `{env, service, yes}` and the `agent` it is for, or `why` it ended, when a person gives a standing yes and when it is withdrawn, by a person or by the node |
+| `copies.made` | the copy's name, with `{bytes}`, when a sealed copy of the node is whole in its folder |
+| `copies.failed` | the copy's name, with `{code}`, when one could not be made, and once for each reason until one is; `keg system copies ls` says why |
+| `copies.restored` | `node`, with `{made, keg}`, on a node built from a copy |
 | `app.bound` | `app/<name>`, once the app's release is recorded as deployed |
 | `container.started`, `container.stopped`, `container.removed` | `container/<id>` |
 | `delivery.done`, `delivery.failed` | the delivery's subject |
@@ -535,6 +546,16 @@ reads, and counts as the node's.
   are refused them. A work's agent reads what it was handed, read only, at
   `/keg` in its machine. What a round may run of its project's checks
   itself (`GET` and `POST /v1/work-self-checks`) is a person's to set.
+  `attach-inspect` says what would be copied, with a `digest` of it; `attach`
+  takes that as `seen`, and answers `changed` (409), with nothing handed
+  over, where the files are not those any more. Without `seen` it hands
+  over what is there. An older node passes `seen` over.
+- **Setting a secret** (`PUT /v1/vault`) says with `replace` what is to
+  happen where one of its name is there: `false` answers `already_exists`
+  (409) and changes nothing, `true` replaces it. Without it the value is
+  replaced, as before 0.15.42, so that older clients and scripts go on
+  working. An older node passes it over and replaces: a client that must
+  not replace reads the names first.
 - **A work's own run of a check** is asked for at the round's door, the
   socket at `/keg/model/door.sock` in the work's machine, with the round's
   token as a Bearer token: `GET /keg/checks` lists the checks the work's
@@ -582,6 +603,124 @@ reads, and counts as the node's.
   fresh copy of the work, the base's commits handed to it in a bundle, and
   the work goes back to its agent for a round with a note naming the files
   in conflict. The answer is `{item, merged}` or `{item, conflicts}`.
+- A piece of work (`GET /v1/work`, `/v1/work/<id>`, and the `item` of a
+  question in `GET /v1/needs`) says beside its stage and state:
+  `stage_since` (when this stage began), `changed` (when its state last
+  changed: of work that failed, when it failed), `release` (what it became
+  where it shipped), and to a person alone `spent_micro` (what its models
+  cost through Keg's gateway so far, in millionths of a dollar) and `model`
+  (the last one it asked). One that is not known is left out: work from
+  before the node kept `changed` has none until it moves, and a missing
+  `spent_micro` is not a cost of nothing.
+  Since 0.15.43 it also says `step`, its stage by the name blueprints use:
+  `build`, `prove` (`stage` is `test`) or `release` (`stage` is `ship`).
+  While its brief waits for a yes before the first round it is `frame`, with
+  `stage` `build` and `state` `waiting`. `watch` (`{until, verdict, said}`) is
+  the watch on the release it became, where its blueprint has a `run` stage;
+  `verdict` is left out while it goes on, and is else `pass`, `fail` or `info`
+  (it could not be judged).
+  `stage` keeps its three words. `from` in `POST /v1/work/<id>/retry` takes
+  either word; an older node takes only `build`, `test` and `ship`.
+  Making the copy anew throws nothing away: commits made in it are taken in
+  first, and while a file there is not committed, or another branch or a
+  stash there holds commits the work's branch does not, the update is
+  refused (409), nothing is changed, and the answer names them. What the
+  project's `.gitignore` leaves out is not named and goes with the copy.
+- Work that somebody else does (experimental, `work-sources`): `POST
+  /v1/work` with `"by": "outside"` makes the branch and the copy and leaves
+  the work `waiting` at `build`, with `by: "outside"` and `round: 1`; no
+  model is asked, and no gate is open. `POST /v1/work/<id>/hand-in`, a
+  person's alone, takes `{bundle, head, round, left}`: one git bundle in
+  base64 (32 MiB before that at most) that holds `refs/heads/keg/work-<id>`
+  and nothing else, the commit it is at, the work's `round` as it was when
+  the work began to be done, and the names of files that are not in it, to
+  be said and no more. Without `bundle` the work's own machine packs what
+  the copy has. It answers the work, `running` at `test`; sent again, it
+  counts once. 400 for a bundle that is not one, is too large, holds
+  another branch or commit, or does not build on the commit the work began
+  from; 409 where nothing was changed, the work does not wait for it, or
+  `round` is over. Nothing of what is refused reaches the project's
+  repository. An `update` while the copy holds commits that were not handed
+  in is refused (409). A person's `send-back`, a `retry` from `build` and an
+  `update` that has something to merge leave it `waiting` at `build` with
+  `round` one higher; they never start Keg's agent and never clear a copy
+  that holds something not committed.
+- Work given to one identity (experimental, `work-in-workspaces`): `POST
+  /v1/work` with `given_to`, the name or id of an identity at a door, a
+  person's alone. It is work with `by: "outside"`, and `work-sources` need
+  not be on for it. The item says `given_to` and `workspace`, the
+  identity's own, made with it: `for-work-<id>`, or empty once that is
+  gone. The workspace has one file of the node's to read,
+  `/keg/work.bundle`, with the base and nothing of any other branch.
+  There `work_next` answers the brief, a send-back's note and the round
+  its answer belongs to, and `work_report` with `stage: "build"` hands in
+  what is committed on `keg/work-<id>`: Keg packs that branch in the
+  workspace, reads it out as one plain file and takes it as a hand-in, by
+  the same rules. The identity, the workspace, its instance and the round
+  are looked at again just before it is taken in. Refused (400, 403, 404
+  or 409) with nothing changed: another identity or workspace, one made
+  anew under the same name, a round that is over, another branch, history
+  that does not build on the work's, anything not committed, more than
+  32 MiB. The workspace is not shared, not removed while the work is under
+  way, and `propose` is refused there. One shared while its work was stopped
+  is told of no work and hands nothing in until the sharing is taken back.
+  With no project folder there is no work of this kind: the project is where
+  its commits come from. Send `by: "outside"` and `hold: true` with
+  `given_to`, as `keg` does: a Keg before 0.15.43 does not know `given_to`
+  and would begin the work with its own agent.
+- Work of Keg's own agent begun with `work-in-workspaces` on has no machine
+  `machine` and no folder `worktree`, though the item names them: each round
+  has a workspace, `for-work-<id>`, whose `owner` is `keg`. `needs` answers
+  `behind` for such work from what was last counted: a sentence with a number
+  while the base is where it was, one that says it has moved once it is not.
+- Work that came from a source (experimental, `work-sources`): `POST
+  /v1/work` with `origin: {source, ref, reason, link, mark, paths, tokens}`.
+  One `source` and `ref` is one piece of work: asked again it answers that
+  work, and with another title or brief it is refused (409) and said in
+  needs. Characters that are not seen or turn the text are refused in every
+  field (400), as is a `mark` whose name means something to git or to Keg.
+  The mark is the last line of Keg's merge commit, and a commit that bears
+  another order's mark is refused. `POST /v1/work/<id>/origin` with
+  `{about, say, why, id}` notes what the source said. `pause` and `stop`
+  end what is under way and withdraw the question; `continue` takes up only
+  what the source's own pause stopped, never what a person did. Said while
+  an answer or a hand-in is being acted on, it is written down and comes
+  before a yes that is not yet on disk. The item's `origin` says when the
+  source was last heard, what it said and whether it holds the work.
+- A yes to such work asks the source first. If it did not say `continue` in
+  the last 10 seconds, the node writes `work.source_asked` and waits up to 20
+  seconds; with no word the yes is refused (409) and nothing is merged.
+  `without_source: true` in the answer says yes without it. A no never
+  waits.
+- `GET /v1/work/<id>/result` is what became of a piece of work, as fields:
+  its state, a reason of a fixed list, the commit asked about apart from
+  the merge, the checks counted, the answer, and what happened to its
+  release where it ships, a going back too. It has no line of a log, no
+  text of a check, a question or an agent and no name of a person. What
+  could not be read is named in `unknown`. Both routes are a person's.
+- What a source refused, an order given again with other words, and what is
+  live though its source no longer takes it are in `GET
+  /v1/needs?kinds=any` as `work_source`, until the source takes it or a
+  person lets it go (`say: "dropped"`).
+- A piece of work that failed is in `GET /v1/needs?kinds=any` as
+  `work_failed`, with no gate: there is nothing to approve. It is gone once
+  the work is taken up again or stopped.
+- A yes to a piece of work is on disk before anything is merged. When Keg
+  is stopped in the middle of one, its next start, or the next answer,
+  looks at the project's repository. Where nothing was merged, the work
+  still waits, its `why` says so, and its gate is answered again. Where it
+  was merged, the yes stands (`gate.answered`) and is not merged again: the
+  work is `done`, or, where its release does not run in its environment,
+  `failed`. Nothing is deployed by itself: a `retry` with no `from` builds
+  and merges nothing, and proposes the approved release there, as `keg
+  service promote` does; the work's `why` names the change set that waits. It is
+  `done` once that release, or a later work's that holds it, runs there. A
+  retry is refused (409) if `local` runs another release by then. Where the repository cannot be read, the yes stays noted and
+  the work waits with a `why` that says so: an answer, `keg work update` or
+  sending it back is refused until it can be read, and it can be stopped.
+- A gate asked by a Keg that did not note its release is held to the image
+  it noted: answered while that image runs in `local` and nothing was
+  deployed there since it was asked, and refused after.
 
 ## How an app's events differ from the node's
 
@@ -614,8 +753,8 @@ they stay as the app writes them, and these differences remain:
 - The node runs one delivery at a time per subject. An app does not.
 - An app's dead letters are counted by `keg app show` and listed, with
   their last errors, by `keg app jobs`.
-- A person retries a failed delivery on the node with `keg events retry`
-  (and fails a waiting one sooner with `keg events skip`), and a failed job of an app with `keg app jobs retry`; only the node has
+- A person retries a failed delivery on the node with `keg system events retry`
+  (and fails a waiting one sooner with `keg system events skip`), and a failed job of an app with `keg app jobs retry`; only the node has
   keeping and withdrawing.
 
 ## An app's threads, for a person
@@ -741,6 +880,70 @@ service are refused both, as they are `GET /v1/apps/<app>`.
   at most 300 characters on one line, with every secret the node holds
   hidden as in any tool's result. It never carries what a job was given.
 
+## What waits, and what is wrong
+
+`GET /v1/needs` is everything that waits for a person, whether or not
+`decisions` is on. Each has a `kind` and the thing itself under a field of
+its own (`changeset`, `gate` with `item`, `confirmation`, `blueprint`,
+`access`, `vault`, `preview_setup`), and beside them:
+
+| Field | What it is |
+|---|---|
+| `id` | Its name, the same as long as it waits. Of what is also a decision (`release-15`, `work-7`, `confirmation-…`, `blueprint-…`) it is the decision's. It never holds a code that lets something in. |
+| `says` | One sentence, for a person. What somebody else wrote (a program's name for itself, a title, a question, a folder) stands in quotation marks. The names of services and environments do not: they are lower-case letters, digits and hyphens. |
+| `command` | The `keg` command that answers it, where there is one. |
+| `asked`, `expires` | Since when it waits, and when it lapses by itself, in seconds since 1970. |
+
+An older node sends none of these: read what the thing holds.
+A `kind` you do not know has `says` and `command`: show those.
+
+`GET /v1/needs?kinds=any` has eleven kinds more, for whoever knows them or
+shows `says`: `folder` (an agent on this computer asks to use a folder: for
+the owner of this computer alone), `transfer` (files wait to be put in
+place), `draft` (a fault drawn up as work, as `draft`, while `fault-drafts`
+is on) and `machine` (a computer that asks to join this one, as `machine`,
+while `machine-link` is on; `says` holds the fingerprint to compare), both
+since 0.15.43, and, before all that waits, what is wrong:
+
+- `update_failed`: an update of Keg did not go through, or left programs of
+  two versions; `says` and `command` have it all.
+- `service_held`: the `keg.yaml` of a service has a word this Keg does not
+  know, after a step back to an older one; `says` tells what does not work.
+- `service_stopped`: a service here that ended by itself and stays down,
+  as `service`, whose `well.why` says why. Not one that a person stopped, nor one that is
+  down because it is held.
+- `release_failed`: the newest release of a service, where it was not
+  deployed, as `changeset`, for seven days or until another is proposed. Not
+  where all that failed it is a secret that a `vault` need already asks for:
+  that waits for a person, and is no fault beside it.
+- `work_failed`, `work_source`: a piece of work that failed, and what the
+  source of one refused or no longer takes; see "Work that came from a source".
+- `unread`: one of these lists could not be read, and `says` names it. The
+  others are there all the same.
+
+A `draft` names in `item` the piece of work that made the release which
+crashed, where the node knows of one; `work` is the one it became.
+
+A `vault` need whose command waits for a secret carries `lacks`: `what` is
+`value` (nothing is granted under that name), `grant` (`entry` is in
+the vault, and not granted for this) or `restart` (the service still holds the
+value `entry` had before), with `secret` (the name it is wanted by), `entry` (the vault's, where
+it is known), `service` and `env`. Read these and not the sentence.
+
+`GET /v1/nodes/NAME/needs` is the same list of another computer that this
+one holds an invitation to, asked as it is read. It is for a person at this
+computer, to be read: what is in it is answered on that computer, so the
+code that lets a program in is left out of it, and so is what a service
+printed before it ended. A computer that does not
+answer is an error, never an empty list.
+
+A release whose project lists `checks` that were not run says so once, in
+its `summary` and in a decision's `not_proved`: "1 check in keg.yaml was not
+run: "test". They run for a piece of work, and for what is proposed from a
+workspace while `commit-checks` is on." (`keg up` runs none.) At most five are
+named. Tell it by the whole line: what an agent wrote may end the same way.
+Up to 0.15.43 it ended at "a piece of work.".
+
 ## Where a node is reached
 
 A node's ports are not always on the same numbers on the computer a
@@ -771,15 +974,15 @@ Mac (each with its own `HOME`) cannot both have 7380 there. So:
   what an app is given, `origins` is empty, and there is no `page_url`,
   console address or link in the console or the Mac app.
 - Everything the node hands out uses `here`: an app's `KEG_REALTIME_URL`,
-  `origins`, `page_url`, the console's address, the links of `keg ports`,
-  `keg app show`, `keg up`, the console and the Mac app. An app keeps what
-  it was given until it is next deployed; `keg app show` and the console's
+  `origins`, `page_url`, the console's address, the links of `keg container
+  ports`, `keg app show`, `keg up`, the console and the Mac app. An app keeps
+  what it was given until it is next deployed; `keg app show` and the console's
   Apps page say so ("ledger in local keeps the realtime address ...,
   which no longer leads to this node, until it is next deployed: keg up").
 - `keg vm status` says which ports this node got, and why any is not the
   usual one ("7380 is in use by another program, so names are on 7381").
-  `keg ps`, `keg ports` and the console's rows say of a published port the
-  Mac does not reach: "4222 is not reachable from this Mac: another
+  `keg ps`, `keg container ports` and the console's rows say of a published port
+  the Mac does not reach: "4222 is not reachable from this Mac: another
   program holds it".
 
 On Linux kegd binds `--names` and `--names-tls` itself. A port that is
@@ -829,13 +1032,16 @@ succeeds. The node terminates TLS and forwards requests to that port.
 
 | `run.public` | Keg Cloud instance | Self-hosted node |
 |---|---|---|
-| Omitted | Public | Private |
+| Omitted | Private, unless it is public already | Private |
 | `true` | Public | Public |
 | `false` | Private | Private |
 
 Keg Cloud configures the node's public name as `INSTANCE.runkeg.dev`.
 The environment name does not affect the default. An explicit `false`
-travels with a release and removes its previous route on redeployment.
+travels with a release and removes its previous route on redeployment. A
+first release on Keg Cloud that leaves it out says in its summary that it
+is private and how to open it. Removing a service ends its being public: a
+new one with its name is private until it says otherwise.
 
 - Only on a node started with `--public-domain`, and only while
   `public-services` is on. Otherwise the line is read and nothing is
@@ -854,6 +1060,292 @@ run:
   public: true
 ```
 
+### Who asks (`Keg-Person`; experimental, `people`)
+
+A service whose `keg.yaml` has `people:` with `who: me` or `invited` is
+answered at its public name to those signed in alone. The node passes a
+request on with a header the service can trust once it has checked it:
+
+`Keg-Person: <JWT>`, signed ES256, with `iss` `keg`, `aud` `<env>/<service>`,
+`sub` the person's id (it stays the same), `name`, `role`, `iat`, and `exp`
+five minutes on. The service is given `KEG_PEOPLE_KEY`, the public key as a
+JWK on one line, and `KEG_PEOPLE_FOR`, what `aud` must be. Check the
+signature with that key and ES256 alone, then `aud` and `exp`. A request
+without the header has nobody signed in: an open path, or one that came
+past the node by the service's own port. The node removes any
+`Keg-Person` a caller wrote, and its own cookie.
+
+Paths under `/.keg-door/` are the node's: `me` answers who is signed in, as
+JSON, and `/.keg-door/` itself is where a person adds a passkey or signs
+out.
+
+| Request | What it does |
+|---|---|
+| `GET /v1/people?env=&service=` | Who is let in (`Person`). A person's alone, as all of these. |
+| `POST /v1/people` | Lets one in: `{"env", "service", "name", "role"}`, answered with their link (`PersonLink`) once. |
+| `POST /v1/people/ID/link` | A new link, in place of one not used. |
+| `POST /v1/people/ID/role` | `{"role"}`. |
+| `DELETE /v1/people/ID` | Takes them out, and closes what they have open. |
+
+Each is recorded: `people.invited`, `people.link`, `people.joined`,
+`people.signed_in`, `people.passkey`, `people.role` and `people.removed`, on
+`access/people/<env>/<service>`, with `{person, name, role}`.
+
+### Decisions, and an answer signed on a phone (experimental, `decisions`)
+
+What waits for a person, in one shape: a release, a confirmation, the
+question of a piece of work, the goal a blueprint has a person agree, and from
+0.15.43 an app or a browser that asks to be let in, a preview that is to be
+public, and a folder an agent asks for. It is worked out each time it is read,
+and is handed over as `{"shown", "digest"}`: `shown` is a `Decision` written as JSON
+in a string, and `digest` is `sha256:` and the hex of the SHA-256 of that
+string's UTF-8 bytes. A `Decision` has `id`, `kind` (`release`,
+`confirmation`, `work`, `blueprint`, `access`, `preview`, `folder`), `asks`, `by`, `env`, `thing` (names and values),
+`changes`, `flags` (`{name, new, says}`), `pictures` (with `pictures` on;
+`{path, width, of, seen_by, digest, why_not}`), `proof` (`{verdict, says, by}`),
+`not_proved`, `stops` (why it cannot be answered yes now), `before` (answers
+that did not settle it), `asked` and `expires`. Of a release also `purpose`
+(what it is for, in the words of whoever proposed it: a claim, at most 140
+letters), `asker` (`{kind, name, claimed}`: `connector`, `cloud`, `local`,
+`agent`, `work`, `member` or `person`, and with `claimed` the name is only what
+a program calls itself) and `again` (`{env, release, purpose, asker}`: the
+release that this one is again). `by` says who asks in words. A flag's `name` is
+`checks`, `database`, `secret`, `public`, `reach`, `first`, `copies` or another
+that is added later. Fields may be added.
+
+| Request | What it does |
+|---|---|
+| `GET /v1/decisions`, `GET /v1/decisions/ID` | What waits. An agent is given releases alone; to it the rest is not there. With `?env=ENV` the releases that wait in that environment, also where it is on another computer; an empty `env` is refused (`invalid_request`). |
+| `GET /v1/decisions/ID/pictures/DIGEST` | A picture the decision shows now, as `image/png` (experimental, `pictures`). A person's: an agent is refused. |
+| `POST /v1/decisions/ID/pictures` | `{"digest"}`: has the pictures it shows none of taken once more, and answers with the decision as it is from then (experimental, `pictures`). A person's: an agent is refused. |
+| `POST /v1/decisions/ID/yes`, `/no` | `{"digest", "with"}`: a person's answer to what was shown, and what goes with it (see below). A `yes` from another machine only while no device's key is added (see below). With `?env=ENV`, of an environment on another computer, a release's is answered there, by the rules there, and recorded there. |
+| `POST /v1/decisions/ID/challenge` | `{"digest"}`, answered `{"challenge", "expires"}`: something to sign, good for five minutes. |
+| `POST /v1/decisions/signed` | An answer a device signed, from whoever carries it. |
+| `POST /v1/decisions/signed/record` | The same body once more, to read how that answer went: a list with its record, or empty if it was not taken. Does nothing. For whoever carries it, an agent's invitation included. |
+| `GET /v1/decision-records` | The last 200 answers: who, when, on what device, to what digest, with what flags, and how it went. After a yes to a release also `went`, worked out as it is read and no part of what was answered: `{env, service, release, state, at, current, now, address, ports, back, error}`. `now` is the release in place there, where that is another; `back` the one a page may offer to go back to. A person's. |
+| `GET`, `POST /v1/decision-devices`, `DELETE /v1/decision-devices/ID` | The keys that may sign. For a person at the node, with the `keg` command: not the console (its link would add a key that outlives it), an agent, a member or another machine. |
+
+An answer whose decision is not as it was when it was shown, no longer
+waits, or was answered to that digest already is refused (409
+`wrong_state`), with nothing done; read it again. An answer is on disk
+before it is acted on. One that could not be carried out leaves the decision
+waiting with a line in `before`, and so with another digest: the old answer
+is not good for it. A 200 says the answer was taken: whether it worked is
+`outcome` in the record, `failed: …` among them. After a connection that
+ended, read the records and do not send the answer again. A signed answer
+with no record there may still be on its way: whoever carries it can deliver
+it until its challenge `expires`, so do not say that nothing was done before
+then.
+
+`keg ui` and the Mac app show this list under Needs you while the switch is on,
+and send the digest of what is on the screen. An answer to a transfer, a grant
+of the vault, a missing secret that is set, an entry's holders restarted, a computer that joins, a fault or
+the set-up of previews is kept with the others, without a digest. A goal sent back with a note, and
+an answer from `keg approve`, carry no digest and are kept without one; so is
+one given in either while the list could not be read.
+Work sent back with a note is not an answer, and is in no record. Send
+`POST /v1/work/WORK/send-back` with `{"note", "question_id"}`: `question_id`
+is the number in `work-ID`, and it is refused (`wrong_state`), with nothing
+done, unless that question is the one the work waits on. Without it the note
+goes to the work as it is, also where it was rejected meanwhile; an older
+node does not look at it, so read the list first.
+
+A picture is of the page `path` at a `width` of `phone` (390 by 844) or
+`desktop` (1280 by 800), `of` the `new` release or what runs `now`. `digest`
+is `sha256:` and the hex of the PNG's bytes, `why_not` why there is none, in
+Keg's words; with neither, it is being taken. `seen_by` is the test person it
+was opened as, where the page asks for a sign-in. All of a decision's come at
+once, and its digest changes with them; a look that is tried again is being
+taken until then. Asked for once more, those missing are being taken, those
+there stay, and the digest changes both then and when they come. It is refused
+(`wrong_state`) while any is being taken, where none is missing, and where
+`digest` is not of the decision as it is now. What is in a picture is the app's: show
+it as that, apart from the buttons and the risks.
+
+A `blueprint-ID` names in `thing` the goal as it was left, whole, and the
+digest of the blueprint's files the work is held to; an answer is to both. A
+`no` sends the goal back without a note. To give one, send
+`POST /v1/blueprints/work/WORK/answer` with
+`{"answer": "send-back", "note", "question_id"}` instead: `question_id` is
+the number in `blueprint-ID` and WORK is `thing.work`. That answer is kept with the
+others, without a digest. Since 0.15.43 a piece of work's own brief is asked about
+like this too, before anybody begins: `thing.stage` is `frame`, WORK is then the
+work's number, a `no` stops the work, and `changes` says of each point in the brief which command it is
+checked by, or that it is not checked. In `GET /v1/needs` those lines are
+`blueprint.criteria`. A point without a command has the verdict `not checked`,
+in `proof` and in the work's evidence (`kind` `criterion`).
+
+An `access`, `preview` or `folder` is the question that `GET /v1/needs` lists
+under the same id, and either way of answering ends it. `with`, on a `yes` alone:
+
+| Kind | `with` |
+|---|---|
+| `access` | `code`: the six digits the app's or the browser's own page shows. Needed, and they are in no decision, record or event. Also `name` (what to call it) and, for an app with the flag `address` (Keg does not know the address it is sent back to), `unknown_redirect: true`. |
+| `preview` | `seconds`: for how long it is public, 60 to 604800; as was asked without it. Nothing for a part reached through a public preview. |
+| `folder` | `for`: `once` (as without it), `session` or `always`. |
+
+Anything else in `with`, or anything with another kind or with a `no`, is
+refused (`invalid_request`) and nothing is done. A code that is not that one's is
+refused (`not_found`), counts as a wrong one, and is not kept as an answer; so
+is nothing that is refused before it is acted on. To let an app in as an
+identity there already is, use `POST /v1/access/approve` with `as`.
+
+**What a phone does.**
+
+1. Once: it makes a P-256 key that does not leave it (Secure Enclave, asking
+   for a face or a finger each time it signs). It shows the public key, as
+   SPKI DER in base64url without padding, and the hex SHA-256 of that DER.
+   A person at the node runs `keg needs device add NAME KEY`, compares
+   the second with what is printed. The key's id is `device-` and the first
+   16 digits of that SHA-256, so the phone knows it without being told.
+2. It reads `GET /v1/decisions/ID`. It works out the SHA-256 of `shown`
+   itself, refuses it if `digest` differs, and shows the person what it
+   parses out of `shown` and nothing it was told beside it. It shows every
+   flag, `stops`, `not_proved` and `before`, and says so where it finds a
+   field it does not know.
+3. Once the person says yes or no, it asks for a challenge for that digest.
+4. It signs these five lines, UTF-8, joined by a single line feed with none
+   at the end, with ECDSA P-256 over SHA-256:
+
+   ```
+   keg decision v1
+   yes
+   release-12
+   sha256:<64 hex>
+   <challenge>
+   ```
+
+   The second line is `yes` or `no`. The digest is the one it worked out.
+   Where something goes with the answer, it writes `with` as JSON text, and
+   signs six lines: the first is `keg decision v2`, and the sixth is `sha256:`
+   and the hex of the SHA-256 of that text.
+5. It sends `POST /v1/decisions/signed`:
+   `{"decision", "answer", "digest", "challenge", "device", "signature"}`,
+   the signature in DER (X9.62), base64url without padding, and `"with"`, the
+   very text it signed as a string, where there is one. Any other field is
+   refused, also `with` by a node older than 0.15.43. `with` added, changed or
+   left out by whoever carries it makes the signature another text's. The answer is the record, once it was carried out, which for a
+   release takes as long as the release does; if the connection ends before,
+   sending it again is refused. The same body to
+   `POST /v1/decisions/signed/record` gives that answer's own record, also
+   once its challenge has ended, for as long as the key may answer: without
+   an `outcome` it is still being carried out, or Keg stopped in between. An
+   empty list says that this answer was not taken, and not whether someone
+   else's was: reading the decision says whether it still waits.
+   Until the challenge ends, the phone says that the answer may still arrive.
+   It lets a no follow a yes that is on its way: the first to arrive counts.
+
+Whoever carries these can hold them back, and can read a release's decision.
+It can also make up what became of an answer: no record, refusal or outcome is
+signed by the node. So over such a carrier a phone says whose word it is, and
+for as long as a yes it signed counts, that it may still arrive, whatever is
+said of it or of a no sent after it. `keg needs ls --answered` at the node
+is the sure way to know. An invitation reaches the node itself, over mutual TLS.
+A carrier cannot sign an answer, turn a no into a yes, move one to another
+decision, or use one twice: the key is not its, the node checks the digest
+against what it would show now, and a challenge is good for one decision's
+one showing and not past a restart of the node.
+
+Once a device's key is added, a yes that comes from another machine, Keg
+Cloud's console among them, is taken only signed. An unsigned one is refused
+(`forbidden`) on every way to give it: `POST /v1/decisions/ID/yes`,
+`/v1/changesets/ID/approve`, `/v1/gates/ID/answer`,
+`/v1/confirmations/ID/confirm`, `/v1/blueprints/work/WORK/answer`,
+`/v1/access/approve`, `/v1/machine-access/ID/decide`, `/v1/workspaces/NAME/previews/PORT/publish`,
+attaching a part to a preview that is public, and what no phone can sign:
+`/v1/vault/grants`, `/v1/link/accept`, `/v1/work-drafts/ID/begin` and setting up
+previews that an agent waits for, or that were turned off. Keg Cloud's page therefore lets no app or
+browser in any more: that is done on the phone or at this computer. So is refused one passed on by another node, for a release in an environment that lives
+here. So is what would let later releases go with less of your yes: a standing
+yes (`POST /v1/standing`), and `POST /v1/envs` where it makes an environment
+ask less than it does (`manual`, then `person`, then `auto`), or than it did
+when it was removed, or a new one that is `auto`. And so are `DELETE
+/v1/blueprints/SERVICE` and `POST /v1/blueprints` with a blueprint that asks
+less than the one the service is held to; `POST /v1/link/proof` with `counts`;
+`POST /v1/wakes`, where an agent would be woken by more than now; and `PUT
+/v1/system/experimental` where it turns off `blueprints`, `commit-checks`,
+`release-walls` or `people`, or turns on `standing-yes`, `agent-wake` or
+`machine-link` while something a person gave under it stands. Asking for more,
+and taking any of these back, is taken from anywhere. At this computer, its console and a link to that console included, a yes
+needs no signature, and an unsigned no is taken from anywhere, as it lets
+nothing through. This is about what waits, and is no wall around a full
+invitation: whoever holds one can still release something of their own or run
+a container with the node's folders (see Keg's own service containers). It
+does not turn `decisions` off while a device's key is there: that is done at
+this computer. With no key added, a full invitation answers as before.
+
+A signed answer has the
+rights of a person who is not at the node, so a local release review stays
+its owner's there. The bytes both sides sign and read, with a key, a
+signature and the refusals a phone says in words of its own, are in
+`shared/decision-signing.json`: the node's tests and the app's both check it.
+
+Keg for iPhone does this, with a key for each node. What it can do depends on
+its way in. Through a console link, Keg Cloud or a full invitation it reads all
+that waits; with an agent's invitation (`keg node invite --agent`), the releases
+alone, no pictures, and of the records only its own answers'; with a member's,
+nothing of it. With an agent's invitation it sends signed answers only. Where
+its way in is a person's and it has no key that was added there, it sends both
+answers unsigned, to the digest shown, and the node takes that yes while no
+device's key is added. A person at the node adds the key: Keg Cloud cannot. Once
+the person says on the phone that its key was added at a node, it sends that
+node no unsigned yes, also where the node is said to have `decisions` off, until
+the person allows that on the phone. An unsigned no still goes, while the node
+lists its decisions and the phone has no key there that is taken. It sends each
+answer on a connection opened for it, once, and waits ten minutes for the
+record; then it asks for the record. It sends no note with a no. A yes to a
+picture that was not on its screen is asked about first.
+
+A device added or removed is recorded as
+`decision_device.added` or `decision_device.removed`, on
+`access/decision-devices/<id>`.
+
+### What a release says of itself, and how a service is
+
+`POST /v1/services/up`, `/deploy` and `/promote` take `purpose` (what people
+can do after it that they could not before) and `not_tried` (what was not tried
+or could not be checked), a sentence each. They are the words of whoever
+proposes: made one line, with every secret the node knows hidden, and refused
+(`invalid_request`) where that leaves more than 140 letters, before anything is
+built. `up` also takes `says_it_is`, the name a local agent's program gives
+itself. Who asked is the node's to say: an `asker` in a request is not read,
+and `again` only from a person, as another node sends it. A change set
+(`GET /v1/changesets`) has them back as `purpose`, `not_tried`, `asker` and
+`again`, and `ended`, when it became `applied`, `failed`, `rejected` or
+`superseded` (another release of the service went first; it is proposed again
+if it is still wanted).
+
+`POST /v1/services/rollback` takes `to`, the release to go back to by its
+number. An older node passes over it and goes back to the one before, so send
+it only to a node whose list of services has `back` or `well`. The release that
+runs is refused, and so is one that never ran there.
+
+A change set's `summary` is sentences to read, one a line. Three beginnings are
+fixed, so that a page can put a line where it belongs: `Why it waits: ` (what
+follows is the reason; before 0.15.42 the line ended "so it waits for a
+person", and one that still waits from then does), and `image: ` and
+`source: `, the exact names, for whoever asks for them. Compare no other words
+of it. A check's `name` is fixed too, its `detail` a sentence.
+
+A service in `GET /v1/services?env=ENV` has `since` (when this release was put
+in place), `back` (what `keg service rollback` would go back to) and `well`:
+
+| `well` | |
+|---|---|
+| `state` | `runs`; `failing`: it runs, and its check or port does not answer; `starting`: it is not there, and Keg goes on starting it; `paused`; `stopped`: a person stopped it, or there is no container of it here; `done`: it has no port and ended with code 0; `ended`: it ended and nobody stopped it; `unknown`: it could not be asked. Others may be added |
+| `by` | What was looked at: `process` (it is there, and no more is known), `port` (it takes a connection) or `check` (its own health check). |
+| `since` | Since when, where the node knows: when its container was made, was stopped, or ended. |
+| `looked` | When Keg looked. |
+| `why` | Why, in Keg's own words. For a person or a member it also names the kind of error the program named last (`ValueError`); for an agent and Keg's assistant that word is left out, as it is the program's. |
+| `printed` | The last line it wrote, secrets hidden: a quotation. A person's or a member's; an agent and Keg's assistant are not given it. |
+| `ends` | When it ended by itself in the last 24 hours, newest first, at most 20. Left out it says nothing. |
+
+The list asks no service: it says what the node knows, and a look not older
+than a minute, or than ten seconds where it found the service failing. `GET /v1/services/NAME/status?env=ENV` looks at one now and
+answers the same: its health check if that is a GET or gRPC, else its port, else
+its process, within four seconds. One look is shared by all who ask within five.
+Ask for it while somebody has that service before them, and not for a list.
+
 ### A member's invitation
 
 `keg node invite NAME --member` issues an invitation for a person who
@@ -870,8 +1362,8 @@ a confirmation. The list is `keg_api::member_may`:
   hour a minute at a time, each a share of what it has; nothing of any one
   container);
 - what runs and what changed: `GET /v1/envs`, `/v1/services`,
-  `/v1/services/current`, `/v1/changesets`, `/v1/changesets/ID` and
-  `/v1/events`, each of an environment on this node only;
+  `/v1/services/current`, `/v1/services/NAME/status`, `/v1/changesets`,
+  `/v1/changesets/ID` and `/v1/events`, each of an environment on this node only;
 - `GET /v1/containers/NAME/logs` of a deployed service's container alone;
 - deploying: `PUT /v1/contexts/ID` and `POST /v1/services/up` with
   `sent` (what `keg up` to an environment of another node sends), or
@@ -966,11 +1458,13 @@ opens nothing, and the link is given by `POST /v1/system/console`. A
 node that kept it in the clear (`console.token`) takes it in once, and
 the link a person has goes on working.
 
-Nothing shares a namespace with a container: Keg's API takes no `--pid`,
-`--ipc`, `--volumes-from` or `--network container:`, and its Docker API
-makes none of them. The Docker API (`docker.sock`) is the person's at the
-node itself, as the node's own socket is: it is closed to all but the
-node's user, and on a Mac reached from the Mac alone.
+Keg's API puts no container in another's namespaces: it takes no `--pid`,
+`--ipc`, `--volumes-from` or `--network container:`. The Docker API
+(`docker.sock`) does two of them, `--volumes-from` and `--network
+container:`, so whoever may use it can look at a container's network and
+its volumes from another. It is the person's at the node itself, as the
+node's own socket is: it is closed to all but the node's user, and on a Mac
+reached from the Mac alone.
 
 `POST /v1/system/console`, which answers with what opens the console, is
 refused to another machine as to a member: `keg ui` against a node it
@@ -991,6 +1485,13 @@ cloud choice or the only accessible running instance. Multiple choices
 without a default return `choose_instance`. An empty account returns
 `no_cloud_instance`. No call buys, provisions or starts a host.
 
+Cloud discovery returns `structuredContent.instances` with `name`,
+`state`, `chosen`, `can_use` and `previews` for each instance. A paired
+sandbox has no workspace and never appears in this list. Preview
+configuration is independent of permission and availability. Older
+clients read text rows and require the `[chosen]` marker at the end.
+The native client accepts both formats and rejects ambiguous selections.
+
 A connection keeps its selected target to protect existing machines
 with identical names. Use `keg_use` to switch or re-evaluate. No files
 are transferred. The shared tools are `keg_workspace_check`,
@@ -998,7 +1499,10 @@ are transferred. The shared tools are `keg_workspace_check`,
 `keg_machine_run`, `keg_machine_stop` and `keg_machine_remove`.
 For a fresh project an omitted folder means the working directory
 locally or `/work` on Cloud. Cloud removal also deletes that folder.
-Service deployment, local sandbox and backing tools stay local.
+Native deployment, sandbox and backing tools stay local. For a hosted
+project, use `propose`, `service_status` and `eval_run` through the Cloud
+connector in its workspace. [Latency Lab](../crates/keg/examples/latency-lab/README.md)
+covers the full sequence, including promotion without rebuilding.
 
 The CLI uses an ephemeral Codex app-server connection to the Keg Cloud
 MCP service for OAuth and calls, without a model turn or configuration
@@ -1014,6 +1518,46 @@ with only the Keg tools exposed, a disposable VM and a real signed-in
 cloud account. It creates and removes two temporary cloud workspaces
 in sequence. Use an account with a selected or sole running instance.
 
+### One list of tools
+
+`crates/keg-api/src/agent_tools.rs` names every tool an agent has once. A
+door (`POST /mcp` on a node) lists those a door has, and `keg mcp` lists all
+of them, with what differs on a person's computer said of each. The door's
+names and arguments come first: they change only by adding to them.
+
+`keg mcp` answers both the older names and these, always. The experimental
+switch `one-tool-list` decides only which `tools/list` shows; `keg mcp` asks
+the node here once for each connection, and shows the older ones with no
+node or one that has not answered after 4 seconds.
+
+| One name | Older name in `keg mcp` |
+|---|---|
+| `workspace_new` | `keg_machine_create`, `keg_workspace_request` |
+| `workspace_show` | `keg_workspace_check` |
+| `workspace_list`, `workspace_stop`, `workspace_remove` | `keg_machines`, `keg_machine_stop`, `keg_machine_remove` |
+| `run` | `keg_machine_run` |
+| `propose` | `keg_up`, `keg_promote` |
+| `service_status`, `service_logs`, `service_changes`, `service_rollback` | `keg_services`, `keg_logs`, `keg_changes` and `keg_change`, `keg_rollback` |
+| `sandbox`, `service_init`, `propose_plan`, `transfer_review`, `env_list` (this computer only) | `keg_sandbox`, `keg_init`, `keg_release_plan`, `keg_transfer_review`, `keg_envs` |
+
+`keg_instances`, `keg_use` and the four `keg_backing_*` keep their names. On
+this computer a workspace is a machine, and no right is different: a call by
+either name is the same request to the node.
+
+`run` on this computer takes one shell line and returns after `seconds`, with
+a name if the command has not ended. `keg mcp` keeps that call to the node
+open and answers `run_status` and `run_output` itself. What a command prints
+comes when it ends, and is lost if the connection ends first. A command is
+ended after 60 minutes, one that was started with `run_start` too. `run_stop`
+cannot end one command alone here; `workspace_stop` ends all of them.
+
+A tool only a door has is passed on to the instance `keg_use` chose, with
+`instance` in the call. Keg Cloud takes `instance` with each of the door's
+tools and does not tell the door. One that does not list `instance` yet goes
+by the account's own choice: `keg mcp` asks for that first, and sends nothing
+if it is another instance. With nothing chosen, or on this computer, such a
+tool only says what to do instead.
+
 ### Project access for development machines
 
 A local agent socket and an agent invitation can each serve many clients.
@@ -1027,9 +1571,9 @@ unverified. Neither the name nor a request ID confers access.
 |---|---|---|
 | `POST /v1/machine-access/check` | Agent | Check `folder` without prompting. With `request_id`, check that request in this session. |
 | `POST /v1/machine-access/request` | Agent | Ask for the canonical project folder. The same pending request returns the same ID for ten minutes. |
-| `GET /v1/machine-access` | Owner | List pending requests and active project grants. |
-| `POST /v1/machine-access/{id}/decide` | Owner | Send `decision` with `once`, `session`, `always` or `deny`. |
-| `DELETE /v1/machine-access/{id}` | Owner | Revoke the grant and stop its machines. |
+| `GET /v1/machine-access` | Owner, console | List pending requests and active project grants. |
+| `POST /v1/machine-access/{id}/decide` | Owner, console | Send `decision` with `once`, `session`, `always` or `deny`. |
+| `DELETE /v1/machine-access/{id}` | Owner, console | Revoke the grant and stop its machines. |
 | `POST /v1/machine-access/renew` | Agent | Renew only this session's unexpired temporary grants. |
 | `POST /v1/machine-access/close` | Agent | End this session's temporary grants and pending requests. |
 
@@ -1046,12 +1590,88 @@ disconnect or a daemon restart. While connected, the MCP server renews
 them every 15 seconds. If it is killed, access expires 60 seconds after
 the last renewal. The node stops the affected machines on its next
 15-second sweep. Revocation leaves machine storage intact.
-These grants do not extend deployment, build-context or migration rights.
+These grants do not authorize ordinary deployment, unreviewed builds or
+data restoration. A local agent with an accessible machine can submit a
+walled build for a separate decision at that exact project root.
 
 The hosted Keg Cloud connector checks the owner's existing account and
 instance permissions. It implements the same check, request, create, list
 and run tools through the selected instance's isolated workspace in
 `/work`. The connector cannot grant access to arbitrary host folders.
+
+### What a release would need
+
+`POST /v1/services/check` takes the same fields as a local up (`definition`,
+`context`, `env`) and answers with one object: `service`, `environment`,
+`current_release`, `address`, `port`, `secrets` (each `name` and whether it is
+`set`, never a value), `database`, `backup` (what is backed up first, in the
+words the yes has), `waits` (why a person has to say yes, or
+null), `prerequisites`, `refused` and `not_known` (words of the keg.yaml that
+Keg passes over: under the long forms of `build`, `needs.db` and `run.health`,
+and in a check; any other is refused as the file is read). It builds, writes and starts nothing, and reads no folder.
+It does not say that a release will succeed. An environment on another node is
+asked there for a person, and refused to an agent. An agent hears no more than
+a proposal of the same definition would tell it: `set` is null for what a
+build asks for from a folder that is not given to agents, and a port that some
+other program holds is named only where an agent's release goes live by itself.
+`keg up --plan` and the MCP tool `keg_release_plan` ask it.
+
+### One-time local service review
+
+`POST /v1/services/review` accepts an object with `request` (the same fields
+as a local up) and an optional `sqlite_seed` (a plain file name). The server
+accepts a local agent with build access or an existing accessible project
+machine, or the local owner. It refuses relayed requests, other environments,
+uploaded contexts, public services, app bindings and secret inputs. It builds
+with limits and returns a normal change set. The decision and the review
+record are scoped to that ID. A valid candidate stays checked even on auto.
+Clients must never retry using ordinary up if this endpoint is absent.
+
+For a first SQLite deployment use a consistent offline backup in the project
+root beside a separate build directory. The server reads at most 64 MiB
+through the open directory, rejects links and live sidecars, and records the
+name, size and digest for review. The bytes are excluded from the general
+blob store. Stop writes until the move finishes. Approval rechecks the digest
+and refuses any existing service or durable folder. The isolated SQLite
+checker validates the candidate before placement. A failed first start may
+leave a volume for owner recovery. Do not replace it or retry blindly.
+
+The existing approve or reject routes decide the change. If Workspace Parts
+is off, the owner can explicitly opt in via
+`POST /v1/changesets/ID/approve-with-parts?env=local`. This requires a local
+owner, a checked review requesting Parts, and the same atomic claim as normal
+approval. The setting remains on node-wide. The console explains this before
+confirmation. No MCP tool accepts an approval, changes a setting or replaces
+an existing database. Poll the original change ID to resume after a timeout.
+
+### Following a request
+
+A build, a check, a release or a command may wait long for its turn, and
+its answer comes when it is over. Send `X-Keg-Asked: NAME` with it, 24 to
+64 hex digits made anew for each request, and ask on a second connection:
+
+`GET /v1/asked/NAME?after=N&wait=MS` answers `{known, lines, missed, next,
+waits, over}`: the lines of its build after the first N, why it waits if it
+does (`waits behind the build of shop, 2 minutes so far`), and whether it is
+over. It waits up to MS, 20 seconds at most, for something new. Ask again
+with `after` set to `next`. Only who sent the request is told; to anyone
+else, and before it has come, `known` is false. What was said is kept for a
+minute after it is over. A node before 0.15.42 has no such route.
+
+Closing the first connection takes what still waits out of the line.
+
+### Reading a local build folder
+
+`POST /v1/services/up` and `POST /v1/images/build` return HTTP 400 with
+`build_input_unreadable` when the filesystem denies access to the Dockerfile
+or `.dockerignore` before any build step runs. No release was proposed.
+Permission checks on the caller still return `forbidden`. A failed step,
+a lost connection or an unreadable reply gives no assurance that it is
+safe to repeat the request.
+
+For a person's `keg up` on a Mac targeting the local VM, the CLI can retry
+once with a private local copy of the build folder. The request changes
+only `context`. This grants no folder access and requires no upload.
 
 ### A folder sent to be built (experimental, `remote-builds`)
 
@@ -1202,7 +1822,7 @@ first.
 **Signing in now lets this node act for you at Keg Cloud until you sign
 out.** Handed the sign-in at its own socket, the node keeps it and, with
 it, lists your instances, connects one and opens its console, as you
-could with `keg cloud`. Signing out (`keg account logout`, or `DELETE
+could with `keg cloud`. Signing out (`keg node account logout`, or `DELETE
 /v1/account`) ends it at Keg's sign-in and forgets it; turning `accounts`
 off forgets it. Either fails, and says so, where it could not be
 forgotten.
@@ -1234,7 +1854,7 @@ sign-in.
   while the node keeps a sign-in to act with. A node signed in before it
   kept one, or whose sign-in Keg's sign-in no longer takes, says false:
   the console then says "Sign in again to see your instances here" and
-  shows `keg account login`. `not_kept` says why it keeps none where that
+  shows `keg node account login`. `not_kept` says why it keeps none where that
   is for a reason of its own: `others_let_in`, and the console then says
   that the node has let others in and to use `keg cloud ls` and `keg
   cloud connect` on your computer, never to sign in again. Nothing secret
@@ -1248,7 +1868,7 @@ sign-in.
   at the node's own socket or the console's (Sign out); `PUT
   /v1/account/listing` the person's at the node's own socket alone. From
   another machine both are refused, and a member is refused all three, as
-  before. `keg account login` and the Mac app reach the node at its own
+  before. `keg node account login` and the Mac app reach the node at its own
   socket, and are answered as before.
 - `PUT /v1/account`, `{"token", "name"?, "refresh_token"?}`. The node
   checks `token` (RS256 against the sign-in's keys, the issuer, the
@@ -1398,7 +2018,7 @@ every request before it is sent on:
 
 A gRPC client dials `<app>.keg.localhost:<names port>` (grpc-go:
 `passthrough:///` and insecure credentials, or TLS trusting
-`keg trust --print`). The app's own port (`localhost:<port>`) reaches it
+`keg system trust --print`). The app's own port (`localhost:<port>`) reaches it
 as before.
 
 Cookies are not kept apart by port: a cookie a page by
@@ -1694,3 +2314,31 @@ the sender is connected.
 
 `GET /v1/apps/{app}/mail?env=` is a person's: the addresses, how many
 organizations have each, and the last fifty messages, never a token.
+
+### Private transfers between environments
+
+A local agent submits a receipt request using `POST /v1/services/transfer-review`.
+The fields are service, from, to, release (the current source release number)
+and sqlite (false for a deployment, true for a separate snapshot replacement).
+The source must run on this node. A request does not contact the destination.
+The node records an opaque ID, the exact request, source image digest, destination
+binding and 15-minute expiry. At most 64 requests may wait.
+
+Only the local owner can submit `POST /v1/services/transfer-apply` with the
+whole receipt and, only for SQLite, a positive replace_release. The server
+rechecks the source release and binding, then consumes the receipt before
+the first external effect. On an uncertain response inspect the destination
+before requesting again. A promotion sets run.public to false and preserves
+the destination approval policy. It moves an image, never recompiles for
+another architecture, and never transfers credentials or data as a side effect.
+
+For a SQLite replacement the destination must run the same image digest
+privately with SQLite enabled. The receiving node must support
+`POST /v1/data/receive-sqlite`. A preflight without a snapshot must return
+ready before a dump is made. The receiving node checks the target again
+under its apply lock and uses the normal backup and restore procedure.
+This operation replaces the target database, including any accounts and
+sessions in it. It does not merge rows or follow later writes. Pause both
+writers before the final snapshot and keep the old service isolated until
+verification. Protect both nodes and their backup stores as production data.
+Do not copy production data to a less trusted environment.

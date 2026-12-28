@@ -1,7 +1,9 @@
-# Writing a service for Keg
+# Writing an extension to Keg
 
-A service is a program Keg runs in a container on its node, beside your
-work. It is told of what happens on the node, it can write events of its
+**This page is about extensions to Keg itself (`keg.service.toml`), not about apps.** To build an app or a service that Keg runs and releases, read [every word of keg.yaml](KEG-YAML.md) (`keg agents skill show keg-yaml`, `keg agents`), and for an app on Keg's capabilities `keg agents skill show apps`.
+
+Keg calls an extension a service, and so does this page. A service is a program Keg
+runs in a container on its node, beside your work. It is told of what happens on the node, it can write events of its
 own, set timers, and keep data. It can do only what a person allowed when
 they installed it, item by item.
 
@@ -286,16 +288,16 @@ web page a browser has open, which can send requests to `127.0.0.1`.
 ## Install, look, remove
 
 ```sh
-keg system builds on                  # once, if it is built from its folder
-keg system install ./tally            # asks each item; or --allow ID, --allow all
-keg system secret tally TALLY_KEY     # each secret it reads
+keg system builds on                     # once, if it is built from its folder
+keg system install ./tally               # asks each item; or --allow ID, --allow all
+keg system secret tally TALLY_KEY        # each secret it reads
 keg system start tally
-keg system ls                         # what it was allowed, and how it is
-keg system decline tally              # stop offering what was left out
-keg events --type tally.counted       # what it wrote
-keg events timers                     # what it set
-keg system rm tally                   # keeps its volume
-keg system rm tally --data            # and its volume
+keg system ls                            # what it was allowed, and how it is
+keg system decline tally                 # stop offering what was left out
+keg system events --type tally.counted   # what it wrote
+keg system events timers                 # what it set
+keg system rm tally                      # keeps its volume
+keg system rm tally --data               # and its volume
 ```
 
 The console's Add-ons page does the same: "Install from a folder…"

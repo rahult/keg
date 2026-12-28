@@ -1,16 +1,14 @@
 # Self-host
 
-Open source apps, run on your own node from a list. Experimental: turn it
-on with `keg settings experimental on self-host` (or Settings ›
-Experimental), then open **Self-host** in the Mac app or the console (Containers mode),
-or use `keg selfhost`.
+Open source apps, run on your own node from a list. Open **Self-host** in
+the Mac app or in the console (under Containers), or use `keg system selfhost`.
 
 ```sh
-keg selfhost ls                      # what can be installed, and what is
-keg selfhost install vaultwarden     # install it; again, to update it
-keg selfhost install affine --set DB_PASSWORD=…   # with a setting of your own
-keg selfhost rm vaultwarden          # remove it; its volumes stay
-keg selfhost rm vaultwarden --delete-data
+keg system selfhost ls                    # what can be installed, and what is
+keg system selfhost install vaultwarden   # install it; again, to update it
+keg system selfhost install affine --set DB_PASSWORD=…   # with a setting of your own
+keg system selfhost rm vaultwarden        # remove it; its volumes stay
+keg system selfhost rm vaultwarden --delete-data
 ```
 
 An installed app is a Compose project named after its id, so it is on the
@@ -113,12 +111,12 @@ beside it:
 `recipe` is a path beside the index (letters, digits, `-`, `_`, `.` and
 `/`): a registry never sends a node to another server. `sha256`, if given,
 is checked. At most 200 apps. A recipe that breaks a rule is left out and
-said (`keg selfhost registry ls`), and the rest are listed.
+said (`keg system selfhost registry ls`), and the rest are listed.
 
 ```sh
-keg selfhost registry add https://example.com/apps/index.json   # or to read it again
-keg selfhost registry ls
-keg selfhost registry rm https://example.com/apps/index.json
+keg system selfhost registry add https://example.com/apps/index.json   # or to read it again
+keg system selfhost registry ls
+keg system selfhost registry rm https://example.com/apps/index.json
 ```
 
 To publish one, keep the recipes in a folder, each file named for its id,

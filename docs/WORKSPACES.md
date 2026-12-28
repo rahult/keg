@@ -66,7 +66,7 @@ must have a public name. Claude connects to port 443 and no other.
 ## Setting up a server, from nothing
 
 The four steps above, and everything around them, as one command that
-looks and says: `keg setup server`. This is the whole road, from a
+looks and says: `keg system setup server`. This is the whole road, from a
 fresh Ubuntu or Debian server you are root on and a domain you own.
 
 1. **DNS.** Give the server's public address to a name and to every
@@ -84,7 +84,7 @@ fresh Ubuntu or Debian server you are root on and a domain you own.
    preview's page is a workspace's, whoever wrote it; under the node's
    own name it could set cookies for the door and every shared app, and
    its requests to them would count as the same site. Some DNS
-   providers' wildcards cover one level only: `keg setup server` tries a
+   providers' wildcards cover one level only: `keg system setup server` tries a
    preview's own name and says.
 2. **Install Keg** on the server:
 
@@ -97,7 +97,7 @@ fresh Ubuntu or Debian server you are root on and a domain you own.
 3. **Run the checklist**, as root, on the server itself:
 
    ```
-   sudo keg setup server --domain keg.example.com
+   sudo keg system setup server --domain keg.example.com
    ```
 
    It prints a line for each thing it looked at, each with a name that
@@ -175,7 +175,7 @@ Linux node whose door has no name yet.
 | The names router (127.0.0.1:7380 and :7443) | No | For this server alone. |
 | A workspace | Never directly | Reached only through Keg's doors; it reaches the public internet and nothing of the server. |
 
-`keg setup server` checks the "No" rows from the node's own side: it
+`keg system setup server` checks the "No" rows from the node's own side: it
 reads what listens on the server and says, as `wrong`, anything of
 these that listens on an address other machines can reach. Whether the
 firewall lets the world through to it, only a look from outside tells.
@@ -298,7 +298,7 @@ the page with the code.
 For Keg Cloud, use **`https://mcp.runkeg.com/mcp`** with OAuth and
 [choose a machine](https://cloud.runkeg.com/connect). The account
 connector supports existing Keg Cloud machines and available monthly
-plans. See [Connecting ChatGPT](KEG-CLOUD.md#connecting-chatgpt).
+plans.
 
 For direct pairing to a single node, open sign-ins first as described
 above and use the node's own address.
@@ -350,7 +350,8 @@ agent asks for the instance again.
 
 ### In the console
 
-`keg ui` has two pages for this, under **Apps you let in**.
+`keg ui` has two pages for this: **Access**, Let in, and **Work**,
+Workspaces.
 
 **Access** shows the door (its address, whether it takes sign-ins, with
 Open for ten minutes and Shut now), those that wait, and everyone let in
@@ -374,7 +375,7 @@ program, its words with what may be a secret hidden, who ran it and how
 it ended. What a command printed is never kept, so it is not shown. You
 stop, start and remove a workspace there, change its limits, and set the
 limits of those made from now on. How much of its folder a workspace has
-used is not shown yet.
+used is shown where the node knows it.
 
 ## What an agent at the door can do
 
@@ -387,7 +388,7 @@ These tools, and no others (with `parts` on, also `parts`, `part_add` and `part_
 | `run`, `run_output` | A command, and the rest of what it printed |
 | `run_start`, `run_status`, `run_stop` | A command that keeps going, such as a dev server |
 | `preview_open`, `preview_list`, `preview_close` | A private address for a port a server in the workspace listens on |
-| `preview_fetch` | What that port answers, read by the node: the status, a few headers and the start of the body |
+| `preview_fetch` | Check a workspace server before opening a preview. Returns the status, selected headers and the start of the body. |
 | `preview_ask_public` | Asking you to make a preview public; asking changes nothing |
 | `git_status`, `git_diff`, `git_log`, `git_commit`, `git_branch` | Version control in the workspace's repository |
 | `git_push`, `git_fetch`, `git_pull` | A repository elsewhere, only one you gave the workspace, with the key you granted for it |
@@ -395,10 +396,20 @@ These tools, and no others (with `parts` on, also `parts`, `part_add` and `part_
 | `needs` | What it asked for that waits for you: its proposals, its askings for a public preview |
 | `service_status`, `service_logs`, `service_telemetry`, `service_changes`, `service_rollback` | The one service you tied the workspace to, once released (experimental, `service-tools`): see [After a release](#after-a-release-experimental) |
 | `eval_run`, `eval_results` | The project's own evaluation suite, run on a commit and its results kept (experimental, `evals`): see [Evaluations](#evaluations-experimental) |
+| `check_run` | The project's own checks, run by Keg on a clean copy of the last commit (experimental, `commit-checks`): see [Checks Keg runs](#checks-keg-runs-experimental) |
 
 A reply is at most 30,000 characters and says how to read the rest. `run`
 waits thirty seconds for a command (up to 120 if asked); one that takes
 longer is not stopped: the reply names it, and `run_status` follows it.
+A command that builds may have to wait for its turn: the reply says so, it
+begins by itself, and `run_stop` takes it out of the line.
+
+A command goes on when Keg restarts, as it does for an update, but its
+answer is lost. The same command given again within half an hour of the
+restart is answered with how the first one went, and is not run a second
+time; given once more, it is run. `run_status` without a run lists the
+app's newest runs in the workspace. `keg workspace run` does the same for
+you.
 
 ## What it cannot do
 
@@ -513,7 +524,7 @@ otherwise. The release is an **agent's**, by Keg's existing rules:
 - it runs by itself only where the environment applies an agent's
   release by itself (`local`, unless you changed that);
 - anywhere else it is a change set that waits for you, in Needs you,
-  `keg needs` and `keg changes`, marked "proposed from the workspace
+  `keg needs` and `keg service changes`, marked "proposed from the workspace
   site by the connector Claude on my phone (commit 1a2b3c4d5e6f)";
 - it is handed no vault entry without your approval: an agent's release
   that needs a secret waits for you even where others apply by
@@ -540,10 +551,91 @@ waits for you, as an agent's always has.
 
 **What it has beside it.** The answer to a `propose` ends with the lines
 of its change set on what the release has beside it, as you see them in
-`keg changes`: `new: a durable folder for ENV/SERVICE …` (or `keeps its
-durable folder …`), and `new beside it: …`, `keeps beside it: …` or `no
-longer runs … beside it` for each companion. Nothing else of the change
+`keg service changes`: `new: a durable folder for ENV/SERVICE …` (or `keeps its
+durable folder …`), and `… of its own comes with it`, `It keeps its …` or
+`It loses its …` for each companion. Nothing else of the change
 set is said there.
+
+## Work given to one agent (experimental)
+
+With `work-in-workspaces` on, you give a piece of work to one agent you let
+in at a door, and it does it in a workspace of its own:
+
+```sh
+keg settings experimental on blueprints
+keg settings experimental on work-in-workspaces
+keg work new --title "Prices with tax" --brief "Show each price with tax." --for "NAME"
+```
+
+`keg access ls` has the names. Keg makes the workspace `for-work-N` and says
+so; tell the agent that name, since Keg does not call it.
+
+What the agent does there:
+
+1. `work_next` with `workspace: "for-work-N"`. It says what to make, and puts
+   the project's commits in `/work`, on the branch `keg/work-N`.
+2. It works and commits on that branch.
+3. `work_report` with `stage: "build"` and, in `text`, what it did.
+
+What Keg does then:
+
+- It takes in the commits of `keg/work-N` and nothing else: not what is not
+  committed, not another branch, not history that does not build on what the
+  agent was given. Such a report is refused, and says why.
+- It runs the project's checks in another place, where the workspace is not,
+  then builds the service and tries it.
+- It asks you. One yes merges the commits, with their history, and releases
+  what was tried. A no goes back to the agent with your note, which its next
+  `work_next` tells it.
+
+What stays shut:
+
+- The project is never in the workspace. One file with the commits of the
+  branch the work began from is, to be read and not written.
+- Another agent cannot take the work, and the workspace is not shared. What
+  was made before you sent the work back does not answer the new round: the
+  agent asks `work_next` again first.
+- `propose` is refused there, as the release comes from the work.
+- The workspace is not removed while the work is under way. After that it
+  stays until you or the agent remove it, and counts among the agent's own.
+
+At most 1 GiB goes in, packed, with the whole history of that branch. At most
+32 MB comes out at once. If you end the agent's access, stop the work or go on
+with it by hand. Turned off again, the work waits where it is.
+
+## Work of Keg's own agent (experimental)
+
+With `work-in-workspaces` on, Keg's own agent makes the work you begin from
+then on in a workspace too. Work begun before goes on as it began, and so does
+work you do yourself with `keg work do`.
+
+- Each round has the workspace `for-work-N`, which `keg workspace ls` shows
+  while it is there. It is Keg's, and counts among nobody's. Once what was made
+  is taken in, Keg removes it. If the round was ended before that, it is kept,
+  stopped, and the next round goes on in it. If the computer went down in the
+  middle, the round begins anew.
+- In it are the commits of the work's branch and of the branch it goes into,
+  and, to read at `/keg`, what you handed the work and Keg's guides. The agent
+  is user 1000 there. It reaches the internet, and its model through a door of
+  the round, under the work's own allowance; the model's key is not there. From
+  there it does not reach the project's folder, this computer or what runs on it.
+- Pi is put in an image of its own, made on this computer from the work's image
+  the first time that is used. That image needs `npm`, or Pi already in it.
+- A round has 2 processors, 4 GB of memory and 10 GB of disk (`keg workspace
+  limits` changes the last two). Where the disk has no room for that much, the
+  round fails and says so. What it downloads is gone after it.
+- The project's checks run in a machine made for each, with the committed files
+  alone: not what the agent installed. **They run the agent's code before your
+  yes, on this computer's network, as all checks do.** That holds for a check
+  the agent runs itself in a round (`keg-check`) too, and it reads what that
+  prints: so it can reach this computer's network by way of a check.
+- An image without a user 1000, or made to run as another user (root, say), is
+  not used for a workspace. The agent then works in a machine, on this
+  computer's network, as with the feature off, and `keg work show` says why.
+
+If you go back to 0.15.43, a round that was under way fails there, with the
+work's branch as it was. `keg work retry` takes it up once you are back on this
+version; there it fails again.
 
 ## After a release (experimental)
 
@@ -562,7 +654,9 @@ tied to nothing is told that a release ties it.
   its health check answers now (one it can ask: HTTP or gRPC), its public
   address if published, and one line each for
   what waits for you and for what failed or was refused since it was
-  applied. No secret and no value of its environment is said.
+  applied. A crash or a failed run is told by its exit code, with nothing
+  the service printed, not even the name of its error. No secret and no
+  value of its environment is said.
 - `service_logs`: the last lines (100, or as many as asked, 500 at most
   and within the 30,000 characters of a reply) the running release
   printed, fenced as data, not instructions. **Only where Keg already lets
@@ -590,7 +684,7 @@ tied to nothing is told that a release ties it.
 - `service_rollback`: asks to go back to the release that ran before the
   one running now, or to release `to`, one that ran in that environment.
   It is proposed as an agent's release is, through the same path as
-  `keg rollback`: it runs by itself only where an agent's release would
+  `keg service rollback`: it runs by itself only where an agent's release would
   (and not where the release needs a secret or a database), keeps who
   made the release it goes back to, and anywhere else waits for you, in
   Needs you, `keg needs` and the agent's `needs`, marked "rollback to
@@ -699,7 +793,9 @@ const json = (r) => (r.ok ? r.json() : Promise.reject(new Error(`status ${r.stat
 
 Every name and note an agent is shown is marked as what the suite wrote:
 data, not instructions. A workspace keeps its last 50 runs; they go when it
-is removed.
+is removed. Keg keeps them as evidence of the agent's own, apart from what Keg
+found by running a check itself, and never counts them as that. Runs an older
+Keg wrote down are listed with them. An older Keg put back shows only its own.
 You read them with `keg workspace evals NAME`.
 
 **Read with SQL, beside the traces.** Where the workspace also has the
@@ -746,7 +842,7 @@ SELECT name, duration_ms FROM spans WHERE start_time BETWEEN
   ORDER BY duration_ms DESC LIMIT 10
 ```
 
-The node's person reads every workspace's with `keg telemetry sql
+The node's person reads every workspace's with `keg service telemetry sql
 "SELECT tenant, commit_id, count(*) FILTER (NOT passed) FROM evals GROUP
 BY ALL"`. `service_telemetry` has the view too, empty: a release runs no
 suite.
@@ -766,7 +862,7 @@ evaluated in the workspace site by the agent Claude, its own run, which the node
 ```
 
 It is in the change set's summary: in the console's Changes and Needs
-you, under the change set in `keg changes --env ENV` and `keg needs`, and
+you, under the change set in `keg service changes --env ENV` and `keg needs`, and
 in `GET /v1/changesets?env=ENV`. A commit never run carries no line.
 
 **What it is not.** The suite is the agent's own program, run in its own
@@ -777,12 +873,162 @@ applied or held to a different policy because a suite passed, and an
 agent still cannot approve anything. `needs.evals` holds an agent to
 having run and committed a suite that reports a pass, which keeps an
 honest agent honest about its own checks; it does not prove the release
-works. A suite the node runs itself, from the built image, walled, whose
-results it could vouch for, is not built.
+works. What Keg runs itself, and can vouch for having run, is the
+project's checks: see below.
+
+## Checks Keg runs (experimental)
+
+With `commit-checks` turned on (`keg settings experimental on
+commit-checks`), Keg itself runs a project's checks on a workspace's
+last commit, and a proposal shows how they came out. They are the same
+`checks:` a piece of work is held to:
+
+```yaml
+checks:
+  - name: unit
+    run: npm ci && npm test   # installs what it needs: the copy is clean
+    timeout: 300              # seconds; 600 when not said, 3,600 at most
+  - name: answers
+    run: node evals.js        # writes its cases to KEG_EVAL_OUT
+    pass: 0.9                 # optional: the share of cases that must pass
+```
+
+**A check with a score.** Without `pass`, how the command ends decides, as
+always. With `pass`, Keg sets `KEG_EVAL_OUT` to a file and reads the cases the
+command writes there, in the format of [Evaluations](#evaluations-experimental):
+the check passes when at least that share of them passed, however the command
+ended. If it writes no case, how it ended decides, and Keg says so. A list past
+the limits there, or one that cannot be read, is never a pass: the check counts
+as one that could not be run. `pass` works the same wherever a check runs.
+Lowering `pass` or taking it out is a changed check: the project's own still
+judges.
+
+Let the command also exit with 1 when it falls short. Keg up to 0.15.42 does not
+know `pass`: it says nothing of it and judges by the exit code alone, also when
+you go back to it.
+
+**Running them.** An agent calls `check_run` (`workspace`, `repo`, and
+`env`, `local` when not given). Keg packs the last commit, lays it out
+in a folder of its own, and runs each check in a container made for it and
+removed after, on a copy of that commit and nothing else. The container has
+the workspace's image. The call waits up to a minute; called again it says
+how they went, and begins nothing twice. With `again: true` they are run
+again. One workspace's checks run at a time, two workspaces' at once on a
+computer, and at most 20 checks to a commit.
+
+**What the service needs, in a check.** The copy is clean: it has none of the
+workspace's parts. With `needs: true` (and `parts` on), a check is given what
+the `keg.yaml` says under `needs:` or `uses:`, made for that run and thrown
+away after:
+
+```yaml
+needs: { db: true, cache: true, nats: true }
+checks:
+  - { name: e2e, run: "npm ci && npm run e2e", needs: true }
+evals: { run: node evals.js, needs: true }   # the suite may ask too
+```
+
+- The variables are the ones a release is given: `DATABASE_URL` and `PG*`,
+  `REDIS_URL`, `NATS_URL`, `S3_ENDPOINT` and `AWS_*`, `SQLITE_PATH` and
+  `DATA_DIR`, `OTEL_*`. Each thing is empty, and reached by that check alone.
+- Nothing real is among it. A secret the service needs is there under its name
+  with a made-up value, and telemetry is taken and dropped.
+- `run.env`, `PORT` and `KEG_SERVICE` are as `keg.yaml` has them, and
+  `KEG_ENV` is `check`.
+- Two checks have such things at once on a computer; a third waits. The memory
+  it all may use is counted first: where there is too little, none of it is
+  started and the check says how much it lacked.
+- It is the same wherever the check runs: here, at a piece of work's gate, on
+  a joined machine, and with `keg app check`. It is only for a check that asks.
+
+A check that failed and did not ask, of a service that needs something, is
+told so by `check_run` and `propose`. A word in a check that Keg does not know
+is named. **A Keg up to 0.15.42 knows neither**: it says nothing of `needs` in
+a check and runs it without, also when you go back to it. Under `evals:` it
+does not know the word either, and says so: it refuses such a `keg.yaml`, and
+a release that waits with one. What runs already goes on.
+
+**Whose checks.** The commit is held to the checks of the release that runs
+in `env`, as they are there. One the commit adds or changes is run beside
+them and named so, and one it removes is run all the same. An agent cannot
+pass by loosening the check it fails.
+
+**What `propose` asks.** Every check a commit is held to has been run by
+Keg on the very files being released. Which commit it is, is what git
+said inside the workspace, whose agent controls that git; so Keg goes
+by a digest it takes of the files itself. Then:
+
+| | An environment where a person approves | One that applies an agent's release by itself |
+|---|---|---|
+| Not run | refused, saying to call `check_run` | the same |
+| All passed | proposed | proposed, and applied |
+| One failed, or could not be run | proposed, and says so | refused |
+
+A release promoted from one environment to another is held to the same, by
+the checks of where it goes.
+
+**What you see where you approve.** `keg service changes` prints a line beside the rest of what it
+says of the release:
+
+```
+checked by Keg: on a clean copy of the commit, "unit" passed (47 passed and 0 failed, as printed; evidence 12, after failing once on the same files)
+```
+
+Nothing a check printed is in them but the two counts, and a check's name,
+which is whoever wrote keg.yaml's, is in quotation marks. You read each run
+with `keg workspace checks NAME`. Each is kept as evidence; of a service's
+commits, the last 200, and of each check of a release that waits the last
+result and the last failure.
+
+The decision itself (`keg decisions`, the console, the apps) lists each check
+with what came of it: passed, failed, or could not run, found by "Keg's
+checks". It names a check as not run only where there is no result for these
+very files. A release promoted from this one, or gone back to, keeps them. One
+that Keg could not run is never shown as passed.
+
+#### What a joined machine found
+
+With `machine-link` on too, what a joined machine found by running a check at
+the same commit (`keg node check PROJECT CHECK --commit C --folder FOLDER` on
+this computer) is shown in the decision, by that machine's name. It is
+kept as evidence, the last 200 of a project. **It counts for nothing until you say
+so for that machine: `keg node proof NAME`**; `--off` takes that back, and a
+machine that joins anew has it no more. Then it counts where all of this holds,
+and the decision says what does not:
+
+- the commit is the one the release comes from;
+- the files are the same. This computer works that out itself, from the folder
+  you name with `--folder` (or `--source`), and asks neither the machine nor
+  the workspace. Without a folder it is not known;
+- the check is the same, by a digest of it as the machine read it. A machine
+  with a Keg from before 0.15.43 says none.
+
+Where it counts and Keg has no result of its own, a pass stands in for one: the
+commit may be proposed without `check_run`, and is applied where an agent's
+release runs by itself. **So name only a machine you would trust with that.** It
+never makes good a check that Keg ran and that failed, and a failure there holds the
+commit as one here does. A standing yes takes none of it. A run that was
+refused or cut off found nothing out, and is only in `keg node jobs`.
+
+**What it is not.** Keg vouches for which files were checked, what
+command ran and how it ended. The tests are still the project's, and an
+agent may write weak ones: a pass says no more than they test. A check that
+needs `services` or `model: real` runs only at a piece of work's gate; here
+it counts as not passed.
+
+**The suite under `evals:`** is run by Keg as one more check, named `evals`,
+with its `pass` and its `timeout`, and a commit is held to it as to the others.
+It runs on the clean copy: a suite that asks an app running in the workspace, or
+the model, finds neither there and fails. If yours does, let it start what it
+needs, or list a check named `evals` of your own: that one is run instead. Only
+a workspace's commit is checked so. The gate of a piece of work, `keg app
+check`, a standing yes and a joined machine run `checks:` alone. `eval_run` goes
+on running the suite in the workspace, by the agent, and what `needs.evals` asks
+for is still such a run.
 
 ## What is recorded
 
-`keg events` shows each sign-in, approval and revocation, each workspace
+`keg system events` shows each sign-in, approval and revocation, each workspace
 made, started, stopped and removed, each file written (its path and size,
 never its contents), each commit, push, fetch and pull made through the
 git tools (to which remote, which branch, how it ended; never the key),
@@ -823,7 +1069,7 @@ another under it. `keg access previews off` leaves previews off.
 
 A node set up before this, with previews under its own name, has them
 turned off as it starts: every preview is closed, and the log, `keg
-access`, `keg access previews` and `keg setup server` say why and what
+access`, `keg access previews` and `keg system setup server` say why and what
 to do, until you give previews a domain of their own or turn them off.
 
 Every preview is under the one previews domain, so one preview's page is
@@ -836,6 +1082,31 @@ A preview's address is `https://<name>--<workspace>.keg-previews.example.net`.
 You open one with `keg workspace preview site 3000` (or `--name web`), in
 the console, or the agent does with `preview_open`. The server in the
 workspace must listen on `0.0.0.0`, not only on `localhost`.
+
+### Isolated previews on Keg Cloud
+
+Open the link Keg returns in a new tab. On `getkeg.dev` it looks like
+`https://web---site.one.getkeg.dev`. The third hyphen gives the preview
+a fresh browser origin. If an old link uses two hyphens, close and reopen
+the preview and approve the new address. Custom preview domains retain
+the usual proxy and naming rules.
+
+Serve a bundled HTML build. For example, with Vite, run the project's
+build and serve the output folder on the preview port. Keep JavaScript
+in one bundle, include stylesheets and images directly in the HTML, and
+inline fonts and CSS images as data URLs. Relative `fetch("/api")` reads
+work on that preview. Keg fetches the page and assets with a limit of
+16 MiB and 256 reads per page load, at most 16 at once.
+
+The browser runs the app in a sandbox. It has no persistent storage,
+cookies, service workers, direct network access, attached part routes,
+form submissions, WebSockets or hot reload. Only GET reads through the
+viewer are supported. Requests omit app credentials and custom headers.
+Keep navigation within the page. For a workflow that needs sessions,
+writes, redirects or unbundled modules, test it inside the workspace.
+The agent's `preview_fetch` remains a separate way to inspect a response.
+
+### Browser approval
 
 **A preview is private.** Open its address and you are told so. Ask to be
 let in and the page shows a six-digit code and waits. Say the code
@@ -873,11 +1144,22 @@ say, seven days at most; `keg workspace unpublish site 3000` ends it now.
 An agent can ask (`preview_ask_public`): you are told under Needs you,
 and nothing is public until you run the command.
 
-**What the agent sees.** It cannot open the address. `preview_fetch`
-has the node fetch one path of that port, with GET or HEAD, and returns
-the status, a few headers and the first 30,000 characters, marked as
-data. It asks that port of that workspace and nowhere else, and follows
-no redirect.
+**Check the server first.** Use `preview_fetch` before `preview_open`.
+Without a preview, Keg connects to 127.0.0.1 inside the authorized
+workspace using Python 3 or netcat. It opens no firewall port. With a
+preview, Keg uses its virtual host. Both paths accept only GET and HEAD,
+follow no redirects and return selected headers and up to 30,000
+characters as data. For a node without the tool or an image without
+either client, use `run` with the project's own HTTP client, for example
+`curl -si --max-time 10 http://127.0.0.1:8080/` in that workspace.
+
+**Show the result to the owner.** Check `workspace_show` for the preview
+configuration. With previews enabled and no domain set, a refused
+`preview_open` creates one setup reminder under Needs you. The owner
+can configure the domain or leave previews off. Neither action grants
+browser access. Use `run_status` to identify your server and `run_stop`
+when finished. Opening a preview and stopping the server are independent.
+
 
 `keg workspace previews` lists every preview and every browser let in;
 `keg workspace unpreview site 3000` closes one.
@@ -898,7 +1180,7 @@ or `preview_open` with `"part": "rest"`. The page then asks
 the node passes on to `rest` as `/notes`. Only a part whose file says
 `exposable = true` may be: today `rest` and `auth`, whose anonymous role
 has nothing until the app grants it something. Only Keg's own part files
-and yours (`keg part add`) say it; an agent adds none.
+and yours (`keg workspace catalog add`) say it; an agent adds none.
 
 Who may do what:
 
@@ -1115,10 +1397,10 @@ So OpenAI's and Anthropic's SDKs, and the agent frameworks on them, ask
 the model with nothing set by hand. A variable a command is given by its
 caller is its own and wins. The door answers Chat Completions, Responses,
 Messages and `GET /v1/models`, streamed or whole, for the models offered to
-apps (`keg assistant model --apps`), exactly as an app's door does
+apps (`keg system assistant model --apps`), exactly as an app's door does
 (`docs/ASSISTANT.md`). What the workspace asks is spent as
-`workspace:NAME`, held to its ceiling and to the node's; `keg assistant
-usage` shows it, and `keg assistant limits workspace:NAME` changes it.
+`workspace:NAME`, held to its ceiling and to the node's; `keg system assistant
+usage` shows it, and `keg system assistant limits workspace:NAME` changes it.
 
 **What it reaches.** Its wall allows one address and port of the node's
 besides the internet: the door, on the walled bridge's gateway. Nothing
@@ -1163,11 +1445,19 @@ the fourth is refused, saying so. `otel` takes none of it, and none of the
 workspace's eight slots: it may be added beside any eight.
 
 ```
-keg part ls                       # what can be added
+keg workspace catalog ls          # what can be added
 keg workspace part site add valkey
 keg workspace part site ls        # what it has, and the variables each gives
 keg workspace part site rm valkey # removes it and the data it kept
 ```
+
+**What `keg.yaml` needs, in one call.** `keg workspace part site add --needs` (at the
+door `part_add` with `needs: true`) reads the `keg.yaml` of the workspace's
+last commit and adds each part its `needs:` and `uses:` ask for, all or
+none, as a stack is. What the workspace has already is kept. `--repo FOLDER`
+says where the repository is, if not at the top. For an app with
+`uses: [data]` it gives a plain Postgres: the schema `keg` that a release has
+is not in it, and the answer says so. Keg never adds a part by itself.
 
 At the connector door the same is `parts`, `part_add` and `part_remove`.
 Every command started in the workspace from then on (`run`, `run_start`,
@@ -1471,7 +1761,7 @@ hour is the node's clock, never the sender's. Every 5 minutes, each hour
 gone by is compacted into zstd Parquet (at most 24 hours of a tenant a
 pass, the oldest first, each on its own, so one that fails holds up none
 of the others; one DuckDB refuses three times running is set aside as
-`<hour>.ndjson.bad`, read by no query, counted in `keg shared ls`), and
+`<hour>.ndjson.bad`, read by no query, counted in `keg system shared ls`), and
 each hour past 7 days is deleted, set aside or not; both pick up where
 they were after a crash.
 
@@ -1484,7 +1774,7 @@ and 16 MiB once gzip is undone (every member of it); sent with
 `Content-Length` (as SDKs do), never in chunks. 4 writes at once and 120
 a minute (an exporter's batch is one). What it sent is kept 7 days at
 most. The node's telemetry together keeps at most `KEG_TELEMETRY_MAX_MB`
-(1024 when not set), and within the node's one total for data (`keg data
+(1024 when not set), and within the node's one total for data (`keg service data
 pool`): no more than what the services' folders and backups leave, `T -
 P - max(B, U + held room)` in the terms of "The space for data", and its
 tenants' floors are taken out of that total before anything else; it
@@ -1492,7 +1782,7 @@ leaves the disk 2 GiB or 5% free, whichever is more. **Telemetry gives
 way first: when the folders or backups grow and the total is short, its
 most comes down (never below its tenants' floors) and the tenant keeping
 most past its floor gives up its own oldest hours, so a database's
-backup before a migration never waits on telemetry.** `keg data ls`
+backup before a migration never waits on telemetry.** `keg service data ls`
 shows what it keeps and its most beside the rest. **A tenant's telemetry competes only with its own: when the total
 is reached, the tenant writing gives up its own oldest hours for its new
 ones, and is refused (507, "full") when it has none left, never deleting
@@ -1555,18 +1845,18 @@ zone, 128 MiB a day. An agent reads it back with `service_telemetry`
 fenced as data by lines with a mark made for that answer alone, and at
 most 256 KiB of them (the answer says when it was cut, and how to ask for
 less). A service removed from its environment keeps what it sent for the
-node's person (`keg shared ls` names it `ENV/SERVICE (removed)`) until
+node's person (`keg system shared ls` names it `ENV/SERVICE (removed)`) until
 its days pass; a service made later with its name has a slice of its own
 and reads nothing of it. The node's
 person reads everything, every workspace's and every release's, each row
 named by `zone` and `tenant`:
 
 ```sh
-keg shared ls                          # each zone, each tenant, what it sent today and keeps
-keg telemetry traces                   # every tenant's last spans
-keg telemetry logs production/shop -n 50
-keg telemetry metrics site             # one tenant's last data points
-keg telemetry sql "SELECT tenant, count(*) FROM spans WHERE status = 'error' GROUP BY ALL"
+keg system shared ls                 # each zone, each tenant, what it sent today and keeps
+keg service telemetry traces         # every tenant's last spans
+keg service telemetry logs production/shop -n 50
+keg service telemetry metrics site   # one tenant's last data points
+keg service telemetry sql "SELECT tenant, count(*) FROM spans WHERE status = 'error' GROUP BY ALL"
 ```
 
 **REST.** `rest` is PostgREST 16.7 (MIT; its official image, a static
@@ -1768,8 +2058,8 @@ and only a part of provider `container`: one of provider `node` is
 provided by the node itself, and only Keg's own is one:
 
 ```
-keg part add keg.part.toml
-keg part rm NAME                  # workspaces that have it keep it
+keg workspace catalog add keg.part.toml
+keg workspace catalog rm NAME   # workspaces that have it keep it
 ```
 
 A part file:
@@ -1846,7 +2136,8 @@ A **stack** is a named list of parts of the catalog, added to a workspace
 and removed from it in one call, so that "a web backend" is one step.
 Eight are built in (`parts/stacks/*.toml` in Keg's repository): three
 lightweight defaults, SQLite first, and five recipes with Postgres, for
-when an app needs it (`parts` and `keg part ls` list the recipes apart):
+when an app needs it (`parts` and `keg workspace catalog ls` list the recipes
+apart):
 
 | Stack | Its parts, in order | Their data | Their memory |
 |---|---|---|---|
@@ -1873,14 +2164,14 @@ site's parts would take 768 MB, more than its folder's 512 MB, …`).
 **A workspace that added `web` before it was SQLite first** (when it was
 `postgres`, `valkey` and `s3`) keeps what it has: removing the stack
 `web` now removes the parts `web` names today that the workspace has
-(`s3`), and leaves `postgres` and `valkey`, which go with `keg part rm`
-or as the recipe `web-postgres`. `agent` names no part for
+(`s3`), and leaves `postgres` and `valkey`, which go with `keg workspace catalog
+rm` or as the recipe `web-postgres`. `agent` names no part for
 the model: a workspace given the model already has `OPENAI_BASE_URL`,
 `ANTHROPIC_BASE_URL` and their keys in every run (see [Giving a
 workspace the model](#giving-a-workspace-the-model)).
 
 ```
-keg part ls                         # the parts, then the stacks, each with its parts
+keg workspace catalog ls            # the parts, then the stacks, each with its parts
 keg workspace part site add agent   # each of its parts, ready, in one call
 keg workspace part site rm agent    # each of its parts the workspace has, data and all
 ```
@@ -1911,8 +2202,8 @@ setting of its own.
 from its file, kept in the node's database beside their parts:
 
 ```
-keg part add keg.stack.toml
-keg part rm NAME                    # workspaces that have its parts keep them
+keg workspace catalog add keg.stack.toml
+keg workspace catalog rm NAME   # workspaces that have its parts keep them
 ```
 
 ```toml
@@ -2048,15 +2339,15 @@ backward compatible for one release (expand, then contract). It is given
 to the user the release runs as (`run.user`, or the image's) and shut to
 every other (0700); a later release as another user is refused. Only a
 person removes it, with its backups, not while the service is deployed
-there: `keg data rm SERVICE --env ENV` (or one backup alone, `--backup
+there: `keg service data rm SERVICE --env ENV` (or one backup alone, `--backup
 NAME`). An environment with a folder is not removed.
 
 **One total, sized to what is stored.** Tenant data together never
-passes one total, the node's setting `keg data pool --size 4g` (256 MB to
+passes one total, the node's setting `keg service data pool --size 4g` (256 MB to
 1 TB; by default a quarter of the disk's free space, 1 to 16 GB, fixed the
 first time; it may be raised, and lowered to no less than what is given
 already; on Keg Cloud, the instance's first start sets it to a quarter
-of the instance's disk, 4 to 64 GB, see [KEG-CLOUD.md](KEG-CLOUD.md)). It is held by the kernel with no lag, in two journaled
+of the instance's disk, 4 to 64 GB). It is held by the kernel with no lag, in two journaled
 ext4 filesystems allocated on the node's disk as they grow: the pool
 (`keg-pool`), where the folders of environments where a person approves
 are; development's (`keg-pool-auto`), where the folders of environments
@@ -2080,16 +2371,37 @@ sum(others' held room) <= T - P`. A folder has no size of its own: any
 service may use the pool while it holds, so **one service can fill it
 for all**; past it, a write fails with ENOSPC (SQLite: `SQLITE_FULL`,
 "database or disk is full"), and succeeds again once space is freed.
-The folders' filesystems are looked at each second and grown (by half,
-at least 128 MB) where less than half of what is used, at least 32 MB,
-is free (an empty one is not grown ahead of use): an app that writes
-faster than that between two looks can meet ENOSPC before the total is
-reached, and finds room again a second later. ext4 is not shrunk while
+The folders' filesystems are glanced at 20 times a second while they are
+written to (10 times at rest) and grown (by half, at least 128 MB) where
+less than half of what is used, at least 32 MB, is free (an empty one is
+not grown ahead of use): an app that writes faster than that between two
+glances (hundreds of MB a second into a small pool) can meet ENOSPC
+before the total is reached, and finds room again about a tenth of a
+second later.
+
+**Files count as bytes do.** ext4 holds a fixed number of files at each
+size, and gets more only as it grows. The folders' filesystems are made
+with room for 16,384 in each 128 MB (one for each 8 KB, twice an
+ordinary Linux disk's; it takes 3% of the space), and are grown where
+less than half of the files in use, at least 8,192 (or half of what a
+small one holds), could still be made. One made by Keg 0.15.41 or
+earlier holds 4,096 in each 128 MB, and ext4 cannot change that: it is
+kept as it is, with nothing in it moved, and is grown for files sooner
+instead, so many small files take more of the total there (about 32 KB
+each). One that takes no more at its largest, in bytes or in files, is
+said to be full among the node's warnings (`keg ps`, `keg system ls`,
+the console, the Mac app) and as an event (`data.pool_full`), with the
+three services that hold most of it and what to do; a new folder is
+then refused in the same words, without the other services' names; an
+agent is shown the warning without them too. One that could not be grown
+because the node's disk was full is tried again each second, from the
+size its disk really is.
+ext4 is not shrunk while
 in use: space once given to either filesystem stays with it (still
 counted in the total) after the data in it is removed; there is no
 compacting command. So once one service has grown the pool to its most,
 a new service's folder is refused, saying so, until a person makes the
-total larger (`keg data pool --size`). **Development leaves production
+total larger (`keg service data pool --size`). **Development leaves production
 its reserve, and production is safe only while it fits in that
 reserve.** Development's filesystem (`A`) is counted in the total as
 the pool is (`P + A + U + sum(room) <= T`). It and its services'
@@ -2114,11 +2426,12 @@ itself and involving a person while it has durable folders (`keg env
 add` refuses, naming them: a person dumps and removes them first, then
 restores). Both filesystems' disks are
 allocated in full as they grow, so the total is real disk the node
-gives up. The guards: `keg data ls` shows the three, what the pool
-and development's may still grow to, the reserve, and what each service's folder (measured by a walk
+gives up. The guards: `keg service data ls` shows the three, what the pool
+and development's may still grow to, how many more files each has room
+for, the reserve, and what each service's folder (measured by a walk
 that follows no link, within limits, "at least" past them) and backups
 use of their allowance; an event (`data.pool_filling`) and a status line
-at 80% and at 95% of the total. The node keeps at most **16 durable
+at 80% and at 95% of the total, or of the files the pool can hold. The node keeps at most **16 durable
 folders** (a count, not a size), of which environments that apply
 releases by themselves hold at most 8, and each of them at most 4, so
 development never takes production's slots (one more is refused, naming
@@ -2132,7 +2445,9 @@ NAME` all come from that record; a file there with no record is removed
 as the node starts, and one copied in whose run ended before it was
 marked done is kept where it is the file recorded (its digest), and
 removed otherwise. A folder keeps its 7 newest daily backups, its 3
-newest before a migration, and its 2 newest before a restore, each kind
+newest before a migration, its 2 newest before a restore, and before a
+release that names no migration its 2 newest and the first of the last
+day, each kind
 to its own count, and a backup the same as the newest is not kept twice.
 To fit in its allowance, a backup takes away only that service's own
 older backups, oldest first of each kind, as far as needed, never its
@@ -2142,7 +2457,7 @@ where the total holds the new one beside them, they go only once it is
 kept, so a backup that fails takes nothing away. Where
 it cannot fit, nothing is taken away, the backup is refused, and a
 migration it was for does not run; the change set says what a person can
-free (`keg data rm SERVICE --env ENV --backup NAME`, or a larger total).
+free (`keg service data rm SERVICE --env ENV --backup NAME`, or a larger total).
 The tool writes one file into a fresh filesystem of its run's own (an
 ext4 made for the run, its disk a sparse file on the backups'
 filesystem, mounted with no devices, setuid programs or programs), so
@@ -2159,12 +2474,12 @@ cap, and copies it in, through the handle it checked, only where what
 the run's filesystem holds and the copy stay within what was held for
 the run; the run's filesystem is then unmounted and its disk removed,
 and one a run left (the node went down) is taken away as the node
-starts. One run at a time per folder. `keg data rm`
+starts. One run at a time per folder. `keg service data rm`
 moves the folder and its backups into graveyards of root's at once (its
-name and its slot are free again) and removes them after, at most a
-second of work each second, on the thread that keeps the pool roomy
-(never held up by a backup), following no link; what cannot be removed
-is counted and shown by `keg data ls` and tried again after a wait that
+name and its slot are free again) and removes them from the next second
+on, at most a second of work each second, on a thread of its own,
+following no link; what cannot be removed
+is counted and shown by `keg service data ls` and tried again after a wait that
 doubles, 2 s to 10 minutes; resumed when the node starts.
 
 **When a release waits.** It applies by itself where the environment
@@ -2172,23 +2487,24 @@ applies releases by itself (`auto`: development). Where the policy
 involves a person (`person`, `manual`: staging and production), SQLite
 adds a reason to wait only when the release runs a migration
 (`release.migrate`) against a folder that holds data; the change set says
-either "applies by itself: nothing is overwritten" or "waits for you: the
+either "applies by itself: nothing is overwritten" or "Why it waits: The
 migration X will run against data kept in ENV and cannot be undone by a
 rollback". Just before such a migration runs (anywhere), the node takes a
-backup and names it in the change set (`keg data restore SERVICE --env
+backup and names it in the change set (`keg service data restore SERVICE --env
 ENV --backup NAME`); none taken, the migration does not run there,
 and where releases apply by themselves it runs all the same, said in the
 change set and by a `data.backup_skipped` event. A Postgres database
 (`needs.db`) is backed up the same way: see "A released service's
-Postgres database: a backup before each migration". A migration runs at most
+Postgres database: a backup before each release". A release that names no
+migration is backed up too, by the easier rule there. A migration runs at most
 `release.migrate_timeout` seconds (15 minutes by default, an hour at
 most); where releases apply by themselves, at most five minutes, and its
 backup before waits at most a minute for the folder and runs at most two
-(a daily backup of the folder gives way to it), so development never
+(a daily backup of the folder gives way to it, until it is kept), so development never
 holds the node's one-change-set-at-a-time queue long; where a person
 approves, the limits are as set.
 
-**Backups, dumps, restores.** Daily, and before each migration and
+**Backups, dumps, restores.** Daily, and before each release and
 each restore. **A backup is of `app.db` and its log only**: other files
 in the folder are not backed up, and where there is no `app.db`, none is
 taken and the change set says so. It guards against a release's accident
@@ -2209,10 +2525,10 @@ makes a file), and checks that every file SQLite then holds open is that
 file or its log, so a name swapped meanwhile is refused; with SQLite's
 defensive settings, no trigger, view, trusted schema function or
 extension, and limits; it copies pages with SQLite's online backup.
-`keg data backup`, `keg data dump` (streamed into the node's store,
-which is outside the total: a dump is the node's blob, counted with its
+`keg service data backup`, `keg service data dump` (streamed into the node's
+store, which is outside the total: a dump is the node's blob, counted with its
 other blobs, never
-held whole in memory), and `keg data restore SERVICE --env ENV (FILE |
+held whole in memory), and `keg service data restore SERVICE --env ENV (FILE |
 --backup NAME)`: no release is applied meanwhile; the file is staged in
 a folder of root's no release sees and checked to be the one the node
 recorded (a backup's digest, or the dump's, the backup lent readable and
@@ -2231,7 +2547,8 @@ SQLite would replay (`-journal`, `-wal`, `-shm`, an earlier restore's
 names) or in its place (a folder, a link) is taken away, the file is
 written under a fresh name, given to the folder's user and renamed over
 `app.db`, and read back and compared with what was checked; and the
-service is started again;
+service is started again (as for Postgres, below: room is looked for before
+it is stopped, and one that does not start is tried again);
 `--kind sqlite|postgres` where a service has both. A dump this node did
 not make, or made of another service or environment, needs
 `--made-elsewhere`, and the refusal says which goes where. All a
@@ -2240,7 +2557,7 @@ network starts its services with folders from the images it has; one
 whose `parts` was turned off keeps its folders mounted for the services
 that have them (only a new folder needs `parts`).
 
-## A released service's Postgres database: a backup before each migration
+## A released service's Postgres database: a backup before each release
 
 Not experimental: it comes with `needs.db`, which is not. Just before each
 migration of a release (`release.migrate`) whose service has a database
@@ -2254,16 +2571,84 @@ change set says why; where releases apply by themselves (development) it
 runs all the same, said in the change set and by a `data.backup_skipped`
 event. SQLite's backup before a migration follows the same rule.
 
+**A release that names no migration** is backed up as well (new in
+0.15.45), its Postgres database and its durable folder's `app.db`, in every
+environment, a rollback too: an app may change its tables, or take rows
+away, as it starts, and Keg cannot know. The backup comes before anything of
+the new release runs, and before the old one is stopped or its port closed
+where that is to happen (`replace: stop-first`, a `run.port` added or taken
+away), so nothing is stopped longer for it; what the old
+release writes after is not in it. **It never holds the release back**:
+where it cannot be made, the release goes live and the change set and a
+`data.backup_skipped` event say why. It is not begun with for data over
+5 GB, and is given up after five minutes (2 GB and two minutes where
+releases apply by themselves), counted from the wait for another run on the
+same data to the file's being kept, both kinds of data together. **As long,
+every other change set waits, and the node starts no service by itself**: a
+service that is down, this one or another (one still tried again after the
+server started, say, or one that stops meanwhile), stays down until the
+backup is over, and a start of this service that is under way ends first.
+Measured in a Linux container on an M5 Max, it adds 0.2 seconds for an empty Postgres database and 47 seconds
+for one of 1 GB, half of which packs. The change set says before the yes
+which it will be: a backup is made, there is no room for one, or the data is
+too large, and then how old the last backup is.
+
+**It takes no room from any other backup.** What these hold is left out of
+all the room above: none is held for the next, and no new folder is refused
+for them. Any other backup that needs the filesystem's room takes them away,
+whichever service's they are, the oldest first and each service's first of
+the last day after all others (`data.pool_freed` names each); no other kind
+goes so. The one that is restored from stays meanwhile, and is counted. One
+of them takes away only its own service's older ones, and never the first of
+the last day: a release that did harm is often followed within minutes by
+the way back and by further tries, and none of these takes the copy from
+before it away. Where there is then no room, none is made and the change set
+says so.
+
+**It can take room from the folders.** The backups' filesystem never
+shrinks, so what it was grown by for these the pool can no longer have, also
+once they are gone. It is grown for them no further than other backups may
+need anyway, or else than half the total, and only so far that the folders
+can still become twice as large as they are. A service whose folder is to
+hold more than half the total, mostly in files other than `app.db`, may
+therefore find its disk full sooner than on 0.15.44: `keg data ls` says how
+far the pool may grow, and `keg data pool --size` makes the total larger.
+All those of environments that apply releases by themselves stay within a
+quarter of the total.
+
+**Going back to 0.15.44**: remove them first (`keg service data ls`, `keg
+service data rm SERVICE --env ENV --backup NAME`). It does not know the kind:
+it counts them in the allowance and never takes them away, so that once the
+database is much smaller than they are no backup before a migration fits, and
+the migration does not run where a person approves releases.
+
+Not backed up before a release, and said so at the yes: what a companion keeps (`needs.nats`, `needs.s3`,
+`needs.cache`), which would have to stop for it, and the data of an app with
+`uses: [data]`.
+
 **Kept and counted as SQLite's backups are.** In the node's backups,
 within the one total (the database itself is the shared server's, outside
-it): the same record, three before a migration and two before a restore
-(no daily one: a database's daily backup is not built), the same
+it): the same record, three before a migration, two before a restore and, for
+a service that asks for `copies:`, seven daily ones (below), the same
 allowance (three times the database, at least 16 MB, the database's size
 being `pg_database_size`), the same room rule (only its own older
 backups make room for a new one; never another service's). The first
 one on a node makes the space for data, as a SQLite folder's does.
-`keg data ls` lists them beside the folders, marked as a Postgres
-database's, with its size when last backed up; `keg data rm SERVICE --env ENV --backup NAME` takes one away.
+`keg service data ls` lists them beside the folders, marked as a Postgres
+database's, with its size when last backed up; `keg service data rm SERVICE --env ENV --backup NAME` takes one away.
+
+**Daily, for a service that asks for `copies:`**. Looked
+at each hour, the first time five minutes after the node starts, on a
+thread of its own. A release of the service, from the moment it is applied
+to its end, or a restore of its database, has a dump that runs stopped at
+once, in every environment: neither waits for it with the
+one-change-set-at-a-time queue in its hand, and a dump would keep a
+migration from its locks. None begins while any release is applied. One
+that gave way or was put off is looked at again in five minutes. Daily
+ones and those before a change never stand in each other's way: a daily
+one takes only older daily ones away, beyond the allowance if need be
+(never beyond the total), and the newest daily one is not counted against a
+backup before a change.
 
 **How it is taken.** `pg_dump`, of the pinned image the shared server
 runs, in a container of its own, connecting over the node's bridge as
@@ -2287,17 +2672,26 @@ dumped by that role whole: the backup fails, and so, outside
 development, does the migration (turn it off for the release, or take
 the risk in development).
 
-**A restore** is a person's: `keg data restore SERVICE --env ENV
---backup NAME`, done as a SQLite folder's is, and **the service is
-stopped for it**. No release is applied meanwhile. The service's
+**A restore** is a person's: `keg service data restore SERVICE --env ENV
+(FILE | --backup NAME)`, done as a SQLite folder's is, and **the service
+is stopped for it**, whether a backup or a file takes the database's
+place (`keg service data copy` too). No release is applied meanwhile, and a start
+of the service that is under way ends first. The service's
 running release is stopped and seen to have ended; the role's sessions
 on its database are held to one at a time, the restore's own (undone
 after, and as the node starts for a restore it went down in); every
 other session on the database is ended by the server's superuser, all
 at once, then up to ten seconds waited for them to go ("something is
 still connected" otherwise), so no lock or open transaction is waited
-on; what is there is backed up (none taken,
-nothing is restored). The backup is copied, streamed and checked against
+on; what is there is backed up. Where that cannot be done, nothing is
+restored; only a file or a copy goes on without it where releases apply
+by themselves (development), and says so, with a
+`data.backup_skipped` event. **Room is looked for before anything is
+stopped**: Keg starts nothing with less than a twentieth of the disk free
+(from 64 MB to 2 GB), so a service stopped there would stay down. The new
+data is counted at twice the length of its file (the file, and as much in
+the database), and may take more. The answer names the backup and says how
+many tables there were and are. The backup is copied, streamed and checked against
 its digest, into the shared server's folder as a file of the server's
 user's alone (0600; never through kegd's memory); in its container
 `pg_restore` makes it SQL and hands it straight to `psql`, as the
@@ -2306,7 +2700,8 @@ the role owns (`public` made again; never another role's, never the
 system's): every backslash command is refused by a key of the node's
 that the backup cannot know, and where anything fails nothing changes.
 It is held to its time, a minute and a second for each 8 MB of the
-database or the backup, whichever is longer, and 15 seconds more: then
+database, of a file of SQL, or of ten times a compressed copy, whichever
+is longest, and 15 seconds more: then
 its `psql` is killed, and the server, seeing its client gone (checked
 each second), ends what it was running and rolls the transaction back.
 (The node's own statements also have a `statement_timeout` and a 30
@@ -2326,12 +2721,30 @@ statement and 10 a lock. Where that cannot be done the person is told
 plainly (the role may keep a password or settings the restored data
 set), `keg system ls` says so, and it is tried again as the node starts
 and at the next restore. A restore the node went down in is marked
-before it begins: the role is set again as the node starts, and the
-service started again with the others; the staged file is
+before it begins. As the node starts, what the restore left running is
+ended, the role is set again, and the service is started again with the
+others; `keg ps` and `keg system ls` say whether the database holds what
+was there or what was put back, and which backup has what was there,
+until the next restore or for a week. The staged file is
 removed (one a restore cut short left is taken away as the node starts
 and before the next restore); and the service is started again, whatever
-became of the restore. A node that went down meanwhile starts its
+became of the restore. So is one that had not come up after a restart and
+was being tried again: its data may be why. Where it does not start, such
+as on a disk that filled up meanwhile, the person is told, and it is tried
+again as after a restart, at least every five minutes. A node that went down meanwhile starts its
 deployed services as it starts.
+
+**A file** (`keg service data restore SERVICE --env ENV FILE`, with
+`--made-elsewhere` where this node did not make it) is `pg_dump`'s
+custom format, its plain SQL, or SQL written by hand, whose tables go to
+the schema `public` where it names none. It is looked at before anything
+is stopped: a custom file is read to its end by `pg_restore`; a file that
+begins as `pg_dump`'s SQL must have `pg_dump`'s last line; one with no
+statement, or with zeros in it, is refused. SQL written by hand has no end
+to look for: `SELECT 1;` empties a database, and the backup is the way
+back. Whether a restore was kept is looked at, not assumed: a file that
+ends the node's transaction itself (`COMMIT;`) and then fails is said to
+be partly in, with the backup's name.
 
 **The password of the dump.** `pg_dump` reads the role's password from a
 file in its run's own filesystem, its user's alone (0600), never from
@@ -2387,17 +2800,17 @@ log.
 **Data.** Each companion keeps its data in a durable folder of the
 node's one pool, named `SERVICE.NEED` (for example `shop.nats`), owned
 by the part's user. It counts in the one total like a service's folder,
-and is listed by `keg data ls`. It starts empty: data never travels
+and is listed by `keg service data ls`. It starts empty: data never travels
 from the workspace.
 
 **Backups and restores.** The node backs a companion's folder up as it
-does a SQLite folder: daily, when a person asks (`keg data backup
+does a SQLite folder: daily, when a person asks (`keg service data backup
 SERVICE.NEED --env ENV`), just before its image changes with an upgrade
 of Keg, just before it stops because a release no longer asks for it or
 the service is removed, and just before a restore. Its backups are kept
 to the same counts (seven daily, three before a change, two before a
 restore), may hold the same three times its size (at least 16 MB), take
-away only its own older ones, and are listed by `keg data ls`, all in
+away only its own older ones, and are listed by `keg service data ls`, all in
 the node's one total.
 
 - *Consistent by stopping it.* A backup is taken with the companion
@@ -2424,7 +2837,7 @@ the node's one total.
   refuses the backup). The `user.` attributes of each folder and file
   (where the S3 gateway keeps an object's details) are kept with it, at
   most 32 of 64 KB each, and 16 MB in all.
-- *A restore* is a person's: `keg data restore SERVICE.NEED --env ENV
+- *A restore* is a person's: `keg service data restore SERVICE.NEED --env ENV
   --backup NAME`, with the same confirmation as SQLite's, refused for an
   agent and at the door. It is from one of the folder's own backups
   only: a dump to take away is not built for a companion. The tool
@@ -2445,11 +2858,11 @@ the node's one total.
 **When it goes.** A release that no longer asks for one stops it once
 the new release serves. The service removed stops all of its own. Either
 way the folder stays until a person removes it with
-`keg data rm SERVICE.NEED --env ENV`, which is refused while the
+`keg service data rm SERVICE.NEED --env ENV`, which is refused while the
 companion runs. An agent cannot remove one.
 
-**What a change set says.** One line for each: `new beside it: …` or
-`keeps beside it: …`, and `no longer runs … beside it` with the command
+**What a change set says.** One line for each: `… of its own comes with it` or
+`It keeps its …`, and `It loses its …` with the command
 that removes its data. Nothing here makes a release wait: nothing kept is
 overwritten, and the data of a companion no longer asked for is kept.
 A release waits for a person exactly as it would without them.
@@ -2502,7 +2915,7 @@ workspace has `nats`, `s3` or `valkey`, and says which lines to add.
   starts them again with the old port: not a restart policy, a start by
   hand or the node starting. It records the event
   `companion.relay_lost`, and does not start them again until a new
-  release (`keg up` or `keg rollback`) gives the relay a new port.
+  release (`keg up` or `keg service rollback`) gives the relay a new port.
 - Each companion holds a durable folder, so it counts towards the
   node's durable folders: 16 in all, of which 8 in environments that
   apply by themselves and 4 in each of those.

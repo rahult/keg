@@ -58,7 +58,7 @@ keg run --name web -p 8080:80 nginx:1.27     # then open http://web.keg.localhos
 keg logs -f web
 keg compose up                               # the compose.yaml in this folder
 keg docker use                               # point docker and docker compose at Keg
-keg machine create dev && keg machine shell dev   # a Linux system to work in, kept until removed
+keg workspace machine create dev && keg workspace machine shell dev # a Linux system to work in, kept until removed
 ```
 
 Anything with a port opens by name: `web.keg.localhost` for a container called `web`. On a Mac the Linux machine starts when a command needs it and sleeps when nothing is running.
@@ -75,13 +75,13 @@ A guide in ten steps goes through both: five in Containers (run a container, ope
 ## Deploy, and approve
 
 ```sh
-keg example hello-keg && cd hello-keg        # a small web service with its keg.yaml, in a new git repository
+keg service example hello-keg && cd hello-keg # a small web service with its keg.yaml, in a new git repository
 keg up                                       # build, release, deploy to `local`
 keg env add staging --policy manual          # an environment that waits for a person
 keg up --env staging                         # a change set for staging, waiting for you
 keg needs                                    # what waits for you
 keg approve 1 --env staging                  # or Approve in the app or the console
-keg rollback hello-keg --env staging         # the release before, if you need it
+keg service rollback hello-keg --env staging # the release before, if you need it
 ```
 
 A release is built once and moved between environments as the same image, never rebuilt. A change set shows what would change and the checks it passed. Environments on other nodes (a Linux server you run) are added with `keg node add` and `keg env add NAME --node NODE`.
@@ -95,9 +95,9 @@ keg work new --title "Add a version route" --brief "GET /version answers the rel
 keg work ls
 keg work show 1                              # the brief, the stages, and the evidence each kept
 keg needs                                    # what waits for you
-keg gate approve 1                           # merged, and deployed if it is a service
+keg work gate approve 1                      # merged, and deployed if it is a service
 keg work send-back 1 --note "..."            # built again, with what is to be changed
-keg gate reject 1                            # stopped, and nothing merged
+keg work gate reject 1                       # stopped, and nothing merged
 ```
 
 In the app and the console, a piece of work shows its evidence and its diff, with Approve, Send back and Reject at the gate. An agent sees none of this and cannot answer a gate.
@@ -109,18 +109,18 @@ For a coding agent of your own (Claude Code, Codex, Pi), `keg agents` prints how
 Every change the node makes (work, stages, gates, evidence, change sets, services, apps, containers) is written as an event in the same transaction as the change.
 
 ```sh
-keg events                                   # what happened, newest last
-keg events --follow --type work.changed
-keg events failed                            # deliveries to Keg's services that failed for good
-keg events retry DELIVERY                    # one of those, tried again
-keg events timers
+keg system events                            # what happened, newest last
+keg system events --follow --type work.changed
+keg system events failed                     # deliveries to Keg's services that failed for good
+keg system events retry DELIVERY             # one of those, tried again
+keg system events timers
 ```
 
 The app and the console have an Events page, and refresh when something happens.
 
 ## Apps
 
-A `keg.yaml` with `app:` and `uses: [data, identity, events, jobs, realtime]` gives an app a database of its own in each environment: sign-in, sessions, organizations and members; events and jobs, delivered at least once; and a realtime gateway that sends each subscriber what its user may read. `keg app new NAME` makes one to start from, `keg dev` runs it, and `keg app ls`, `show`, `stop` and `org` look after them.
+A `keg.yaml` with `app:` and `uses: [data, identity, events, jobs, realtime]` gives an app a database of its own in each environment: sign-in, sessions, organizations and members; events and jobs, delivered at least once; and a realtime gateway that sends each subscriber what its user may read. `keg app new NAME` makes one to start from, `keg service dev` runs it, and `keg app ls`, `show`, `stop` and `org` look after them.
 
 ## Keg services
 
@@ -149,7 +149,7 @@ Building a service from its folder on the node is **off** until a person turns i
 Keg can run one node of Kubernetes (k3s) beside your containers:
 
 ```sh
-keg k8s start
+keg system k8s start
 export KUBECONFIG=~/.keg/k8s/kubeconfig.yaml
 kubectl create namespace keg-guide
 kubectl -n keg-guide create deployment web --image=nginx:1.27-alpine --port=80
@@ -157,9 +157,9 @@ kubectl -n keg-guide expose deployment web --port=80
 kubectl -n keg-guide port-forward service/web 8080:80
 ```
 
-Open <http://localhost:8080>. `keg k8s start` prints what to do next, and
-`keg k8s info` prints how to connect at any time. With no kubectl on your
-computer, `keg k8s kubectl ...` runs it in the cluster (all but
+Open <http://localhost:8080>. `keg system k8s start` prints what to do next, and
+`keg system k8s info` prints how to connect at any time. With no kubectl on your
+computer, `keg system k8s kubectl ...` runs it in the cluster (all but
 `port-forward`). An image you built with `keg build` goes into the cluster
-with `keg k8s load IMAGE`. `keg k8s stop` keeps everything in it;
-`keg k8s delete` removes it. [KUBERNETES.md](KUBERNETES.md) has the rest.
+with `keg system k8s load IMAGE`. `keg system k8s stop` keeps everything in it;
+`keg system k8s delete` removes it. [KUBERNETES.md](KUBERNETES.md) has the rest.

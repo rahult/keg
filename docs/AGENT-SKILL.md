@@ -11,7 +11,9 @@ skills/keg/
   references/machines.md        a machine for a project folder, commands and servers in it
   references/running.md         backing services, Compose, containers, names and ports
   references/apps.md            an app on Keg's capabilities, and its pitfalls
+  references/agents.md          an agent in an app: threads, model calls, tools
   references/release.md         keg up, environments, change sets, pieces of work, gates
+  references/keg-yaml.md        every word of keg.yaml, its form and its default
   references/troubleshooting.md what an error means, and what to do
 ```
 
@@ -22,21 +24,21 @@ that runs), in the Keg app at `Keg.app/Contents/Resources/skills/keg`, and
 at `skills/keg` in Keg's repository.
 
 ```sh
-keg skill
-keg skill install
-keg skill install --dir .claude/skills/keg
-keg skill install --dir ~/.agents/skills/keg
+keg agents skill
+keg agents skill install
+keg agents skill install --dir .claude/skills/keg
+keg agents skill install --dir ~/.agents/skills/keg
 ```
 
-`keg skill` says what it holds and where it is installed. `keg skill
-install` writes its six files to `~/.claude/skills/keg`, or the folder
+`keg agents skill` says what it holds and where it is installed. `keg agents
+skill install` writes its files to `~/.claude/skills/keg`, or the folder
 given with `--dir`, replacing files of the same names and touching nothing
 else. Run it again after an update to bring the copy up to date. Install
 it yourself: the skill tells an agent not to.
 
-An agent without the folder can read it all the same: `keg skill show`
-prints `SKILL.md`, and `keg skill show apps` (or `machines`, `running`,
-`release`, `troubleshooting`) one of its references. `keg agents --skill`
+An agent without the folder can read it all the same: `keg agents skill show`
+prints `SKILL.md`, and `keg agents skill show apps` (or `machines`, `running`,
+`agents`, `release`, `keg-yaml`, `troubleshooting`) one of its references. `keg agents --skill`
 prints `SKILL.md` alone.
 
 ## With the MCP server
@@ -61,8 +63,8 @@ others). Over MCP the agent always has an agent's rights.
   machine for a project folder, commands run in it, toolchains installed
   there, kept between sessions.
 - Run what a project needs: Postgres, Redis and the like beside it
-  (`keg backing start`), a Compose file with a person's rights, a service
-  with a name under `keg.localhost`.
+  (`keg workspace backing start`), a Compose file with a person's rights, a
+  service with a name under `keg.localhost`.
 - Build an app on Keg's capabilities: `keg app new`, migrations, tenant
   tables and their rules, events, jobs, `@keg/app`, and a check with a
   database of its own that tries the app as each kind of user, against
@@ -78,7 +80,7 @@ others). Over MCP the agent always has an agent's rights.
 ## What it never does
 
 It never approves a change set or a gate, never installs or changes a Keg
-service, never reads a secret's value, never runs `keg trust` (except
+service, never reads a secret's value, never runs `keg system trust` (except
 `--print`), never touches containers, machines or volumes it did not make
 unless you name them, never deletes data you did not name, and never works
 round a refusal. Cleaning up the node's disk, and handing a work files
@@ -93,7 +95,7 @@ must parse, every command and flag it names must exist, every command of
 to the node, nothing that is a person's is shown for an agent to run, and
 its limits must agree with `keg agents`.
 
-`keg skill install` and `keg app new` write through the same code the
+`keg agents skill install` and `keg app new` write through the same code the
 node uses for a folder someone else may change (`crates/kegd/src/beneath.rs`):
 each file beneath a handle on the folder, one name at a time, no link
 followed.

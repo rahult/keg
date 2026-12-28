@@ -73,7 +73,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 <a href="self-host" aria-current="page">Self-hosting apps</a>
 <a href="kubernetes">Kubernetes</a>
 <h2>Building on Keg</h2>
-<a href="write-a-service">Write a service</a>
+<a href="keg-yaml">Every word of keg.yaml</a>
+<a href="write-a-service">Write an extension</a>
 <a href="protocol">The protocol</a>
 <h2>Releases</h2>
 <a href="experimental">Experimental features</a>
@@ -82,12 +83,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 </aside>
 <main>
 <h1 id="self-host">Self-host</h1>
-<p>Open source apps, run on your own node from a list. Experimental: turn it on with <code>keg settings experimental on self-host</code> (or Settings › Experimental), then open <strong>Self-host</strong> in the Mac app or the console (Containers mode), or use <code>keg selfhost</code>.</p>
-<pre class="sh"><code>keg selfhost ls                      # what can be installed, and what is
-keg selfhost install vaultwarden     # install it; again, to update it
-keg selfhost install affine --set DB_PASSWORD=…   # with a setting of your own
-keg selfhost rm vaultwarden          # remove it; its volumes stay
-keg selfhost rm vaultwarden --delete-data</code></pre>
+<p>Open source apps, run on your own node from a list. Open <strong>Self-host</strong> in the Mac app or in the console (under Containers), or use <code>keg system selfhost</code>.</p>
+<pre class="sh"><code>keg system selfhost ls                    # what can be installed, and what is
+keg system selfhost install vaultwarden   # install it; again, to update it
+keg system selfhost install affine --set DB_PASSWORD=…   # with a setting of your own
+keg system selfhost rm vaultwarden        # remove it; its volumes stay
+keg system selfhost rm vaultwarden --delete-data</code></pre>
 <p>An installed app is a Compose project named after its id, so it is on the Compose page too. It opens at <code>http://ID.keg.localhost</code> (with the port names answer on, where that is not 80). Its recipe and its settings are in <code>&lt;node's root&gt;/selfhost/ID/</code>: <code>compose.yaml</code> and <code>.env</code>, the second readable by the node alone, since it holds the app's secrets.</p>
 <p>Installed apps start again when the node does.</p>
 <p>What is not there yet: backing an app's data up, and reaching it from another device.</p>
@@ -147,10 +148,10 @@ volumes:
     { &quot;id&quot;: &quot;notes&quot;, &quot;recipe&quot;: &quot;notes.yaml&quot;, &quot;sha256&quot;: &quot;…&quot; }
   ]
 }</code></pre>
-<p><code>recipe</code> is a path beside the index (letters, digits, <code>-</code>, <code>_</code>, <code>.</code> and <code>/</code>): a registry never sends a node to another server. <code>sha256</code>, if given, is checked. At most 200 apps. A recipe that breaks a rule is left out and said (<code>keg selfhost registry ls</code>), and the rest are listed.</p>
-<pre class="sh"><code>keg selfhost registry add https://example.com/apps/index.json   # or to read it again
-keg selfhost registry ls
-keg selfhost registry rm https://example.com/apps/index.json</code></pre>
+<p><code>recipe</code> is a path beside the index (letters, digits, <code>-</code>, <code>_</code>, <code>.</code> and <code>/</code>): a registry never sends a node to another server. <code>sha256</code>, if given, is checked. At most 200 apps. A recipe that breaks a rule is left out and said (<code>keg system selfhost registry ls</code>), and the rest are listed.</p>
+<pre class="sh"><code>keg system selfhost registry add https://example.com/apps/index.json   # or to read it again
+keg system selfhost registry ls
+keg system selfhost registry rm https://example.com/apps/index.json</code></pre>
 <p>To publish one, keep the recipes in a folder, each file named for its id, and make the index from them:</p>
 <pre class="sh"><code>Scripts/selfhost-registry.py out/ --name &quot;Example&#39;s apps&quot; --recipes my-recipes/</code></pre>
 <p>Put <code>out/</code> on any https server. Without <code>--recipes</code> it is made from Keg's own, so the list Keg comes with can also be published and added to between releases.</p>

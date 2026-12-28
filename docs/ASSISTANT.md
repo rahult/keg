@@ -6,16 +6,16 @@ It is in the console (the command box, and the Command page,
 `#/command`) and in the Mac app (Command, and Needs you).
 
 It is off until a person sets it up. Nothing of it runs on a node where
-`keg assistant setup` was never run.
+`keg system assistant setup` was never run.
 
 ## Setting it up
 
 ```sh
-keg assistant setup --env-file ~/secrets/.env   # reads OPENAI_API_KEY (and ANTHROPIC_API_KEY) and nothing else
-keg assistant setup                             # or: asks for each key here, unseen
-keg assistant keys                              # which keys the vault holds for the gateway, never their values
-keg assistant model                             # the models offered, their prices, and the one asked by default
-keg assistant model <name>                      # sets it
+keg system assistant setup --env-file ~/secrets/.env   # reads OPENAI_API_KEY (and ANTHROPIC_API_KEY) and nothing else
+keg system assistant setup                             # or: asks for each key here, unseen
+keg system assistant keys                              # which keys the vault holds for the gateway, never their values
+keg system assistant model                             # the models offered, their prices, and the one asked by default
+keg system assistant model <name>                      # sets it
 ```
 
 Setup is a person's, on their own terminal, and it is the one way any
@@ -31,7 +31,7 @@ never read again and may be deleted. No part of Keg reads a project's
 app's `model` binding. Each reaches models through the gateway, holds no
 key, and on a node with no key says the one command above.
 
-`keg assistant keys` is a view of those entries: which is set, the
+`keg system assistant keys` is a view of those entries: which is set, the
 provider it serves, and when the gateway last used it. `keg vault ls`
 lists them too. A key is replaced by running setup again (or `keg vault
 set keg/model/openai`) and removed with `keg vault rm keg/model/openai`.
@@ -57,16 +57,16 @@ Ollama's OpenAI-compatible endpoint speak; also named `openai-chat`),
 said it read from its cache is counted at the model's cached price.
 
 ```sh
-keg assistant setup                                  # asks: OpenAI, or another provider, its model and price, then tests it
-keg assistant provider add NAME --url URL [--kind openai-compatible|openai|anthropic] [--key-from-env VAR | --key-from-env-file PATH | --no-key]
-keg assistant provider ls                            # each, its key set or not, what it was allowed
-keg assistant provider default NAME                  # its first model is the one asked when a call names none
-keg assistant provider test NAME [--model M]         # one small call, as you, said plainly
-keg assistant provider rm NAME                       # its models, its key and what it was allowed go with it
-keg assistant model add PROVIDER/MODEL --input-usd-per-mtok 0.15 --output-usd-per-mtok 0.60
-keg assistant model add ollama/llama3.2 --free       # a model of your own: it costs nothing
-keg assistant model ls | rm PROVIDER/MODEL
-keg assistant model PROVIDER/MODEL                   # the default; --works for pieces of work
+keg system assistant setup                              # asks: OpenAI, or another provider, its model and price, then tests it
+keg system assistant provider add NAME --url URL [--kind openai-compatible|openai|anthropic] [--key-from-env VAR | --key-from-env-file PATH | --no-key]
+keg system assistant provider ls                        # each, its key set or not, what it was allowed
+keg system assistant provider default NAME              # its first model is the one asked when a call names none
+keg system assistant provider test NAME [--model M]     # one small call, as you, said plainly
+keg system assistant provider rm NAME                   # its models, its key and what it was allowed go with it
+keg system assistant model add PROVIDER/MODEL --input-usd-per-mtok 0.15 --output-usd-per-mtok 0.60
+keg system assistant model add ollama/llama3.2 --free   # a model of your own: it costs nothing
+keg system assistant model ls | rm PROVIDER/MODEL
+keg system assistant model PROVIDER/MODEL               # the default; --works for pieces of work
 ```
 
 - **The key** is typed unseen when `provider add` asks, read from a
@@ -81,9 +81,9 @@ keg assistant model PROVIDER/MODEL                   # the default; --works for 
 - **A price, or `--free`.** What a call may cost is held before it is sent,
   as an upper bound; a model with no price would hold nothing and count
   nothing, so it is refused unless it is said free. A free model's calls
-  still count toward calls a minute and show in `keg assistant usage`, at
+  still count toward calls a minute and show in `keg system assistant usage`, at
   $0. `--max-output N` holds every call of it to N tokens out; `--context
-  N` is kept and shown. `keg assistant usage` says what each model cost,
+  N` is kept and shown. `keg system assistant usage` says what each model cost,
   its provider in its name.
 - **Where the gateway may reach.** `https` to a public address. `http`
   only with `--allow-plain-http`, which says the key and what is asked
@@ -122,10 +122,10 @@ address needs them.
 ### OpenRouter
 
 ```sh
-keg assistant provider add openrouter --url https://openrouter.ai/api/v1 --header HTTP-Referer=https://example.com --header X-Title=Keg
-keg assistant model add openrouter/meta-llama/llama-4-scout --input-usd-per-mtok 0.15 --output-usd-per-mtok 0.60
-keg assistant model openrouter/meta-llama/llama-4-scout
-keg assistant provider test openrouter
+keg system assistant provider add openrouter --url https://openrouter.ai/api/v1 --header HTTP-Referer=https://example.com --header X-Title=Keg
+keg system assistant model add openrouter/meta-llama/llama-4-scout --input-usd-per-mtok 0.15 --output-usd-per-mtok 0.60
+keg system assistant model openrouter/meta-llama/llama-4-scout
+keg system assistant provider test openrouter
 ```
 
 Use the model's price as OpenRouter's page gives it, or more.
@@ -133,8 +133,8 @@ Use the model's price as OpenRouter's page gives it, or more.
 ### Anthropic
 
 ```sh
-keg assistant provider add anthropic --kind anthropic --url https://api.anthropic.com/v1
-keg assistant model add anthropic/MODEL --input-usd-per-mtok N --output-usd-per-mtok N
+keg system assistant provider add anthropic --kind anthropic --url https://api.anthropic.com/v1
+keg system assistant model add anthropic/MODEL --input-usd-per-mtok N --output-usd-per-mtok N
 ```
 
 The key typed is the vault's `keg/model/anthropic`, the same entry setup
@@ -147,8 +147,8 @@ Azure's v1 API takes the deployment's name as the model, and its key in
 the `api-key` header:
 
 ```sh
-keg assistant provider add azure --url https://RESOURCE.openai.azure.com/openai/v1 --key-header api-key
-keg assistant model add azure/DEPLOYMENT --input-usd-per-mtok 2.50 --output-usd-per-mtok 10
+keg system assistant provider add azure --url https://RESOURCE.openai.azure.com/openai/v1 --key-header api-key
+keg system assistant model add azure/DEPLOYMENT --input-usd-per-mtok 2.50 --output-usd-per-mtok 10
 ```
 
 An address with `?api-version=` is not taken: use the v1 address.
@@ -164,10 +164,10 @@ networks the Mac is on can then reach it too:
 
 ```sh
 OLLAMA_HOST=0.0.0.0:11434 ollama serve
-keg assistant provider add ollama --url http://mac.keg.internal:11434/v1 --no-key --allow-private
-keg assistant model add ollama/llama3.2 --free
-keg assistant model ollama/llama3.2
-keg assistant provider test ollama
+keg system assistant provider add ollama --url http://mac.keg.internal:11434/v1 --no-key --allow-private
+keg system assistant model add ollama/llama3.2 --free
+keg system assistant model ollama/llama3.2
+keg system assistant provider test ollama
 ```
 
 If the Mac's address for its VMs changes, add the provider again.
@@ -179,8 +179,8 @@ network, or the server itself by its loopback (the gateway is part of the
 node, so on a Linux server `127.0.0.1` is that server):
 
 ```sh
-keg assistant provider add ollama --url http://127.0.0.1:11434/v1 --kind openai-compatible --no-key --allow-private
-keg assistant model add ollama/llama3.2 --free
+keg system assistant provider add ollama --url http://127.0.0.1:11434/v1 --kind openai-compatible --no-key --allow-private
+keg system assistant model add ollama/llama3.2 --free
 ```
 
 ## The gateway is part of the node
@@ -191,7 +191,7 @@ the vault for that one call, reaches the provider at the one address a
 person gave it, and settles what the provider counted. A node that ran an
 earlier Keg's `models` service stops and removes it at its first start,
 keeps its keys for the node, and says so once in its log, an event and
-`keg assistant model`. `keg system install models` says there is nothing
+`keg system assistant model`. `keg system install models` says there is nothing
 to install.
 
 ## Using a standard SDK, or an agent framework
@@ -222,7 +222,7 @@ answer = client.messages.create(model="claude-x", max_tokens=200, messages=[{"ro
 
 - A model is named by Keg's id (`openai/gpt-5.6-luna`) or by its
   provider's own name (`gpt-5.6-luna`); it must be one a person offers
-  to apps (`keg assistant model --apps`), or, at a work's door, the one
+  to apps (`keg system assistant model --apps`), or, at a work's door, the one
   set for works. Another is refused in the SDK's own error shape.
 - Streamed or whole, with tool calls both ways and output schemas
   (`response_format` / `text.format`); what was read from the cache is
@@ -250,9 +250,9 @@ work's machine) asks its model through the gateway too, and is given no
 key: the project needs no `.env`, and the runner reads none.
 
 ```sh
-keg assistant model --works openai/gpt-5.6-luna   # the model works ask (none set: the default)
-keg assistant model                              # marks the default and the one works ask
-keg assistant limits work:12 --usd-per-day 5     # one work's allowance; default:work for all
+keg system assistant model --works openai/gpt-5.6-luna   # the model works ask (none set: the default)
+keg system assistant model                            # marks the default and the one works ask
+keg system assistant limits work:12 --usd-per-day 5   # one work's allowance; default:work for all
 ```
 
 - **The door.** For each round the node opens a socket in the work's own
@@ -267,7 +267,7 @@ keg assistant limits work:12 --usd-per-day 5     # one work's allowance; default
   forgets it as the round ends, when the socket goes too. Another work's
   token, an earlier round's, or none is refused (`401`).
 - **The model.** A work asks the model a person set for works
-  (`keg assistant model --works`), or the node's default if none is set;
+  (`keg system assistant model --works`), or the node's default if none is set;
   the `model` a request names must be that one, and anything else is
   refused (`400 model_not_allowed`). The project's recipe's provider and
   model are not used then: a recipe is in the repository a work's agent
@@ -283,7 +283,7 @@ keg assistant limits work:12 --usd-per-day 5     # one work's allowance; default
   the work's daily ceiling ($2 by default) and the node's, at the price of
   the works' model, and settled at what the provider counted; a call cut
   off (the agent gone, the round over) is counted at what the gateway
-  reports within a minute, else at its worst. `keg assistant usage`
+  reports within a minute, else at its worst. `keg system assistant usage`
   shows it as `work:<N>`; the work's page and `keg work show` say, for
   each round, which model it reached this way and what the round spent.
 - **A ceiling reached** ends the call with an OpenAI-shaped
@@ -308,9 +308,7 @@ keg assistant limits work:12 --usd-per-day 5     # one work's allowance; default
   the token hidden.
 - **Installed, and stopped or without its key.** A round never reads a
   `.env`: with the provider's key not set it fails with "… the key for openai is not set …
-  `keg assistant setup --env-file <path to a .env>`", and with the gateway
-  not running with "Keg's model gateway is set up and not running … `keg
-  system start models`".
+  `keg assistant setup --env-file <path to a .env>`".
 - **No gateway.** On a node with no model key at all the round is
   refused before anything runs: "This node has no model key … `keg
   assistant setup --env-file <path to a .env>`; the project's own .env is
@@ -337,11 +335,11 @@ provider counted. By default a day (UTC) allows:
 | the node, in all | $20 |
 
 ```sh
-keg assistant limits                                   # every limit
-keg assistant limits default:assistant --usd-per-day 10
-keg assistant limits node --usd-per-day 50 --per-minute 30 --tokens-per-day 2000000
-keg assistant limits service:assistant --resume        # after a call cost more than was held
-keg assistant usage [--day YYYY-MM-DD] [--json]       # what each caller spent and has held
+keg system assistant limits                              # every limit
+keg system assistant limits default:assistant --usd-per-day 10
+keg system assistant limits node --usd-per-day 50 --per-minute 30 --tokens-per-day 2000000
+keg system assistant limits service:assistant --resume   # after a call cost more than was held
+keg system assistant usage [--day YYYY-MM-DD] [--json]   # what each caller spent and has held
 ```
 
 ### Input the provider read from its cache
@@ -352,8 +350,8 @@ counted, and the input tokens the provider says it read from its cache
 are counted at the model's cached price, when it has one:
 
 ```sh
-keg assistant model                                               # each model and its prices
-keg assistant model openai/gpt-5.6-luna --cached-input-usd-per-mtok 0.02
+keg system assistant model   # each model and its prices
+keg system assistant model openai/gpt-5.6-luna --cached-input-usd-per-mtok 0.02
 ```
 
 A cached price is above nothing and at most the input price. A model
@@ -362,14 +360,14 @@ Keg ships with have OpenAI's published cached prices (standard tier,
 short context, 2026-11-25): gpt-5.6-luna $0.02, gpt-6-luna $0.01,
 gpt-5.6-terra $0.20, gpt-5.6-sol $0.40 a million tokens. A provider that
 says it read more from its cache than it was sent is believed for the
-input and no more. `keg assistant usage` says how many input tokens were
+input and no more. `keg system assistant usage` says how many input tokens were
 read from the cache.
 
 A node that kept its own table of models before cached prices were known
 (one upgraded from 0.13.0, where a person had set a model) has the
 shipped cached price for each model whose prices in and out are still
 the shipped ones. A model a person priced otherwise is left as it is, and
-`keg assistant model` says so under the list, with the command that sets
+`keg system assistant model` says so under the list, with the command that sets
 its cached price. A cached price a person set is never replaced; to be
 charged in full for cached input, set it to the input price.
 
@@ -383,18 +381,18 @@ by Keg's SQL in the app's database with a key the node put there for
 Keg's role alone, of which thread and organization it is for. The node
 checks it (403 if it is forged, stale, or contradicted by the call's own
 headers) and counts the call under that organization, always: `keg
-assistant usage` lists each organization under its app. An organization
+system assistant usage` lists each organization under its app. An organization
 the app only names, with no claim, is counted under none.
 
 ```sh
-keg assistant limits app:desk/local --per-organization-usd-per-day 1
+keg system assistant limits app:desk/local --per-organization-usd-per-day 1
 ```
 
 holds EACH organization of that app's environment to that much a day. A
 call past it is refused (429 `over_limit`) in words the app can show that
 organization's administrator, which name no command of the node's; the
-app's other organizations are answered. `keg assistant limits` lists the
-ceiling beside the app's own, and `keg assistant usage` shows each
+app's other organizations are answered. `keg system assistant limits` lists the
+ceiling beside the app's own, and `keg system assistant usage` shows each
 organization's spend against it.
 
 A call is held, before it is sent, for the most it may cost, and the hold
@@ -402,10 +400,10 @@ counts toward the ceiling. So a ceiling below what the least call is held
 for would refuse every organization: it is refused when set, saying the
 least that lets a call through. One above that and below what a call is
 held for when it does not say how much it may answer (4,000 tokens of
-output) is taken, and `keg assistant limits` says under it that such
+output) is taken, and `keg system assistant limits` says under it that such
 calls are refused.
 A call outside any thread (`keg.model()`) carries no claim and is for no
-organization: it is held to the app's ceiling alone, and `keg assistant
+organization: it is held to the app's ceiling alone, and `keg system assistant
 usage` shows such calls on a line of their own under the app whenever a
 ceiling for organizations is set. A call that names a thread and carries
 no claim is refused (403) while such a ceiling is set: the app's copy of
@@ -418,7 +416,7 @@ assistant.
 
 ## What it reads
 
-What a person reads, through 28 tools whose requests the node builds
+What a person reads, through 31 tools whose requests the node builds
 itself from the tool's arguments: containers (state, ports, how each is
 made, the last lines each printed), volumes, images, networks, machines,
 builds, events and deliveries, pieces of work with their evidence and
@@ -475,7 +473,7 @@ The rules:
   the person's invitation, and that node decides. The card says which.
 - The containers of services Keg runs (the console, the gateway, the
   assistant, and services installed from folders) are never proposed: a
-  person starts and stops those on the System page (`#/system`).
+  person starts and stops those in Settings, Add-ons (`#/system`).
 - If the node stops between a click and knowing how the change went, the
   change is never carried out again; when the node starts, the turn is
   told so and goes on.
@@ -489,7 +487,7 @@ this computer reaches; run a cleanup or change what is kept; share or
 expose anything; begin a piece of work or hand it files; confirm or
 decline a proposal, its own or any. None of these is a tool, even as a
 proposal; a test fails if one becomes one. An agent that works on the
-node (Claude Code, Codex) is refused `keg assistant` altogether.
+node (Claude Code, Codex) is refused `keg system assistant` altogether.
 
 ## Who can see it
 

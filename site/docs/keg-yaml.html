@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>keg.yaml, every word · Keg docs</title>
+<meta name="description" content="keg.yaml, every word: Keg's documentation.">
+<link rel="icon" href="https://runkeg.com/favicon.ico">
+<style>
+:root { color-scheme: light dark; --paper: #fcfcf9; --paper-2: #f3f2ea; --ink: #181818; --ink-2: #55534b; --ink-3: #8a8779; --line: #dcd9cd; --accent: #d64305; --code: #f3f2ea;
+  --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif; --mono: 'SF Mono', Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --paper: #121214; --paper-2: #1a1a1e; --ink: #ececf0; --ink-2: #b4b4bf; --ink-3: #85858f; --line: #2c2c33; --accent: #ff7a3d; --code: #1c1c21; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 18px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.top .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.top .brand span { color: var(--ink-3); font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.top nav a { color: var(--ink-2); text-decoration: none; }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; }
+.side { padding: 22px 16px 40px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; top: 49px; align-self: start; max-height: calc(100vh - 49px); overflow-y: auto; }
+.side h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; font-weight: 600; }
+.side h2:first-child { margin-top: 0; }
+.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.side a[aria-current] { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+main { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px 34px; min-width: 0; }
+main > * { max-width: 46rem; }
+main > pre, main > table, main > .table { max-width: 100%; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+h2 { font: 600 23px/1.25 var(--serif); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+h4 { font-size: 15px; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 3px 0; }
+code { font: 0.875em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; }
+blockquote { margin: 0 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.foot { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .side details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  main { padding: 22px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 28px; }
+}
+@media (min-width: 801px) { .side details > summary { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Keg <span>docs</span></a>
+  <nav><a href="https://runkeg.com/">runkeg.com</a><a href="https://cloud.runkeg.com/">Keg Cloud</a><a href="https://github.com/rahult/keg/releases/latest">Download</a></nav>
+</header>
+<div class="wrap">
+<aside class="side" aria-label="The guides">
+<details open><summary>Every word of keg.yaml</summary>
+<h2>Start</h2>
+<a href="./">Getting started</a>
+<a href="reference">Reference</a>
+<h2>Guides</h2>
+<a href="coding-agents">Coding agents</a>
+<a href="assistant">The assistant</a>
+<a href="workspaces">Workspaces</a>
+<a href="vault">The vault</a>
+<a href="self-host">Self-hosting apps</a>
+<a href="kubernetes">Kubernetes</a>
+<h2>Building on Keg</h2>
+<a href="keg-yaml" aria-current="page">Every word of keg.yaml</a>
+<a href="write-a-service">Write an extension</a>
+<a href="protocol">The protocol</a>
+<h2>Releases</h2>
+<a href="experimental">Experimental features</a>
+<a href="changelog">Changelog</a>
+</details>
+</aside>
+<main>
+<h1 id="kegyaml-every-word">keg.yaml, every word</h1>
+<p>The file at the top of a project that says how Keg builds, runs and releases it. <code>keg init</code> writes one. <code>keg up --plan</code> reads it and changes nothing. The smallest one:</p>
+<pre class="yaml"><code>service: web
+image: nginx:1.27</code></pre>
+<p>A usual one:</p>
+<pre class="yaml"><code>service: shop
+build: .
+run:
+  port: 8080
+  health: /healthz
+  env: { LOG_LEVEL: info }
+  memory: 512m
+release:
+  migrate: [node, migrate.js]
+needs:
+  db: true
+  secrets: [STRIPE_KEY]
+checks:
+  - { name: test, run: &quot;npm ci &amp;&amp; npm test&quot; }
+copies: daily</code></pre>
+<h2 id="the-words">The words</h2>
+<p><em>Since</em>: the first Keg that has the word; <em>earlier</em> is 0.15.41 or before. Switch: an experimental feature, off until a person turns it on (<code>keg settings experimental</code>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Form</th>
+<th>Left out</th>
+<th>Since</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>service</code></td>
+<td>Its name: lowercase letters, digits, <code>-</code>; a letter first; at most 40</td>
+<td>It must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>A folder with a <code>Dockerfile</code> (<code>.</code>), or the long form below. Not beside <code>image</code></td>
+<td><code>image</code> must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>build.context</code></td>
+<td>The folder</td>
+<td>It must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>build.dockerfile</code></td>
+<td>The file's name in it</td>
+<td><code>Dockerfile</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>build.args</code></td>
+<td><code>{ NAME: "value" }</code>, for <code>ARG</code>. Not for secrets</td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>build.secrets</code></td>
+<td><code>{ ID: ENTRY }</code>: entries of the vault for <code>RUN --mount=type=secret,id=ID</code>. A person grants each</td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>An image to run as it is. Not beside <code>build</code></td>
+<td><code>build</code> must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.command</code></td>
+<td>A list: replaces the image's <code>CMD</code>, behind its <code>ENTRYPOINT</code></td>
+<td>The image's own</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.env</code></td>
+<td><code>{ NAME: "value" }</code>, the same everywhere. Not for secrets, nor for a name Keg gives (below)</td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.port</code></td>
+<td>The port it listens on, on every address (<code>0.0.0.0</code>)</td>
+<td>No address, and no proxy</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.public</code></td>
+<td><code>true</code>: anyone may open it over HTTPS, where the node gives public names. <code>false</code>: private</td>
+<td>Private for a new service (public on Keg Cloud from 0.15.28 to 0.15.41)</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.reach</code></td>
+<td>Up to 16 private <code>ADDRESS:PORT</code> it may reach. Counts while the switch <code>release-walls</code> is on</td>
+<td>No private address, with that switch on</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>run.replace</code></td>
+<td><code>beside</code>, or <code>stop-first</code>: the old release has stopped before the new one starts</td>
+<td><code>beside</code></td>
+<td>0.15.43</td>
+</tr>
+<tr>
+<td><code>run.health</code></td>
+<td>A path on <code>run.port</code> that answers 2xx or 3xx, or one of the two forms below. It has 30 seconds</td>
+<td>The port takes a connection; with no port, it stays up</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.health.exec</code></td>
+<td>A command, as a list, run in the container: ready when it ends with 0</td>
+<td></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.health.grpc</code></td>
+<td>gRPC's health check on <code>run.port</code>: a service's full name, or <code>""</code> for the server</td>
+<td></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.protocol</code></td>
+<td>What the port speaks: <code>http</code>, or <code>h2c</code> (HTTP/2 without TLS, for gRPC)</td>
+<td><code>http</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.user</code></td>
+<td>The user it runs as, a name or a number</td>
+<td>The image's own</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.memory</code></td>
+<td>The most memory: <code>512m</code>, <code>2g</code> or bytes</td>
+<td>No limit of its own</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.cpus</code></td>
+<td>The most processor: <code>0.5</code>, <code>2</code>; at least 0.01</td>
+<td>No limit of its own</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.driver</code></td>
+<td>Only <code>linux</code></td>
+<td><code>linux</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>run.isolation</code></td>
+<td>Only <code>shared</code></td>
+<td><code>shared</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>release.migrate</code></td>
+<td>A command, as a list, run once to its end before a new release starts, behind the image's <code>ENTRYPOINT</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>release.migrate_timeout</code></td>
+<td>Seconds it may take, 1 to 3600</td>
+<td>900</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.secrets</code></td>
+<td>Names of settings that differ by environment. A person sets each: <code>keg vault secret set NAME --service SERVICE --env ENV</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.db</code></td>
+<td><code>true</code>: a database of its own in the node's Postgres. Or the long form below</td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.db.service</code></td>
+<td>Only <code>postgres</code></td>
+<td>It must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.db.requires</code></td>
+<td>A version, such as <code>"&gt;=16"</code></td>
+<td>Any</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.sqlite</code></td>
+<td><code>true</code>: a folder of its own at <code>/data</code> that outlives releases. Switch <code>parts</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.nats</code></td>
+<td><code>true</code>: NATS with JetStream beside it. Switch <code>parts</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.s3</code></td>
+<td><code>true</code>: an S3-compatible store beside it. Switch <code>parts</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.cache</code></td>
+<td><code>true</code>: a Redis-compatible cache beside it. Switch <code>parts</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.telemetry</code></td>
+<td><code>otlp</code>: somewhere to send traces, logs and metrics. Switch <code>parts</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.logs</code></td>
+<td><code>true</code> or <code>false</code>: changes nothing, as Keg keeps every service's output</td>
+<td><code>false</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>needs.evals</code></td>
+<td><code>true</code>: a release from a workspace needs a passed run of <code>evals</code>. Switch <code>evals</code></td>
+<td><code>false</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>copies</code></td>
+<td><code>daily</code>, <code>1h</code> to <code>24h</code>, or <code>off</code>: a sealed copy of the whole server at least so often. None is made for <code>local</code>. A person says where: <code>keg system copies setup FOLDER</code></td>
+<td>Stays as it was</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>schedule.NAME.run</code></td>
+<td>A command, as a list, run on time in a container of the release. At most 16 names; not for an <code>app</code>. Switch <code>schedules</code></td>
+<td>It must be there</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>schedule.NAME.every</code></td>
+<td><code>1m</code> to <code>24h</code>. This or <code>at</code></td>
+<td></td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>schedule.NAME.at</code></td>
+<td>A time each day, in UTC: <code>"03:30"</code>. This or <code>every</code></td>
+<td></td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>schedule.NAME.timeout</code></td>
+<td>Seconds a run may take, 1 to 3600</td>
+<td>600</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>beside.NAME.run</code></td>
+<td>A command, as a list, of the same image that runs as long as the service: a worker. At most 8 names; not for an <code>app</code>. Switch <code>workers</code></td>
+<td>It must be there</td>
+<td>0.15.45</td>
+</tr>
+<tr>
+<td><code>beside.NAME.env</code></td>
+<td>Its own variables, beside the service's</td>
+<td>None</td>
+<td>0.15.45</td>
+</tr>
+<tr>
+<td><code>beside.NAME.memory</code></td>
+<td>Its own limit</td>
+<td>As much as the service</td>
+<td>0.15.45</td>
+</tr>
+<tr>
+<td><code>people.who</code></td>
+<td>Who may open it: <code>me</code>, <code>invited</code> or <code>public</code>. Switch <code>people</code>; while that is off, nobody gets in from outside</td>
+<td><code>me</code></td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.roles</code></td>
+<td>A list of roles, from the one that may most</td>
+<td>Only <code>owner</code></td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.may</code></td>
+<td>A list: paths that need a role, or no sign-in</td>
+<td>Every path needs a sign-in</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.may.path</code></td>
+<td><code>/admin</code>, or <code>/admin/*</code> for all under it</td>
+<td>It must be there</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.may.role</code></td>
+<td>The least role that opens it. This or <code>who</code></td>
+<td></td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.may.who</code></td>
+<td><code>public</code>: no sign-in. This or <code>role</code></td>
+<td></td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.tries</code></td>
+<td>A list: paths tried before a release takes over</td>
+<td>None</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.tries.path</code></td>
+<td>One path</td>
+<td>It must be there</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.tries.opens</code></td>
+<td>Who must be shown it: <code>owner</code>, <code>member</code>, <code>other</code>, <code>stranger</code></td>
+<td>One of the two must be there</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>people.tries.shuts</code></td>
+<td>Who must be refused it</td>
+<td>One of the two must be there</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>pictures</code></td>
+<td>Up to 4 paths a decision shows beside the home page. Switch <code>pictures</code></td>
+<td>The home page alone</td>
+<td>0.15.42</td>
+</tr>
+<tr>
+<td><code>checks</code></td>
+<td>A list of commands that say whether work on the project is good. <code>keg up</code> does not run them</td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.name</code></td>
+<td>Its name</td>
+<td>It must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.run</code></td>
+<td>A shell command, run at the top of the project</td>
+<td>It must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.timeout</code></td>
+<td>Seconds, at most 3600</td>
+<td>600</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.db</code></td>
+<td><code>true</code>: an empty database, as <code>DATABASE_URL</code></td>
+<td><code>false</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.services</code></td>
+<td>Up to 4 services the app's events are bound to, each a new one. Only with <code>db: true</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.model</code></td>
+<td><code>fake</code> (answers from a script) or <code>real</code></td>
+<td>No model</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.pass</code></td>
+<td>The share of its cases that must pass, 0 to 1</td>
+<td>How the command ends decides</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>checks.needs</code></td>
+<td><code>true</code>: what <code>needs</code> gives the service, made empty for this run</td>
+<td><code>false</code></td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>evals.run</code></td>
+<td>A shell command: the project's own evaluation suite. Switch <code>evals</code></td>
+<td>It must be there</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>evals.pass</code></td>
+<td>The share of cases that must pass, 0 to 1</td>
+<td>1</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>evals.timeout</code></td>
+<td>Seconds, 1 to 1800</td>
+<td>600</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>evals.needs</code></td>
+<td>As <code>checks.needs</code></td>
+<td><code>false</code></td>
+<td>0.15.43</td>
+</tr>
+<tr>
+<td><code>work.image</code></td>
+<td>The image a piece of work runs in, by digest: <code>golang@sha256:...</code></td>
+<td>Keg's own</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>The name of an app on Keg's capabilities, at most 30 long (<code>keg agents skill show apps</code>)</td>
+<td>A plain service</td>
+<td>earlier</td>
+</tr>
+<tr>
+<td><code>uses</code></td>
+<td>An app's capabilities: <code>data</code>, <code>identity</code>, <code>events</code>, <code>jobs</code>, <code>realtime</code>, <code>model</code>, <code>agents</code></td>
+<td>None</td>
+<td>earlier</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>migrations</code> is not written: Keg fills it in from an app's folder of that name.</p>
+<p>A word Keg does not know is refused. Under <code>checks</code> it is passed over, and said. Under the long forms of <code>build</code>, <code>needs.db</code> and <code>run.health</code> it is passed over too: spell those with care.</p>
+<h2 id="what-the-service-is-given">What the service is given</h2>
+<ul>
+<li>Always <code>KEG_ENV</code>, <code>KEG_SERVICE</code> and <code>KEG_RELEASE</code>; <code>PORT</code> with <code>run.port</code>.</li>
+<li><code>needs.db</code>, or an app's <code>data</code>: <code>DATABASE_URL</code>.</li>
+<li><code>needs.sqlite</code>: <code>SQLITE_PATH</code>, <code>DATA_DIR</code>.</li>
+<li><code>needs.nats</code>: <code>NATS_URL</code>. <code>needs.cache</code>: <code>REDIS_URL</code>.</li>
+<li><code>needs.s3</code>: <code>S3_ENDPOINT</code>, <code>S3_BUCKET</code>, <code>AWS_ENDPOINT_URL</code>, <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_REGION</code>.</li>
+<li><code>needs.telemetry</code>: <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>, <code>OTEL_EXPORTER_OTLP_PROTOCOL</code>, <code>OTEL_EXPORTER_OTLP_HEADERS</code>.</li>
+</ul>
+<p>Where Keg gives one of these, and for all names that begin with <code>KEG_</code>, a release that sets it itself is refused. With <code>parts</code> on, <code>needs.db</code> also gives <code>PGHOST</code>, <code>PGPORT</code>, <code>PGUSER</code>, <code>PGPASSWORD</code> and <code>PGDATABASE</code>, unless the service sets one of them.</p>
+<h2 id="what-there-is-no-word-for">What there is no word for</h2>
+<ul>
+<li>A folder of the server's, or a secret's value: nothing in the file is of one environment. Files last in <code>needs.sqlite</code>'s folder, <code>/data</code>.</li>
+<li>A database or cache from an image of your own.</li>
+<li>Where copies go, and which address is public: a person says both.</li>
+</ul>
+<p>What an agent's release waits for, and what is a person's to do: <code>keg agents skill show release</code>.</p>
+
+<p class="foot">Keg's documentation. Something wrong or missing? <a href="https://github.com/rahult/keg/issues">Say so</a>.</p>
+</main>
+</div>
+</body>
+</html>
