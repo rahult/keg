@@ -3,44 +3,53 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.44</title>
-      <pubDate>Mon, 28 Dec 2026 05:58:31 GMT</pubDate>
+      <title>0.15.45</title>
+      <pubDate>Mon, 28 Dec 2026 11:28:29 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>100</sparkle:version>
-      <sparkle:shortVersionString>0.15.44</sparkle:shortVersionString>
+      <sparkle:version>102</sparkle:version>
+      <sparkle:shortVersionString>0.15.45</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.44</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Builds use what idle virtual machines leave, and Keg's own agent works without your project's folder
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.45</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## A backup before every release, and a plan before you say yes
 
 ### Before you update
 
-- **If more than one Keg builds on a computer, update them all.** An older one does not know of the lending below, and may wait long for its turn.
-- **If you turned `blueprints` off to get a piece of work past its brief**, that work is held again after the update. Answer its brief, or stop the work and begin a new one.
-- **If you go back to 0.15.43**, a round of Keg's own agent that is under way in a workspace fails there. The work's branch stays as it was. Take the work up again once you are on this version.
-- **If you turned `work-in-workspaces` on in 0.15.43** to give work to an agent of yours, Keg's own agent now makes its new work in a workspace too. Each round sets aside 10 GB of disk, and fails with a sentence where there is less.
+- **Releases with much data take longer.** Keg now backs up a service's database before each release. In our test an empty database added about 0.2 seconds, and 1 GB added 48 seconds. Other releases wait meanwhile, and Keg does not start a crashed service or worker again by itself until the backup is over. A backup that takes longer than about five minutes is given up.
+- **If a program of yours reads `keg up --plan`**, it gets the same JSON as before, with more in it. In a terminal you now get lines to read. The Keg that answers must be 0.15.45 too.
+- **Before you go back to 0.15.44, remove the backups made before releases.** `keg service data ls` lists them as `before-release-…`, and `keg service data rm SERVICE --env ENV --backup NAME` removes one. 0.15.44 counts them but never clears them, and can then refuse a release that changes a database.
+- **On a computer with large databases, look at the space for data.** The new backups give way to all others, but the space they once took is not given back to lasting folders. `keg data pool --size` makes that space larger.
+- **If more than one Keg builds on a computer, update them all.** Kegs before 0.15.44 don't lend each other processors, and may wait long for their turn.
 
 ### New
 
-- **Builds get the processors that idle virtual machines hold.** On an 18-core Mac two idle machines kept 8 of the 14 cores that builds may use. Builds and checks now borrow them. Each machine keeps one core and all of its memory, a machine you start does not wait for the builds, and a busy computer lends nothing. `keg resources status` shows what is free to borrow.
+- **Your data is backed up before every release and rollback.** Until now Keg did this only when a release named a database change. An app that changed its own tables as it started could lose data, and nobody said so. The backup holds the service's Postgres database (`needs.db`) and the `app.db` in its lasting folder. The old release may still write while and after it is made, unless the release stops the old one first. Keg keeps the two newest and the first of the last day, so further tries do not push out the good one.
+- **What you are asked says whether there is a backup.** There may be no room for one, or the data may be too large: over 5 GB, or 2 GB where releases go live by themselves. The release then goes live without one. One that names a database change still waits for its backup where a person approves releases. Where releases go live by themselves, it goes on without one and says so.
+- **`keg up --plan --env ENV` says what a release would meet, before anybody is asked.** It names the secrets that are missing, the address, the database, what is backed up first, whether the release waits for a person, and what would be refused. It never shows a secret's value, and it changes nothing.
+- **One page has every word of keg.yaml**, with its form, its default and the version it came with. Your agent can read it with `keg agents skill show keg-yaml`.
 
 ### Fixed
 
-- **Turning `blueprints` off no longer lets work past the yes it waits for.** The brief still needs your answer, and you can still give it.
-- **A blueprint that Keg cannot read holds only its own work back.** It also hid the questions about other work.
-- **What Keg says of its experimental features is true again**, such as when it takes pictures of a release.
+- **A keg.yaml that sets `PORT` beside `run.port`, or a `KEG_` variable, is refused before you are asked.** Such a release was shown to you and failed after your yes.
+- **A SQLite file of more than about 50 MB can be put back from a backup.** Keg said that its space for backups was full.
+- **A mistyped word under `build`, `needs.db`, `run.health` or `checks` is named.** Keg passed over it in silence. The file still works as it did.
+- **A test database is no longer said to be reachable on a port where nothing listens.**
+- **On a Mac, a folder that Keg may only read is refused for copies with the command that mends it**, `keg vm share`.
+- **An agent that may not save an image or read a log is told who can**, and with which command.
+- **Keg says that what you start in a Keg machine does not start again with the server.** That goes for a test database too.
 
 ### To try, off until you turn it on
 
-- **Keg's own agent works in a workspace** (`work-in-workspaces`). It has the project's commits and what you handed the work. It does not have your project's folder. It cannot reach your computer's network by itself, but the project's checks can, and it may run those. It has been tried on Linux with a stand-in for the agent, not yet on a Mac or with a real model: begin with a small piece of work. An image that is made to run as root keeps the old way, and the work says so.
-- **Once your iPhone may sign, more is done only at the computer itself** (`decisions`). Besides a standing yes and an environment's setting, that is now: letting a service go from its blueprint, letting another machine's checks count, having a fault wake an agent, and turning off `blueprints`, `commit-checks`, `release-walls` or `people`. A machine you gave a full invitation can still release its own work and change the limits on models.
+- **Workers beside a service** (`workers`). Further commands of the same image, such as a mailer or a queue's worker, run for as long as the service does. Name them under `beside:` in keg.yaml, eight at most. They start, go back and return after a restart together with the service, and one that ends is started again. Each may use as much memory and processor as the service unless you give it less memory, and what you are asked says the sum. It has been tried on Linux with small stand-in programs, not yet with a real app's worker. Before you go back to an older Keg, use `keg node update --back` or turn `workers` off first, as an older Keg leaves them running.
 
 They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
+
+Not in the backup before a release: the database of an app with `uses: [data]`, other files in the lasting folder, and what a cache, NATS or S3 beside the service keeps. Copies of the whole server hold the lasting folder too: `keg system copies setup FOLDER`, and `copies: daily` in keg.yaml.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.44/Keg-0.15.44.zip" length="57855626" type="application/octet-stream" sparkle:edSignature="OIdRPqf1k+bKEXJ8oSkidFYYJ+/LA2C2x3IaTP2Blhzz1D9WK4PGSmG4YaNwX01QDTAJUiy3eTPhAM+i8w/hDA==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.45/Keg-0.15.45.zip" length="58168075" type="application/octet-stream" sparkle:edSignature="1t0plyBZAVG2nxY2NSyYILj5eB2W8MVStNyUQA//yHSfhNGVmdE0OdPaN2pNOdLgP/ipMxUT1bCnRX/9bI2KAQ==" />
     </item>
   </channel>
 </rss>
