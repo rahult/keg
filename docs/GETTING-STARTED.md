@@ -67,7 +67,7 @@ Anything with a port opens by name: `web.keg.localhost` for a container called `
 
 The Mac app and the web console (`keg ui`, in any browser) show the same Keg and have the same menu:
 
-- **Home**: say what you want to build, and see your agents, your apps and the computers they run on.
+- **Home**: say what you want to build, and see your agents, your apps and the computers they run on. A new app is kept in `~/keg-apps` unless you choose another folder.
 - **Needs you**: what waits for a person.
 - **Apps**: every app, how it stands, its releases and its data.
 - **Agents**: the tools you use and the agents that live in Keg, what each did and what it may do.

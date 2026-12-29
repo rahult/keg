@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.48] — 2026-12-30
+
+It takes less to make an app: say the idea and press one button. The folder, the tests and the first account are seen to in the console.
+
+- **A new app needs no folder.** Keg makes and shares `~/keg-apps` on a Mac (`/srv/keg-apps` on Linux), and says that the app's files are kept there. Another folder can still be chosen. An app that your idea names in quotes gets that name.
+- **Keg's checks are turned on where you ask for an app**, by a tick beside the button that is set and can be taken away. Until now nothing was checked until somebody ran two commands.
+- **An app's first account is made in the console.** Where an app has sign-in and nobody has an account, its page and the page of its work say so and make one. It took a terminal before.
+- **Pressing "Build it" says that the app is being got ready.** The button was only greyed until then, which could last half a minute the first time.
+- **A finished app that runs on this computer ends with a button to open it.** Its page said "It was not to be deployed anywhere".
+- **Agents are told how a session cookie works in Safari on this computer.** An app that marks it `Secure` could not be signed in to there, as it is served without HTTPS.
+- **A private preview on Keg Cloud works like the app.** Signing in, forms, uploads, links, going back and requests that change something work in it. Before, it could only show a page.
+- **An agent in ChatGPT that finds no space for a new workspace is told where it can build**, and no longer goes on outside Keg.
+
 ## [0.15.47] — 2026-12-30
 
 Home begins with what you want to build, and every agent, app and computer has its place. Everything marked experimental is off until you turn it on.

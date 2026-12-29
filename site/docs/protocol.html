@@ -437,6 +437,8 @@ mac     = base64url(HMAC-SHA256(key = the app&#39;s token as text, message = the
 </ul>
 <p>It is also refused when sizes are passed (400), or when the day's seconds are used or four calls are running (429). Organisations are each other's untrusted tenants, so one organisation may use a quarter of the day's seconds (at least one call's) and two of the four calls at once, and is refused (429) past that while the others go on. Otherwise the answer is <code>{result, sha256, ms}</code>, or <code>{error: {code: "tool_failed", message}}</code> where the tool itself failed. The code runs in a container made for the call and removed after: image <code>node:22-alpine</code> pinned to its digest, network <code>bridge</code> with egress <code>none</code>, user 65534, no capabilities, no new privileges, 32 processes, a writable layer of 8 MiB, and the person's memory and time.</p></li>
 </ul>
+<h2 id="an-apps-first-account-for-a-person">An app's first account, for a person</h2>
+<p><code>POST /v1/apps/&lt;app&gt;/orgs?env=&lt;env&gt;</code> with <code>{name, admin, open_role?, sign_up?}</code> makes an organisation in an app that uses <code>identity</code>, and answers <code>{id}</code>. <code>admin</code> is the email of its administrator, who has signed up in the app; with <code>sign_up: {name, password}</code> they are signed up in the same step, and it is refused if that email has an account. The password is never logged or kept outside the app's database, where it is a hash. An agent and a service are refused it.</p>
 <h2 id="an-apps-jobs-for-a-person">An app's jobs, for a person</h2>
 <p>A person, or the console, reads and retries an app's jobs; an agent and a service are refused both, as they are <code>GET /v1/apps/&lt;app&gt;</code>.</p>
 <ul>

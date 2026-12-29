@@ -822,6 +822,16 @@ organisation.
   new privileges, 32 processes, a writable layer of 8 MiB, and the
   person's memory and time.
 
+## An app's first account, for a person
+
+`POST /v1/apps/<app>/orgs?env=<env>` with `{name, admin, open_role?,
+sign_up?}` makes an organisation in an app that uses `identity`, and answers
+`{id}`. `admin` is the email of its administrator, who has signed up in the
+app; with `sign_up: {name, password}` they are signed up in the same step,
+and it is refused if that email has an account. The password is never
+logged or kept outside the app's database, where it is a hash. An agent and
+a service are refused it.
+
 ## An app's jobs, for a person
 
 A person, or the console, reads and retries an app's jobs; an agent and a
