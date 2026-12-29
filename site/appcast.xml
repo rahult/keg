@@ -3,55 +3,42 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.46</title>
-      <pubDate>Tue, 29 Dec 2026 08:46:22 GMT</pubDate>
+      <title>0.15.47</title>
+      <pubDate>Tue, 29 Dec 2026 19:33:52 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>104</sparkle:version>
-      <sparkle:shortVersionString>0.15.46</sparkle:shortVersionString>
+      <sparkle:version>106</sparkle:version>
+      <sparkle:shortVersionString>0.15.47</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.46</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Services come back by themselves, and show what they did
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.47</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Say what to build, and see every agent, app and computer
 
 ### Before you update
 
-- **A service that ends by itself is now started again**, whatever is turned on. If you count on one staying down, stop it: one that you stopped stays stopped.
-- **What runs keeps its old DNS settings until it is started again by this version.** Containers from before it may go on asking the public servers 1.1.1.1 and 8.8.8.8. On Linux the runtime has to be restarted too: `sudo systemctl kill kegd`. That stops every container; services and machines start again, other containers do not.
-- **If the DNS server your computer uses does not answer, lookups now fail** in workspaces, checks and extension builds. The public servers used to answer instead. You may meet this on a Mac where a VPN has taken over DNS.
-- **Workspaces, checks and extension builds no longer find names that lead to a private address or to your own computer**, such as `localtest.me`. A deployed service behind walls is told what your computer is told, as before.
-- **A backing service started by an older Keg cannot be kept.** Copy what you need out of it, stop it, and start it again.
-- **A mirror of Docker Hub that wants a login of its own cannot be used** with `KEG_DOCKER_MIRROR` any more. Your Docker Hub login is no longer shown to the mirror.
+- **The menu has changed.** The console and the Mac app now both have Home, Needs you, Apps, Agents, Computers, Services and Containers. In the Mac app they are ⌘1 to ⌘7. Old addresses and `keg://` links still lead to their pages.
+- **Add-ons have moved** from Settings to Services in the Mac app.
+- **An older Keg refuses an add-on whose manifest uses the new words** `does`, `without` and `instead`.
 
 ### New
 
-- **Keg does not give up on a service.** One that ends is started again after 1, 2, 4, 8 and 16 seconds, and one that keeps ending every few minutes, until it stays up. `keg needs` says which one it is. One that runs and does not answer is told of as well, but not restarted.
-- **A service's page shows its memory and processor for a week**, with each release marked. When its memory only grows, the page says so, and about when it runs out.
-- **Keg says when a service ran out of memory.** Until now it said "ended from outside, with code 137".
-- **What you start beside a workspace keeps its data.** A database from `keg workspace backing start` starts again with Keg. **`keg workspace backing stop` and `keg rm` delete it together with its data**, without asking.
-- **A lost server comes back without the internet too.** The copies of a whole server now also hold the images that only a registry had, where the folder has room. The folder grows once by about 120 MB for Keg's Postgres, and by more for large images. `keg system copies setup FOLDER --images off` keeps none.
+- **Home begins with what you want to build.** Say an idea and Keg's own agent builds it, copy a sentence for the agent you already use, or bring an app you have. A new app no longer needs a project first: Keg makes the folder.
+- **Apps, Agents and Computers are each one list**, with what runs, what is wrong and what waits for you. Services shows what is set up once and which apps use it.
+- **The page of a piece of work shows its steps and your answer in one place.** You can read all that its agent said, see what its model has cost so far, and see when nothing was checked.
+- **A release may reach a few people first.** Choose 1 in 10, then half, then all, or half until you pick one of two. Keg shows both side by side and can take the new one back when it is clearly worse. Until you choose this, everyone has a release at once, as before.
+- **A Data tab shows what an app keeps**, to a person and to no agent. Values that look secret are covered until asked for.
+- **Newer OpenAI models are offered from the start**: GPT-6.3 Astra, GPT-6.2 Sol and GPT-6.1 Terra. Others are added by name and price.
 
 ### Fixed
 
-- **A database, NATS, S3 store or cache of a service is started again within seconds when it dies**, and is given the time it needs to start.
-- **Fetching an image outlives a short outage of the network.** Keg tries again for about two minutes and goes on from where a layer was cut.
-- **Keg asks no public DNS server any more.** It goes by the one your computer uses.
-- **A Postgres database full of images or encrypted data is backed up.** Its backup was refused, and so was a migration that waits for one.
-- **A service can write a large file at full speed.** It was told that there was no space, though there was.
-- **The node's disk is not promised twice after a restart**, and Keg says who fills the shared space before it is full.
-- **What runs in a container is stopped by the signal its image asks for**, as with Docker.
-- **A fault under Needs you can be answered there.** The console gave no way to.
-
-### To try, off until you turn it on
-
-- **What a service did: its visits, traces and logs** (`parts`). For a service with `needs: telemetry: otlp` in keg.yaml, its page shows visits, failures and waiting times, and names the page that a release made slower. Traces opens one request with its database questions, and Logs finds a line by its words, time and release. A service may send 128 MiB a day. After that nothing more is kept until midnight UTC, and the page says so. These pages are in the console, not yet in the Mac and iPhone apps.
-- **Private images with the login you kept** (`vault`): the `FROM` of a build and the image of `keg run`, a Compose file or a machine, without `keg pull` first.
-
-They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
+- **An agent can run its project's checks while it works.** A word such as "make" or "go" in what you asked for could leave its check waiting for good, and hold up every other build until the agent ended.
+- **Work begins in an ordinary person's folder on Linux.** It ended with "detected dubious ownership".
+- **A key that OpenAI refuses is not kept**, and work in a folder that is not shared says how to share it.
+- **Home no longer says that an app is not running when it runs**, or that all apps run when one has failed.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.46/Keg-0.15.46.zip" length="58360894" type="application/octet-stream" sparkle:edSignature="Cg8SjcfKU63hCSDYg1GDtaBhWjSynnktopn9sU3xydAFyOuCHQ9Gvaa/5cT+X5/vqYI5NdmHmKqSgYgreByoDQ==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.47/Keg-0.15.47.zip" length="58794510" type="application/octet-stream" sparkle:edSignature="GUv/mlKbGqoci3QuF7EUYZlkP+2J4MSKl8rb/m1xL1N+iJd4d2u8koiPQz9MU497ZnVlvZCWVBbFxV1jJiEECA==" />
     </item>
   </channel>
 </rss>
