@@ -492,8 +492,9 @@ page.
 | `changeset.created`, `changeset.changed` | `changeset/<env>/<id>`, with `{id, env, state}`; `changed` also comes with the same state when a line was added to it (how its evaluation went, what its blueprint or a standing yes says): read it and its decision again |
 | `service.installed`, `service.started`, `service.stopped`, `service.removed` | `service/<name>` |
 | `service.failed` | `service/<name>`, with `{name, code}`, when a service that kept stopping by itself is left failed for a person |
-| `release.crashed` | `release/<env>/<service>`, with `{env, service, release, code}`, when a deployed service ended by itself, whatever is turned on (`code` is null when a new run did not start, which is tried only while `fault-drafts` is on). None for a stop, nor for one that ended while Keg was not running |
-| `release.given_up` | `release/<env>/<service>`, with `{env, service, release}`, when it did so six times in five minutes and is left stopped |
+| `release.crashed` | `release/<env>/<service>`, with `{env, service, release, code, out_of_memory}`, when a deployed service ended by itself, whatever is turned on (`code` is null when a new run did not start). From 0.15.46 on it is started again, after 1, 2, 4, 8 and 16 seconds; before, only while `fault-drafts` was on. None for a stop, nor for one that ended while Keg was not running, nor for the further ends of one that was given up |
+| `release.given_up` | `release/<env>/<service>`, with `{env, service, release}`, when it did so six times in five minutes. It is started again after 1, 2 and then every 5 minutes, without end, until it has run for five minutes (before 0.15.46 it was left stopped) |
+| `release.unwell`, `release.well` | `release/<env>/<service>`, with `{env, service, release}`: it runs, and its health check (or, with none or one that is a command, its port) has failed five looks in a row, a minute apart; and it answers again after that. Nothing restarts it. New in 0.15.46 |
 | `schedule.failed` | `schedule/<env>/<service>/<name>`, with `{env, service, name, release, code}`, when a run of a schedule failed (`code` is null when it did not start, or was stopped: at its time limit, with its service, or as `schedules` was turned off); no run begins while `schedules` is off |
 | `machine.accepted`, `machine.removed` | `machine/<name>` (`machine/home` for the home this machine joined), with `{machine}` and, when accepted, `{fingerprint}`; only while `machine-link` is on |
 | `machine.job_ended` | `machine/<name>`, with `{machine, job, state}`, at the home, when a job it gave a machine came out: `passed`, `failed`, `refused` or `unknown` |
@@ -911,7 +912,9 @@ since 0.15.43, and, before all that waits, what is wrong:
   know, after a step back to an older one; `says` tells what does not work.
 - `service_stopped`: a service here that ended by itself and stays down,
   as `service`, whose `well.why` says why. Not one that a person stopped, nor one that is
-  down because it is held.
+  down because it is held. From 0.15.46 on also one that keeps ending, while
+  Keg starts it again every few minutes, and one that runs and has not
+  answered for five minutes: `says` tells which.
 - `release_failed`: the newest release of a service, where it was not
   deployed, as `changeset`, for seven days or until another is proposed. Not
   where all that failed it is a secret that a `vault` need already asks for:
@@ -1339,12 +1342,23 @@ in place), `back` (what `keg service rollback` would go back to) and `well`:
 | `why` | Why, in Keg's own words. For a person or a member it also names the kind of error the program named last (`ValueError`); for an agent and Keg's assistant that word is left out, as it is the program's. |
 | `printed` | The last line it wrote, secrets hidden: a quotation. A person's or a member's; an agent and Keg's assistant are not given it. |
 | `ends` | When it ended by itself in the last 24 hours, newest first, at most 20. Left out it says nothing. |
+| `memory_ends` | Those of `ends` that came because it had used all the memory it may (new in 0.15.46). |
 
 The list asks no service: it says what the node knows, and a look not older
 than a minute, or than ten seconds where it found the service failing. `GET /v1/services/NAME/status?env=ENV` looks at one now and
 answers the same: its health check if that is a GET or gRPC, else its port, else
 its process, within four seconds. One look is shared by all who ask within five.
 Ask for it while somebody has that service before them, and not for a list.
+
+`GET /v1/services/NAME/use?env=ENV&from=SECONDS&to=SECONDS&each=SECONDS` (new in
+0.15.46) says what it used over a time, in at most 500 parts of `each` seconds,
+at least 60: `points`, each with `at`, `release`, `memory_bytes` (the most) and
+`memory_least`, `memory_limit` and `cpu_millis` (thousandths of one processor);
+and `ends`, when it ended by itself, with `code` and `out_of_memory`. The node
+writes this down once a minute for every service that runs, whatever it sends
+itself: by the minute for a day, by ten minutes for a week. A time without a
+point is one in which the service, or the node, did not run. The memory is
+without the files the kernel keeps at hand for it, as in `GET /v1/stats`.
 
 ### A member's invitation
 
@@ -1362,7 +1376,7 @@ a confirmation. The list is `keg_api::member_may`:
   hour a minute at a time, each a share of what it has; nothing of any one
   container);
 - what runs and what changed: `GET /v1/envs`, `/v1/services`,
-  `/v1/services/current`, `/v1/services/NAME/status`, `/v1/changesets`,
+  `/v1/services/current`, `/v1/services/NAME/status`, `/v1/services/NAME/use`, `/v1/changesets`,
   `/v1/changesets/ID` and `/v1/events`, each of an environment on this node only;
 - `GET /v1/containers/NAME/logs` of a deployed service's container alone;
 - deploying: `PUT /v1/contexts/ID` and `POST /v1/services/up` with

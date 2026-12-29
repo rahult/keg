@@ -22,6 +22,16 @@ This is for one person, the owner of the node. There are no accounts.
   `/work`, or install them again.
 - It reaches the public internet (to fetch packages) and nothing private:
   not the server, not another workspace, not your network.
+- It looks names up by the DNS server the server itself uses, never by a
+  public one of Keg's choosing: the server asks for it, at `127.0.0.11`
+  in the workspace. It is told only of the internet. A name with an
+  address of a private network (`localtest.me`, which is 127.0.0.1, among
+  them) is not found, nor is one that ends in `.internal`, `.local` or the
+  like, and IPv6 addresses are left out. What Keg cannot tell from its
+  address is told: a text record, say, that your network's DNS server
+  gives for a name without one. When the DNS server does not answer, the
+  lookup fails and Keg's log names it. A workspace that looks up names
+  without pause is held to 200 a second, after the first 500.
 - It stops by itself after thirty idle minutes and starts again at the
   next call. A command left running (`run_start`) keeps it up, for two
   hours unless you say otherwise.
@@ -436,6 +446,11 @@ hold with every call approved.
 - Each workspace: `keg workspace limits` shows and sets the node's
   defaults (folder size, memory, processes, idle minutes, a command's
   longest time).
+- A new workspace, part of one or extension is made only where the disk
+  has room for all it may write, beside what everything already there may
+  still write (after a restart too). What is there already goes on where
+  the disk has less than that: only the new one is refused, saying what
+  holds the room.
 - `keg access keep MINUTES`: how long a command left running keeps its
   workspace from being stopped for being idle.
 - At the door, before anyone is let in: a few connections and 120
@@ -2367,17 +2382,21 @@ the pool grows only while `P + U + sum(room) <= T`; each service's room
 is held for it whenever that holds, and otherwise stays as last held (a
 database grown since is given no room taken from another); a backup runs
 only where, after its own older ones go, `U + 2 x its length +
-sum(others' held room) <= T - P`. A folder has no size of its own: any
+sum(others' held room) <= T - P` (a Postgres dump of data that does not
+pack may be longer than its database, so its length is taken a quarter
+longer wherever there is room for that). A folder has no size of its own: any
 service may use the pool while it holds, so **one service can fill it
 for all**; past it, a write fails with ENOSPC (SQLite: `SQLITE_FULL`,
 "database or disk is full"), and succeeds again once space is freed.
-The folders' filesystems are glanced at 20 times a second while they are
-written to (10 times at rest) and grown (by half, at least 128 MB) where
-less than half of what is used, at least 32 MB, is free (an empty one is
-not grown ahead of use): an app that writes faster than that between two
-glances (hundreds of MB a second into a small pool) can meet ENOSPC
-before the total is reached, and finds room again about a tenth of a
-second later.
+The folders' filesystems are glanced at 100 times a second while they are
+written to (20 times at rest) and grown (by half, at least 128 MB) where
+less than half of what is used, at least a sixteenth of the total up to
+192 MB, is free (32 MB where the node's disk has no more to spare): so a file of 1 GB written at 2 to 4 GB a second into a
+pool at rest finds room (measured on Linux arm64). A total of less than
+2 GB has no such room to spare and keeps 32 MB: there, and on a computer
+too busy to look in time, an app that writes hundreds of MB a second can
+meet ENOSPC before the total is reached, and finds room again a moment
+later.
 
 **Files count as bytes do.** ext4 holds a fixed number of files at each
 size, and gets more only as it grows. The folders' filesystems are made
@@ -2430,8 +2449,10 @@ gives up. The guards: `keg service data ls` shows the three, what the pool
 and development's may still grow to, how many more files each has room
 for, the reserve, and what each service's folder (measured by a walk
 that follows no link, within limits, "at least" past them) and backups
-use of their allowance; an event (`data.pool_filling`) and a status line
-at 80% and at 95% of the total, or of the files the pool can hold. The node keeps at most **16 durable
+use of their allowance; an event (`data.pool_filling`), a status line
+and one of the node's warnings at 80% and at 95% of the total, or of the
+files the pool can hold (the warning names the three services that hold
+most, to a person only). The node keeps at most **16 durable
 folders** (a count, not a size), of which environments that apply
 releases by themselves hold at most 8, and each of them at most 4, so
 development never takes production's slots (one more is refused, naming
@@ -2446,8 +2467,8 @@ as the node starts, and one copied in whose run ended before it was
 marked done is kept where it is the file recorded (its digest), and
 removed otherwise. A folder keeps its 7 newest daily backups, its 3
 newest before a migration, its 2 newest before a restore, and before a
-release that names no migration its 2 newest and the first of the last
-day, each kind
+release that names no migration its 2 newest, and of those two kinds the
+first of the last day too, each kind
 to its own count, and a backup the same as the newest is not kept twice.
 To fit in its allowance, a backup takes away only that service's own
 older backups, oldest first of each kind, as far as needed, never its
@@ -2584,10 +2605,10 @@ where it cannot be made, the release goes live and the change set and a
 5 GB, and is given up after five minutes (2 GB and two minutes where
 releases apply by themselves), counted from the wait for another run on the
 same data to the file's being kept, both kinds of data together. **As long,
-every other change set waits, and the node starts no service by itself**: a
-service that is down, this one or another (one still tried again after the
-server started, say, or one that stops meanwhile), stays down until the
-backup is over, and a start of this service that is under way ends first.
+every other change set waits**, and if this service is down it stays down
+until the backup is over; a start of it that is under way ends first. Other
+services that stop meanwhile are started again as at any time (before
+0.15.46 they waited too).
 Measured in a Linux container on an M5 Max, it adds 0.2 seconds for an empty Postgres database and 47 seconds
 for one of 1 GB, half of which packs. The change set says before the yes
 which it will be: a backup is made, there is no room for one, or the data is
@@ -2628,7 +2649,8 @@ Not backed up before a release, and said so at the yes: what a companion keeps (
 
 **Kept and counted as SQLite's backups are.** In the node's backups,
 within the one total (the database itself is the shared server's, outside
-it): the same record, three before a migration, two before a restore and, for
+it): the same record, three before a migration, two before a restore
+(and the first of the last day) and, for
 a service that asks for `copies:`, seven daily ones (below), the same
 allowance (three times the database, at least 16 MB, the database's size
 being `pg_database_size`), the same room rule (only its own older
@@ -2809,7 +2831,7 @@ SERVICE.NEED --env ENV`), just before its image changes with an upgrade
 of Keg, just before it stops because a release no longer asks for it or
 the service is removed, and just before a restore. Its backups are kept
 to the same counts (seven daily, three before a change, two before a
-restore), may hold the same three times its size (at least 16 MB), take
+restore and the first of the last day), may hold the same three times its size (at least 16 MB), take
 away only its own older ones, and are listed by `keg service data ls`, all in
 the node's one total.
 
@@ -2912,10 +2934,19 @@ workspace has `nats`, `s3` or `valkey`, and says which lines to add.
 - If something else takes a relay's port while the node is down, the
   node stops and removes that service's containers in that environment
   as it starts, rather than let them send their password to it. Nothing
-  starts them again with the old port: not a restart policy, a start by
-  hand or the node starting. It records the event
-  `companion.relay_lost`, and does not start them again until a new
-  release (`keg up` or `keg service rollback`) gives the relay a new port.
+  starts them again with the old port: not a restart policy or a start by
+  hand. It records the event `companion.relay_lost`, gives the relay
+  another port and starts the service again from its release. Only where
+  a container could not be removed does the service wait for a new
+  release (`keg up` or `keg service rollback`).
+- A companion that ends while its service runs is seen within about ten
+  seconds: the event `companion.down` says why, and it is started again on
+  its data. One that goes on ending is tried after 30 seconds, then after
+  1, 2 and 5 minutes. One a person stopped stays stopped.
+- A companion that runs and is not ready within a minute (a store may read
+  for longer what it had written before a power cut) is left running and
+  waited for again, never started over. It is asked to stop by the signal
+  its image names and has 30 seconds.
 - Each companion holds a durable folder, so it counts towards the
   node's durable folders: 16 in all, of which 8 in environments that
   apply by themselves and 4 in each of those.

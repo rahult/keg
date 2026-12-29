@@ -273,8 +273,15 @@ granted to the node's pulls and pushes at that host alone. It is used for
 a pull or push a person asks for there (`keg pull`, `docker pull` and
 `docker push` through Keg), and for the pull of a release a person makes
 (`keg up` of a `keg.yaml` naming an `image:` the node does not have); a
-login sent with the request wins. A host's login is only ever sent to that
-host. A pull an agent or a piece of work makes (its release's image) uses
+login sent with the request wins. The private images of what else a person
+asks for are fetched with it too, once the registry has refused them without
+one: the `FROM` of `keg build`, `docker build` and a release a person makes,
+and the image of `keg run`, a Compose file, a machine or a backing service.
+The build's steps never see the login. The image is then on the node as after
+`keg pull`, where agents may use it: before you build a Dockerfile you did not
+write, read what it starts from. A host's login is only ever sent to that
+host. A pull an agent or a piece of work makes for its release's `image:`
+(never for the `FROM` of what it builds, nor for a machine of its) uses
 it only when a person grants it to them, since it was last set:
 
 ```

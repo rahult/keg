@@ -292,11 +292,15 @@ mac     = base64url(HMAC-SHA256(key = the app&#39;s token as text, message = the
 </tr>
 <tr>
 <td><code>release.crashed</code></td>
-<td><code>release/&lt;env&gt;/&lt;service&gt;</code>, with <code>{env, service, release, code}</code>, when a deployed service ended by itself, whatever is turned on (<code>code</code> is null when a new run did not start, which is tried only while <code>fault-drafts</code> is on). None for a stop, nor for one that ended while Keg was not running</td>
+<td><code>release/&lt;env&gt;/&lt;service&gt;</code>, with <code>{env, service, release, code, out_of_memory}</code>, when a deployed service ended by itself, whatever is turned on (<code>code</code> is null when a new run did not start). From 0.15.46 on it is started again, after 1, 2, 4, 8 and 16 seconds; before, only while <code>fault-drafts</code> was on. None for a stop, nor for one that ended while Keg was not running, nor for the further ends of one that was given up</td>
 </tr>
 <tr>
 <td><code>release.given_up</code></td>
-<td><code>release/&lt;env&gt;/&lt;service&gt;</code>, with <code>{env, service, release}</code>, when it did so six times in five minutes and is left stopped</td>
+<td><code>release/&lt;env&gt;/&lt;service&gt;</code>, with <code>{env, service, release}</code>, when it did so six times in five minutes. It is started again after 1, 2 and then every 5 minutes, without end, until it has run for five minutes (before 0.15.46 it was left stopped)</td>
+</tr>
+<tr>
+<td><code>release.unwell</code>, <code>release.well</code></td>
+<td><code>release/&lt;env&gt;/&lt;service&gt;</code>, with <code>{env, service, release}</code>: it runs, and its health check (or, with none or one that is a command, its port) has failed five looks in a row, a minute apart; and it answers again after that. Nothing restarts it. New in 0.15.46</td>
 </tr>
 <tr>
 <td><code>schedule.failed</code></td>
@@ -474,7 +478,7 @@ mac     = base64url(HMAC-SHA256(key = the app&#39;s token as text, message = the
 <ul>
 <li><code>update_failed</code>: an update of Keg did not go through, or left programs of two versions; <code>says</code> and <code>command</code> have it all.</li>
 <li><code>service_held</code>: the <code>keg.yaml</code> of a service has a word this Keg does not know, after a step back to an older one; <code>says</code> tells what does not work.</li>
-<li><code>service_stopped</code>: a service here that ended by itself and stays down, as <code>service</code>, whose <code>well.why</code> says why. Not one that a person stopped, nor one that is down because it is held.</li>
+<li><code>service_stopped</code>: a service here that ended by itself and stays down, as <code>service</code>, whose <code>well.why</code> says why. Not one that a person stopped, nor one that is down because it is held. From 0.15.46 on also one that keeps ending, while Keg starts it again every few minutes, and one that runs and has not answered for five minutes: <code>says</code> tells which.</li>
 <li><code>release_failed</code>: the newest release of a service, where it was not deployed, as <code>changeset</code>, for seven days or until another is proposed. Not where all that failed it is a secret that a <code>vault</code> need already asks for: that waits for a person, and is no fault beside it.</li>
 <li><code>work_failed</code>, <code>work_source</code>: a piece of work that failed, and what the source of one refused or no longer takes; see "Work that came from a source".</li>
 <li><code>unread</code>: one of these lists could not be read, and <code>says</code> names it. The others are there all the same.</li>
@@ -713,15 +717,20 @@ sha256:&lt;64 hex&gt;
 <td><code>ends</code></td>
 <td>When it ended by itself in the last 24 hours, newest first, at most 20. Left out it says nothing.</td>
 </tr>
+<tr>
+<td><code>memory_ends</code></td>
+<td>Those of <code>ends</code> that came because it had used all the memory it may (new in 0.15.46).</td>
+</tr>
 </tbody>
 </table></div>
 <p>The list asks no service: it says what the node knows, and a look not older than a minute, or than ten seconds where it found the service failing. <code>GET /v1/services/NAME/status?env=ENV</code> looks at one now and answers the same: its health check if that is a GET or gRPC, else its port, else its process, within four seconds. One look is shared by all who ask within five. Ask for it while somebody has that service before them, and not for a list.</p>
+<p><code>GET /v1/services/NAME/use?env=ENV&amp;from=SECONDS&amp;to=SECONDS&amp;each=SECONDS</code> (new in 0.15.46) says what it used over a time, in at most 500 parts of <code>each</code> seconds, at least 60: <code>points</code>, each with <code>at</code>, <code>release</code>, <code>memory_bytes</code> (the most) and <code>memory_least</code>, <code>memory_limit</code> and <code>cpu_millis</code> (thousandths of one processor); and <code>ends</code>, when it ended by itself, with <code>code</code> and <code>out_of_memory</code>. The node writes this down once a minute for every service that runs, whatever it sends itself: by the minute for a day, by ten minutes for a week. A time without a point is one in which the service, or the node, did not run. The memory is without the files the kernel keeps at hand for it, as in <code>GET /v1/stats</code>.</p>
 <h3 id="a-members-invitation">A member's invitation</h3>
 <p><code>keg node invite NAME --member</code> issues an invitation for a person who uses the node and does not decide who else is let in: a team's people at Keg Cloud are given one. A member sees what runs, deploys from their own computer and rolls back, and nothing else. Every other route, one added later among them, is refused (<code>forbidden</code>), however its path is written; so is the same call made for a member by Keg's tools (the read tier) or by a confirmation. The list is <code>keg_api::member_may</code>:</p>
 <ul>
 <li><code>GET /v1/ping</code>, <code>/v1/whoami</code>, <code>/v1/system/experimental</code>, <code>/v1/ports</code>;</li>
 <li>how busy and how full the node is as a whole: <code>GET /v1/usage</code> (its processors, memory, disk and running containers, and <code>recent</code>, the last hour a minute at a time, each a share of what it has; nothing of any one container);</li>
-<li>what runs and what changed: <code>GET /v1/envs</code>, <code>/v1/services</code>, <code>/v1/services/current</code>, <code>/v1/services/NAME/status</code>, <code>/v1/changesets</code>, <code>/v1/changesets/ID</code> and <code>/v1/events</code>, each of an environment on this node only;</li>
+<li>what runs and what changed: <code>GET /v1/envs</code>, <code>/v1/services</code>, <code>/v1/services/current</code>, <code>/v1/services/NAME/status</code>, <code>/v1/services/NAME/use</code>, <code>/v1/changesets</code>, <code>/v1/changesets/ID</code> and <code>/v1/events</code>, each of an environment on this node only;</li>
 <li><code>GET /v1/containers/NAME/logs</code> of a deployed service's container alone;</li>
 <li>deploying: <code>PUT /v1/contexts/ID</code> and <code>POST /v1/services/up</code> with <code>sent</code> (what <code>keg up</code> to an environment of another node sends), or <code>GET /v1/blobs/DIGEST/exists</code>, <code>PUT /v1/blobs/DIGEST</code>, <code>POST /v1/images/import</code> and <code>POST /v1/services/deploy</code> (an image built on their computer); <code>POST /v1/services/promote</code> and <code>/v1/services/rollback</code>.</li>
 </ul>

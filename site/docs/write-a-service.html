@@ -294,7 +294,7 @@ const { value } = await node.binding(&#39;key&#39;);</code></pre>
 <li>Name every image by digest, in the <code>Dockerfile</code> too: <code>FROM node:22-alpine@sha256:...</code>. A build starts only from images in a registry.</li>
 <li>Install packages from a lock file, with no scripts: <code>npm ci --omit=dev --ignore-scripts</code>.</li>
 <li>Keep a <code>.dockerignore</code> with <code>node_modules</code> and your tests, so what is built is what you meant.</li>
-<li>A build takes at most 15 minutes, writes at most 2 GiB, has at most 200 steps, and keeps 1 MiB of each step's output and 8 MiB in all. Its steps reach the public internet, never the node's private addresses. An image pulled is at most 4 GiB to download and 8 GiB unpacked, in 10 minutes.</li>
+<li>A build takes at most 15 minutes, writes at most 2 GiB, has at most 200 steps, and keeps 1 MiB of each step's output and 8 MiB in all. Its steps reach the public internet, never the node's private addresses, and look names up by the DNS server the node uses, which is asked for them and tells them of no private address. An image pulled is at most 4 GiB to download and 8 GiB unpacked, in 10 minutes.</li>
 <li>Keep it small. The two examples are under 150 MB.</li>
 </ul>
 <h2 id="delivery-is-at-least-once">Delivery is at least once</h2>

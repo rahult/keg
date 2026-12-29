@@ -210,7 +210,9 @@ installs without it.
   built is what you meant.
 - A build takes at most 15 minutes, writes at most 2 GiB, has at most 200
   steps, and keeps 1 MiB of each step's output and 8 MiB in all. Its steps
-  reach the public internet, never the node's private addresses. An image
+  reach the public internet, never the node's private addresses, and look
+  names up by the DNS server the node uses, which is asked for them and
+  tells them of no private address. An image
   pulled is at most 4 GiB to download and 8 GiB unpacked, in 10 minutes.
 - Keep it small. The two examples are under 150 MB.
 
