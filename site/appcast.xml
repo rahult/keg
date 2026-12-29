@@ -3,53 +3,55 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.45</title>
-      <pubDate>Mon, 28 Dec 2026 11:28:29 GMT</pubDate>
+      <title>0.15.46</title>
+      <pubDate>Tue, 29 Dec 2026 08:46:22 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>102</sparkle:version>
-      <sparkle:shortVersionString>0.15.45</sparkle:shortVersionString>
+      <sparkle:version>104</sparkle:version>
+      <sparkle:shortVersionString>0.15.46</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.45</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## A backup before every release, and a plan before you say yes
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.46</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Services come back by themselves, and show what they did
 
 ### Before you update
 
-- **Releases with much data take longer.** Keg now backs up a service's database before each release. In our test an empty database added about 0.2 seconds, and 1 GB added 48 seconds. Other releases wait meanwhile, and Keg does not start a crashed service or worker again by itself until the backup is over. A backup that takes longer than about five minutes is given up.
-- **If a program of yours reads `keg up --plan`**, it gets the same JSON as before, with more in it. In a terminal you now get lines to read. The Keg that answers must be 0.15.45 too.
-- **Before you go back to 0.15.44, remove the backups made before releases.** `keg service data ls` lists them as `before-release-…`, and `keg service data rm SERVICE --env ENV --backup NAME` removes one. 0.15.44 counts them but never clears them, and can then refuse a release that changes a database.
-- **On a computer with large databases, look at the space for data.** The new backups give way to all others, but the space they once took is not given back to lasting folders. `keg data pool --size` makes that space larger.
-- **If more than one Keg builds on a computer, update them all.** Kegs before 0.15.44 don't lend each other processors, and may wait long for their turn.
+- **A service that ends by itself is now started again**, whatever is turned on. If you count on one staying down, stop it: one that you stopped stays stopped.
+- **What runs keeps its old DNS settings until it is started again by this version.** Containers from before it may go on asking the public servers 1.1.1.1 and 8.8.8.8. On Linux the runtime has to be restarted too: `sudo systemctl kill kegd`. That stops every container; services and machines start again, other containers do not.
+- **If the DNS server your computer uses does not answer, lookups now fail** in workspaces, checks and extension builds. The public servers used to answer instead. You may meet this on a Mac where a VPN has taken over DNS.
+- **Workspaces, checks and extension builds no longer find names that lead to a private address or to your own computer**, such as `localtest.me`. A deployed service behind walls is told what your computer is told, as before.
+- **A backing service started by an older Keg cannot be kept.** Copy what you need out of it, stop it, and start it again.
+- **A mirror of Docker Hub that wants a login of its own cannot be used** with `KEG_DOCKER_MIRROR` any more. Your Docker Hub login is no longer shown to the mirror.
 
 ### New
 
-- **Your data is backed up before every release and rollback.** Until now Keg did this only when a release named a database change. An app that changed its own tables as it started could lose data, and nobody said so. The backup holds the service's Postgres database (`needs.db`) and the `app.db` in its lasting folder. The old release may still write while and after it is made, unless the release stops the old one first. Keg keeps the two newest and the first of the last day, so further tries do not push out the good one.
-- **What you are asked says whether there is a backup.** There may be no room for one, or the data may be too large: over 5 GB, or 2 GB where releases go live by themselves. The release then goes live without one. One that names a database change still waits for its backup where a person approves releases. Where releases go live by themselves, it goes on without one and says so.
-- **`keg up --plan --env ENV` says what a release would meet, before anybody is asked.** It names the secrets that are missing, the address, the database, what is backed up first, whether the release waits for a person, and what would be refused. It never shows a secret's value, and it changes nothing.
-- **One page has every word of keg.yaml**, with its form, its default and the version it came with. Your agent can read it with `keg agents skill show keg-yaml`.
+- **Keg does not give up on a service.** One that ends is started again after 1, 2, 4, 8 and 16 seconds, and one that keeps ending every few minutes, until it stays up. `keg needs` says which one it is. One that runs and does not answer is told of as well, but not restarted.
+- **A service's page shows its memory and processor for a week**, with each release marked. When its memory only grows, the page says so, and about when it runs out.
+- **Keg says when a service ran out of memory.** Until now it said "ended from outside, with code 137".
+- **What you start beside a workspace keeps its data.** A database from `keg workspace backing start` starts again with Keg. **`keg workspace backing stop` and `keg rm` delete it together with its data**, without asking.
+- **A lost server comes back without the internet too.** The copies of a whole server now also hold the images that only a registry had, where the folder has room. The folder grows once by about 120 MB for Keg's Postgres, and by more for large images. `keg system copies setup FOLDER --images off` keeps none.
 
 ### Fixed
 
-- **A keg.yaml that sets `PORT` beside `run.port`, or a `KEG_` variable, is refused before you are asked.** Such a release was shown to you and failed after your yes.
-- **A SQLite file of more than about 50 MB can be put back from a backup.** Keg said that its space for backups was full.
-- **A mistyped word under `build`, `needs.db`, `run.health` or `checks` is named.** Keg passed over it in silence. The file still works as it did.
-- **A test database is no longer said to be reachable on a port where nothing listens.**
-- **On a Mac, a folder that Keg may only read is refused for copies with the command that mends it**, `keg vm share`.
-- **An agent that may not save an image or read a log is told who can**, and with which command.
-- **Keg says that what you start in a Keg machine does not start again with the server.** That goes for a test database too.
+- **A database, NATS, S3 store or cache of a service is started again within seconds when it dies**, and is given the time it needs to start.
+- **Fetching an image outlives a short outage of the network.** Keg tries again for about two minutes and goes on from where a layer was cut.
+- **Keg asks no public DNS server any more.** It goes by the one your computer uses.
+- **A Postgres database full of images or encrypted data is backed up.** Its backup was refused, and so was a migration that waits for one.
+- **A service can write a large file at full speed.** It was told that there was no space, though there was.
+- **The node's disk is not promised twice after a restart**, and Keg says who fills the shared space before it is full.
+- **What runs in a container is stopped by the signal its image asks for**, as with Docker.
+- **A fault under Needs you can be answered there.** The console gave no way to.
 
 ### To try, off until you turn it on
 
-- **Workers beside a service** (`workers`). Further commands of the same image, such as a mailer or a queue's worker, run for as long as the service does. Name them under `beside:` in keg.yaml, eight at most. They start, go back and return after a restart together with the service, and one that ends is started again. Each may use as much memory and processor as the service unless you give it less memory, and what you are asked says the sum. It has been tried on Linux with small stand-in programs, not yet with a real app's worker. Before you go back to an older Keg, use `keg node update --back` or turn `workers` off first, as an older Keg leaves them running.
+- **What a service did: its visits, traces and logs** (`parts`). For a service with `needs: telemetry: otlp` in keg.yaml, its page shows visits, failures and waiting times, and names the page that a release made slower. Traces opens one request with its database questions, and Logs finds a line by its words, time and release. A service may send 128 MiB a day. After that nothing more is kept until midnight UTC, and the page says so. These pages are in the console, not yet in the Mac and iPhone apps.
+- **Private images with the login you kept** (`vault`): the `FROM` of a build and the image of `keg run`, a Compose file or a machine, without `keg pull` first.
 
 They may still change. [The whole list](https://github.com/rahult/keg/blob/main/docs/EXPERIMENTAL.md) says how far each has been tried.
-
-Not in the backup before a release: the database of an app with `uses: [data]`, other files in the lasting folder, and what a cache, NATS or S3 beside the service keeps. Copies of the whole server hold the lasting folder too: `keg system copies setup FOLDER`, and `copies: daily` in keg.yaml.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.45/Keg-0.15.45.zip" length="58168075" type="application/octet-stream" sparkle:edSignature="1t0plyBZAVG2nxY2NSyYILj5eB2W8MVStNyUQA//yHSfhNGVmdE0OdPaN2pNOdLgP/ipMxUT1bCnRX/9bI2KAQ==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.46/Keg-0.15.46.zip" length="58360894" type="application/octet-stream" sparkle:edSignature="Cg8SjcfKU63hCSDYg1GDtaBhWjSynnktopn9sU3xydAFyOuCHQ9Gvaa/5cT+X5/vqYI5NdmHmKqSgYgreByoDQ==" />
     </item>
   </channel>
 </rss>
