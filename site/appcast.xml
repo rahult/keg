@@ -3,42 +3,32 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.47</title>
-      <pubDate>Tue, 29 Dec 2026 19:33:52 GMT</pubDate>
+      <title>0.15.48</title>
+      <pubDate>Tue, 29 Dec 2026 23:36:56 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>106</sparkle:version>
-      <sparkle:shortVersionString>0.15.47</sparkle:shortVersionString>
+      <sparkle:version>108</sparkle:version>
+      <sparkle:shortVersionString>0.15.48</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.47</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Say what to build, and see every agent, app and computer
-
-### Before you update
-
-- **The menu has changed.** The console and the Mac app now both have Home, Needs you, Apps, Agents, Computers, Services and Containers. In the Mac app they are ⌘1 to ⌘7. Old addresses and `keg://` links still lead to their pages.
-- **Add-ons have moved** from Settings to Services in the Mac app.
-- **An older Keg refuses an add-on whose manifest uses the new words** `does`, `without` and `instead`.
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.48</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Say the idea, press one button
 
 ### New
 
-- **Home begins with what you want to build.** Say an idea and Keg's own agent builds it, copy a sentence for the agent you already use, or bring an app you have. A new app no longer needs a project first: Keg makes the folder.
-- **Apps, Agents and Computers are each one list**, with what runs, what is wrong and what waits for you. Services shows what is set up once and which apps use it.
-- **The page of a piece of work shows its steps and your answer in one place.** You can read all that its agent said, see what its model has cost so far, and see when nothing was checked.
-- **A release may reach a few people first.** Choose 1 in 10, then half, then all, or half until you pick one of two. Keg shows both side by side and can take the new one back when it is clearly worse. Until you choose this, everyone has a release at once, as before.
-- **A Data tab shows what an app keeps**, to a person and to no agent. Values that look secret are covered until asked for.
-- **Newer OpenAI models are offered from the start**: GPT-6.3 Astra, GPT-6.2 Sol and GPT-6.1 Terra. Others are added by name and price.
+- **A new app needs no folder.** Keg makes `~/keg-apps` on a Mac (`/srv/keg-apps` on Linux), shares it with its own machine, and keeps the app's files there. You can still choose another folder.
+- **Keg can run an app's tests from the start.** A tick beside "Build it" turns Keg's checks on. It is set at first, and you can take it away.
+- **An app's first account is made in the console.** Where an app has sign-in and nobody has an account, its page offers to make one. It took a terminal before.
 
 ### Fixed
 
-- **An agent can run its project's checks while it works.** A word such as "make" or "go" in what you asked for could leave its check waiting for good, and hold up every other build until the agent ended.
-- **Work begins in an ordinary person's folder on Linux.** It ended with "detected dubious ownership".
-- **A key that OpenAI refuses is not kept**, and work in a folder that is not shared says how to share it.
-- **Home no longer says that an app is not running when it runs**, or that all apps run when one has failed.
+- **"Build it" says that the app is being got ready**, which can take half a minute the first time.
+- **A finished app that runs on this computer ends with a button to open it.** Its page said "It was not to be deployed anywhere".
+- **Agents are told how a sign-in works in Safari on this computer.** This is for apps made from now on.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.47/Keg-0.15.47.zip" length="58794510" type="application/octet-stream" sparkle:edSignature="GUv/mlKbGqoci3QuF7EUYZlkP+2J4MSKl8rb/m1xL1N+iJd4d2u8koiPQz9MU497ZnVlvZCWVBbFxV1jJiEECA==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.48/Keg-0.15.48.zip" length="58794746" type="application/octet-stream" sparkle:edSignature="OVVatJaA88UQnwdlG+fWZP1bOV1x6WE8/Er9BSe4nyC7zOqHX/pnh2rcRZRjl7NgmPRtWzRAwMzTuAUMdOhiCw==" />
     </item>
   </channel>
 </rss>
