@@ -185,8 +185,27 @@ binds = [
 <td>A file of its folder that says how an app uses it, such as <code>README.md</code>. Copied as it is installed, and handed to each piece of work whose app it is bound to, at <code>/keg/services/&lt;name&gt;/README.md</code>, for the agent to read.</td>
 <td>A plain file inside the folder, not a link, at most 256 KiB of text.</td>
 </tr>
+<tr>
+<td><code>does</code></td>
+<td>What it changes in Keg, a sentence each. Shown with it on the console's page Shared services.</td>
+<td>At most 5, each at most 200 characters.</td>
+</tr>
+<tr>
+<td><code>without</code></td>
+<td>How Keg does without it, so that a person knows what they give up if they leave it out or remove it.</td>
+<td>At most 200 characters.</td>
+</tr>
+<tr>
+<td><code>instead</code></td>
+<td>What else could do the same.</td>
+<td>At most 200 characters.</td>
+</tr>
 </tbody>
 </table></div>
+<p><code>does</code>, <code>without</code> and <code>instead</code> are your words to a person, and never a permission: what it may do is only what its <code>asks</code>, <code>binds</code> and the rest say. All three may be left out, and then the console says that its manifest does not say. A Keg from before 0.15.47 refuses a manifest that has them.</p>
+<pre class="toml"><code>does = [&quot;Every hour it counts the work that is under way.&quot;]
+without = &quot;Nobody counts it. The work goes on as before.&quot;
+instead = &quot;Any program that hears work.* events and keeps a number.&quot;</code></pre>
 <p>The manifest is at most 64 KiB. A key Keg does not know is refused by name: there is no <code>env</code>, <code>volumes</code>, <code>secrets</code>, <code>network</code> other than <code>internet</code>, <code>privileged</code> or <code>user</code>. <code>writes</code> and <code>asks = ["check:run"]</code> are refused too: only Keg's own checks write evidence in this version.</p>
 <h3 id="what-each-ask-allows">What each ask allows</h3>
 <p>A person installing it is asked each of these in turn, in Keg's words. Nothing is ticked for them that reaches past the service's socket.</p>

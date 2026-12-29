@@ -122,13 +122,18 @@ keg compose up                               # the compose.yaml in this folder
 keg docker use                               # point docker and docker compose at Keg
 keg workspace machine create dev &amp;&amp; keg workspace machine shell dev # a Linux system to work in, kept until removed</code></pre>
 <p>Anything with a port opens by name: <code>web.keg.localhost</code> for a container called <code>web</code>. On a Mac the Linux machine starts when a command needs it and sleeps when nothing is running.</p>
-<h2 id="two-modes">Two modes</h2>
-<p>The Mac app and the web console (<code>keg ui</code>, in any browser) have two modes. Switch with the control at the top of the sidebar, or press <strong>M</strong>.</p>
+<h2 id="the-app-and-the-console">The app and the console</h2>
+<p>The Mac app and the web console (<code>keg ui</code>, in any browser) show the same Keg and have the same menu:</p>
 <ul>
-<li><strong>Containers</strong> is for running containers: containers, Compose projects, images, builds, volumes, networks, machines, Kubernetes and sharing. Its first page is an overview of what runs.</li>
-<li><strong>Builder</strong> has everything, and leads with what you build and ship: <strong>Needs you</strong> (what waits for a person), <strong>Work</strong>, <strong>Apps</strong>, <strong>Keg services</strong> and <strong>Events</strong>, then changes, services and environments.</li>
+<li><strong>Home</strong>: say what you want to build, and see your agents, your apps and the computers they run on.</li>
+<li><strong>Needs you</strong>: what waits for a person.</li>
+<li><strong>Apps</strong>: every app, how it stands, its releases and its data.</li>
+<li><strong>Agents</strong>: the tools you use and the agents that live in Keg, what each did and what it may do.</li>
+<li><strong>Computers</strong>: how full each one is, and what runs there.</li>
+<li><strong>Services</strong>: what is set up once and shared by your apps, and add-ons.</li>
+<li><strong>Containers</strong>: containers, Compose projects, images, builds, volumes, networks, machines and Kubernetes.</li>
 </ul>
-<p>A guide in ten steps goes through both: five in Containers (run a container, open it, read its output, stop and start it), and five in Builder (make an example project, deploy it, send a change for approval, approve it, give an agent a brief). Each step says what to run and ticks itself when it sees it done.</p>
+<p>In the Mac app they are ⌘1 to ⌘7.</p>
 <h2 id="deploy-and-approve">Deploy, and approve</h2>
 <pre class="sh"><code>keg service example hello-keg &amp;&amp; cd hello-keg # a small web service with its keg.yaml, in a new git repository
 keg up                                       # build, release, deploy to `local`

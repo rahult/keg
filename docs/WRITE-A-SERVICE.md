@@ -52,6 +52,20 @@ binds = [
 | `binds` | What it is handed, by a name of its own: `volume`, `secret:<NAME>`, or `app-events:<app>:<pattern>`. An app's events with `token = true` give the app a token for the service (below). With `from_start = true` the service is also sent every event of those types the app still keeps, from the first, once a person allows it (the install question says so). Each port of `publish` allowed is a binding too, named `port-<port>`. | One volume at most; at most 32. A name may not begin `port-`. `token` and `from_start` only on an app's events. |
 | `network` | `"internet"` asks for the public internet. | Left out, it reaches nothing but its socket. |
 | `docs` | A file of its folder that says how an app uses it, such as `README.md`. Copied as it is installed, and handed to each piece of work whose app it is bound to, at `/keg/services/<name>/README.md`, for the agent to read. | A plain file inside the folder, not a link, at most 256 KiB of text. |
+| `does` | What it changes in Keg, a sentence each. Shown with it on the console's page Shared services. | At most 5, each at most 200 characters. |
+| `without` | How Keg does without it, so that a person knows what they give up if they leave it out or remove it. | At most 200 characters. |
+| `instead` | What else could do the same. | At most 200 characters. |
+
+`does`, `without` and `instead` are your words to a person, and never a
+permission: what it may do is only what its `asks`, `binds` and the rest say.
+All three may be left out, and then the console says that its manifest does not
+say. A Keg from before 0.15.47 refuses a manifest that has them.
+
+```toml
+does = ["Every hour it counts the work that is under way."]
+without = "Nobody counts it. The work goes on as before."
+instead = "Any program that hears work.* events and keeps a number."
+```
 
 The manifest is at most 64 KiB. A key Keg does not know is refused by
 name: there is no `env`, `volumes`, `secrets`, `network` other than

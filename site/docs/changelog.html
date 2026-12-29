@@ -83,6 +83,41 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 </aside>
 <main>
 <h1 id="changelog">Changelog</h1>
+<h2 id="01547--2026-12-30">[0.15.47] — 2026-12-30</h2>
+<p>Home begins with what you want to build, and every agent, app and computer has its place. Everything marked experimental is off until you turn it on.</p>
+<ul>
+<li><strong>Home begins with what you want to build.</strong> It has three ways to begin: say an idea and Keg's own agent builds it, copy a sentence for Claude, ChatGPT, Codex, Cursor or another agent you connected, or bring an app you have. Under it one drawing shows your agents, your apps and the computers they run on; the app that needs you comes first. A new Keg begins with the same three ways, and no longer with a list that did not offer to build. When something is wrong, or this computer does not answer, that is still said before all else.</li>
+<li><strong>A new app begins without a project.</strong> <code>keg work new --new-project --folder ~/apps/borrowed</code> makes the folder as a Git repository whose first commit is the brief, and begins the work there; the console does the same. A folder that is there already is refused and not touched. On a Mac the folder it is made in must be shared (<code>keg vm share FOLDER</code>).</li>
+<li><strong>On a Linux computer, work begins in a project that is not root's.</strong> <code>keg work new</code> ended with "detected dubious ownership" for every project in an ordinary person's folder. What Keg writes in such a project's repository is now also given to whoever has the folder, so that their own Git goes on there.</li>
+<li><strong>A new model of OpenAI's is added by its name and price.</strong> <code>keg assistant model add openai/NAME</code> was refused for an empty address. GPT-6.3 Astra, GPT-6.2 Sol and GPT-6.1 Terra are now offered from the start, and GPT-5.6 Sol is counted at OpenAI's present price.</li>
+<li><strong>A key that OpenAI does not accept is no longer kept.</strong> <code>keg assistant setup</code> said that the assistant was running, and only then that the key was refused. It now checks first and says what to do.</li>
+<li><strong>All of what an agent said at the end can be read</strong> on the page of its work, which cut it after a few lines. While it builds, the page says what its model has cost so far.</li>
+<li><strong>An agent can run its project's checks while it works.</strong> A brief with a word such as “make” or “go” in it was taken for a build: the agent held this computer's place for builds until it ended, and a check it ran itself waited for that place for good. Other builds waited as long.</li>
+<li><strong>The guide for agents says how a link works for somebody without an account.</strong> The way an agent would try first finds nothing and gives no error, because Keg's tables bind their owner too.</li>
+<li><strong>Going back to the Keg before is heard to the last moment</strong> of the ten minutes that an update is watched for. Asked for in the last seconds, it could be missed.</li>
+<li><strong>Home names the model that will build.</strong> It named the default model also where another was set for pieces of work.</li>
+<li><strong>Work that nothing checked says "Not checked".</strong> Its page said "Checked" also where nothing on this computer runs checks. It now gives the command that turns them on.</li>
+<li><strong>Work in a folder that is not shared says how to share it</strong>, with the command, instead of an error from the shell.</li>
+<li><strong>The console's menu is Home, Needs you, Apps, Agents, Computers, Services and Containers.</strong> Old addresses and names still lead to their pages.</li>
+<li><strong>The Mac app has the console's menu</strong>, always there, at ⌘1 to ⌘7. Old names and <code>keg://</code> links still lead to their pages. "Show Work and Services" is gone, as nothing is hidden any more.</li>
+<li><strong>Add-ons are under Services in the Mac app</strong>, no longer in Settings.</li>
+<li><strong>A narrow window of the Mac app keeps more tabs in sight</strong>: only the last ones go under More.</li>
+<li><strong>Apps is one list of every app</strong>, with how it stands and on which computer, and can be searched.</li>
+<li><strong>Needs you gathers small releases</strong>, to approve with one question, and shows what is under way without you.</li>
+<li><strong>Home no longer says that an app is not running</strong> when Keg reports that it runs, or that all apps run when one has failed.</li>
+<li><strong>A release may reach a few people first.</strong> For each app and environment you choose that everyone has a release at once, as until now, or 1 in 10 people, then half, then all; or half until you pick one of two. Choose it at the end of an app's Releases, or with <code>keg service way NAME all|few|test --takes-back yes|no</code>.</li>
+<li><strong>Two releases are shown side by side</strong> with requests, failures and time to answer, as Keg's own proxy measured them. Go on or take it back at once, there or with <code>keg service step</code>, or let Keg take it back when it is clearly worse. One that ends by itself always goes back.</li>
+<li><strong>What cannot run beside the release before waits for you and says why</strong>: one that changes its database, keeps SQLite data or has no port, among others. It then goes to everyone at once.</li>
+<li><strong>An app's Releases page shows all its releases</strong>, by month, with one field to find any of them. <code>keg changes</code> takes <code>--service</code>, <code>--before</code> and <code>--limit</code>.</li>
+<li><strong>A new Data tab shows what an app keeps</strong>, and lets a person, and no agent, look at a table's last rows. Values that look secret are covered until asked for.</li>
+<li><strong>The page of a piece of work shows its steps, what it looks like and your answer in one place</strong>, and goes on to where it runs after your yes. When work fails, it says why first and offers the way on, such as setting the model key.</li>
+<li><strong>Work that Keg is still trying is no longer said to be merging</strong>, and work made outside Keg is no longer said to be made by Pi or to wait for you.</li>
+<li><strong>Agents is one list of every tool you use and every agent that lives in Keg</strong>, each with a page that says what it did and what it may do. An agent that a fault wakes can be made, changed and stopped there.</li>
+<li><strong><code>keg agents --disconnect</code> takes Keg's tools out of an agent's settings.</strong></li>
+<li><strong>Computers is one list</strong> with how full each is, what runs there and what is wrong. An app can be run on another computer too.</li>
+<li><strong>Shared services shows what is set up once on this Keg</strong>, which apps use each, and what each is made of. Analytics answers four ready questions about your apps and shows the SQL; the AI gateway's page shows your keys, the daily limits and what used it this month.</li>
+<li><strong>An add-on's manifest can say what it changes, how Keg does without it and what else could do the same</strong> (<code>does</code>, <code>without</code>, <code>instead</code>). An older Keg refuses a manifest with these words.</li>
+</ul>
 <h2 id="01546--2026-12-29">[0.15.46] — 2026-12-29</h2>
 <p>Keg starts a service again when it ends by itself, and shows what each service did and used. Everything marked experimental is off until you turn it on.</p>
 <ul>

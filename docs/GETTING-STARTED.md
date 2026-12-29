@@ -63,14 +63,19 @@ keg workspace machine create dev && keg workspace machine shell dev # a Linux sy
 
 Anything with a port opens by name: `web.keg.localhost` for a container called `web`. On a Mac the Linux machine starts when a command needs it and sleeps when nothing is running.
 
-## Two modes
+## The app and the console
 
-The Mac app and the web console (`keg ui`, in any browser) have two modes. Switch with the control at the top of the sidebar, or press **M**.
+The Mac app and the web console (`keg ui`, in any browser) show the same Keg and have the same menu:
 
-- **Containers** is for running containers: containers, Compose projects, images, builds, volumes, networks, machines, Kubernetes and sharing. Its first page is an overview of what runs.
-- **Builder** has everything, and leads with what you build and ship: **Needs you** (what waits for a person), **Work**, **Apps**, **Keg services** and **Events**, then changes, services and environments.
+- **Home**: say what you want to build, and see your agents, your apps and the computers they run on.
+- **Needs you**: what waits for a person.
+- **Apps**: every app, how it stands, its releases and its data.
+- **Agents**: the tools you use and the agents that live in Keg, what each did and what it may do.
+- **Computers**: how full each one is, and what runs there.
+- **Services**: what is set up once and shared by your apps, and add-ons.
+- **Containers**: containers, Compose projects, images, builds, volumes, networks, machines and Kubernetes.
 
-A guide in ten steps goes through both: five in Containers (run a container, open it, read its output, stop and start it), and five in Builder (make an example project, deploy it, send a change for approval, approve it, give an agent a brief). Each step says what to run and ticks itself when it sees it done.
+In the Mac app they are ⌘1 to ⌘7.
 
 ## Deploy, and approve
 

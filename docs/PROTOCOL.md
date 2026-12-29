@@ -303,7 +303,7 @@ past is read for each environment as far as what had committed when the
 node first read for the binding, a batch of 500 at a time, only while
 fewer than 500 of the app's events wait for the service (far below the
 10,000 at which it would miss what comes) and within the 1200 a minute;
-`keg system ls` and the console under Settings, Add-ons say how far it got ("sending
+`keg system ls` and the console under Services, Add-ons say how far it got ("sending
 the past events of desk in local from the first, as query takes them: 340
 so far", then "sent every past event of desk in local from the first:
 1234"). Installed again, or the app's database made again, it is sent the
@@ -500,6 +500,7 @@ page.
 | `machine.job_ended` | `machine/<name>`, with `{machine, job, state}`, at the home, when a job it gave a machine came out: `passed`, `failed`, `refused` or `unknown` |
 | `release.agent_woken` | `release/<env>/<service>`, with `{env, service, release, wake, draft, kind}`, when an agent is about to be woken for a fault; only while `agent-wake` is on |
 | `release.yes_given`, `release.yes_withdrawn` | `release/<env>/<service>`, with `{env, service, yes}` and the `agent` it is for, or `why` it ended, when a person gives a standing yes and when it is withdrawn, by a person or by the node |
+| `service.way` | `service/<env>/<service>`, with `{env, service, way, back}`, when a person chose how its releases get out |
 | `copies.made` | the copy's name, with `{bytes}`, when a sealed copy of the node is whole in its folder |
 | `copies.failed` | the copy's name, with `{code}`, when one could not be made, and once for each reason until one is; `keg system copies ls` says why |
 | `copies.restored` | `node`, with `{made, keg}`, on a node built from a copy |
@@ -578,7 +579,15 @@ reads, and counts as the node's.
   beginning a work is: `{image, default_image}`, `image` being the
   `work.image` the folder's keg.yaml names as it is now, or null. The
   console's and the Mac app's New work ask for a machine's image only when
-  it is null. An image a work is begun with (`image` in `POST /v1/work`,
+  it is null. With `new_project: true`, `folder` in `POST /v1/work` is one
+  that is not there yet: the node makes it, in a folder that is there and for
+  whoever owns that one, as a git repository with one commit, a README.md that
+  holds the title and the brief. Its name is 1 to 64 letters, digits, dots, `-`
+  and `_`. Anything of that name already there is refused (`already_exists`)
+  and not touched. Is the work not begun after all, an empty folder goes again,
+  and one with something in it stays and is named in the error. A node before
+  0.15.47 does not know the word and refuses the folder it does not find. An
+  image a work is begun with (`image` in `POST /v1/work`,
   `keg work new --image`) is refused (`invalid_reference`) before anything
   of the work is made when it is not an image's name.
 - **Nobody** answers a gate or approves a change through the log. Those
@@ -939,6 +948,15 @@ computer, to be read: what is in it is answered on that computer, so the
 code that lets a program in is left out of it, and so is what a service
 printed before it ended. A computer that does not
 answer is an error, never an empty list.
+
+`GET /v1/nodes/NAME/version` tells a person here what that computer runs
+(`version`, `architecture`, `build`) and, in the optional `usage`, how full it
+is: `cpus`, `memory_used`, `memory_total`, `disk_used` and `disk_total`, in
+bytes. `usage` is left out where that computer does not tell this one, and by
+an older node.
+
+In `GET /v1/wakes`, each of `set` has the optional `folder` that it was set
+with, so that a client that changes one thing of it can send the rest again.
 
 A release whose project lists `checks` that were not run says so once, in
 its `summary` and in a decision's `not_proved`: "1 check in keg.yaml was not
@@ -1318,15 +1336,37 @@ and `again` only from a person, as another node sends it. A change set
 `superseded` (another release of the service went first; it is proposed again
 if it is still wanted).
 
+`GET /v1/services/NAME/data?env=ENV` (new in 0.15.47) says what a service
+keeps: its `database` (`bytes`, its `tables` with `rows` and `bytes`, `about`
+where `rows` is Postgres's estimate, and `why` where it could not be read) and
+its `folders`. `GET /v1/services/NAME/data/rows?env=ENV&schema=S&table=T` gives
+at most 50 rows of one table: the last by its key, where it has one. Of an
+app's table that shows each organization its own rows, `organization=ID` says
+whose. A value longer than 200 letters is cut, one that is large or binary is
+only its `bytes`, and a column named like a secret is `covered` unless
+`uncover=COLUMN` names it, once for each. Both are a person's alone, change
+nothing, and do not start a database that does not run. A service has `keeps`,
+`app` and `project` (the folder it is built from, told to a person alone) in
+`GET /v1/services`.
+
+`GET /v1/changesets?env=ENV` gives the newest 50 of an environment. New in
+0.15.47: `service=NAME` gives those of one service, `before=ID` those with a
+smaller id, which is how older ones are read a page at a time, and `limit=N` so
+many, 200 at most. An older node passes over all three and answers with the
+newest 50 of the environment, as does a linked one that is older: whoever asks
+holds the answer to what was asked, and an answer that has more is from such a
+node.
+
 `POST /v1/services/rollback` takes `to`, the release to go back to by its
 number. An older node passes over it and goes back to the one before, so send
 it only to a node whose list of services has `back` or `well`. The release that
 runs is refused, and so is one that never ran there.
 
-A change set's `summary` is sentences to read, one a line. Three beginnings are
+A change set's `summary` is sentences to read, one a line. Four beginnings are
 fixed, so that a page can put a line where it belongs: `Why it waits: ` (what
 follows is the reason; before 0.15.42 the line ended "so it waits for a
-person", and one that still waits from then does), and `image: ` and
+person", and one that still waits from then does), `How it gets out: ` (only
+where it is not to everyone at once as a matter of course), and `image: ` and
 `source: `, the exact names, for whoever asks for them. Compare no other words
 of it. A check's `name` is fixed too, its `detail` a sentence.
 
@@ -1359,6 +1399,38 @@ writes this down once a minute for every service that runs, whatever it sends
 itself: by the minute for a day, by ten minutes for a week. A time without a
 point is one in which the service, or the node, did not run. The memory is
 without the files the kernel keeps at hand for it, as in `GET /v1/stats`.
+
+A service in the list may also have `way` and `side`, and a change set `way`
+(after 0.15.46; an older node has none of them and gives every release to
+everyone at once):
+
+- `way`: how its releases get out in that environment, `{way, back, cannot?}`.
+  `way` is `all` (everyone at once, the default), `few` (1 in 10 people, then
+  half, then everyone) or `test` (half of the people, until a person picks one).
+  `back`: Keg takes one back by itself where it is clearly worse. `cannot`: why
+  what runs now could not have another release beside it. `PUT
+  /v1/services/NAME/way?env=ENV` with `{way, back}` sets it. A change set that
+  waits is written anew to say it.
+- `side`, only while a release runs beside the one before: `{change, release,
+  old, way, share, back, since, stepped, new, was, worse?, used, wants?,
+  earliest?, ending?}`. `new` and `was` are `{requests, failed, time_us?}`, as
+  the node's proxy measured them. `release` of the service stays the old one
+  until everyone has the new one. `POST /v1/services/NAME/side?env=ENV` with
+  `{do, release}` goes on: `next` (to more people), `all` or `back`.
+
+Both routes are a person's; an agent, a member and a service are refused. All
+this time the change set is `applying` with a check named `side by side`, whose
+`detail` says how it goes. It ends as `applied`; `rolled_back` (a person took
+it back, or stopped or removed the service); `failed` (it crashed, or Keg took
+it back); or `superseded`.
+
+The people are told apart by a cookie of Keg's own, `keg-side-PORT`, so a
+person stays with one of the two, WebSockets too. What keeps no cookie (a
+program, a hook, a service that calls it by name, a connection opened before)
+goes to the old release and is not counted. Keg says `worse` only from 50
+requests of each on, with at least 5 failures of 3 people or more and a
+difference that is very unlikely to be chance, or from 200 of each where half
+of the answers take twice as long and 0.1 seconds more.
 
 ### A member's invitation
 
@@ -2249,6 +2321,24 @@ own 64 MiB, of which one network or one address holds at most 16 MiB;
 past that, `503`. `GET /v1/apps/{app}/hooks?env=`
 is a person's (the node's socket, not an agent's): the hooks and the last
 fifty deliveries, never a token or a secret.
+
+## What uses what is shared, for a person
+
+`GET /v1/uses` answers one `{env, service, uses}` for each service that has a
+release, in the words of the keg.yaml of the release that runs: `needs.db`,
+`needs.sqlite`, `needs.telemetry` and the rest of `needs`, `needs.secrets`,
+`uses.data`, `uses.jobs` and the rest of `uses`, `people`, `schedule` and
+`copies`. `uses` is left out where this Keg cannot read the release: that is
+not known, and not nothing. `GET /v1/model/usage/month` answers `{month,
+callers: [{caller, requests, input_tokens, output_tokens, spend_micro}]}`: what
+each caller used since the month began, in UTC, the one that spent the most
+first. Both are a person's to read. A Keg from before 0.15.47 answers both with
+404; the day's use is still at `GET /v1/model/usage`.
+
+`GET /v1/system/services` and `POST /v1/system/inspect` tell what a manifest
+says for a person, `does`, `without` and `instead`, beside `manifest` and never
+in it: a client from before them refuses a manifest that has a word it does not
+know.
 
 ## Mail in (SMTP)
 

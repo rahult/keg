@@ -25,8 +25,9 @@ never a value, and puts each key in the vault (`docs/VAULT.md`) as the
 entry `keg/model/<provider>` (`keg/model/openai`, `keg/model/anthropic`),
 given to Keg's model gateway alone. The gateway is part of the node: there
 is nothing to install or start for it. Setup starts the assistant and
-makes one call to check it. The file is
-never read again and may be deleted. No part of Keg reads a project's
+makes one call to check it. A key that OpenAI does not know (HTTP 401) is
+not kept, also where it replaced one: setup says so, and none is set until
+you give another. The file is never read again and may be deleted. No part of Keg reads a project's
 `.env` by itself: not the assistant, not a piece of work (below), not an
 app's `model` binding. Each reaches models through the gateway, holds no
 key, and on a node with no key says the one command above.
@@ -473,7 +474,7 @@ The rules:
   the person's invitation, and that node decides. The card says which.
 - The containers of services Keg runs (the console, the gateway, the
   assistant, and services installed from folders) are never proposed: a
-  person starts and stops those in Settings, Add-ons (`#/system`).
+  person starts and stops those in Services, Add-ons (`#/system`).
 - If the node stops between a click and knowing how the change went, the
   change is never carried out again; when the node starts, the turn is
   told so and goes on.
