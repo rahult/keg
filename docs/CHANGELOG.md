@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.49] — 2026-12-30
+
+The Keg Cloud plugins for ChatGPT, Claude and Cursor are one set again, and have Keg's own version.
+
+- **The Keg Cloud plugins have the same version as Keg.** They had numbers of their own (1.5.0 for ChatGPT, 1.2.3 for Claude and Cursor), which said more than is true of a Keg below 1.0. `keg_help` names the version of the Keg Cloud that answers. The ones for Claude and Cursor can now build an app from an idea too, as the one for ChatGPT does.
+
 ## [0.15.48] — 2026-12-30
 
 It takes less to make an app: say the idea and press one button. The folder, the tests and the first account are seen to in the console.
