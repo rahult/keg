@@ -3,32 +3,27 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.48</title>
-      <pubDate>Tue, 29 Dec 2026 23:36:56 GMT</pubDate>
+      <title>0.15.49</title>
+      <pubDate>Wed, 30 Dec 2026 03:43:34 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>108</sparkle:version>
-      <sparkle:shortVersionString>0.15.48</sparkle:shortVersionString>
+      <sparkle:version>110</sparkle:version>
+      <sparkle:shortVersionString>0.15.49</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.48</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## Say the idea, press one button
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.49</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## One set of plugins, with Keg's own version
 
 ### New
 
-- **A new app needs no folder.** Keg makes `~/keg-apps` on a Mac (`/srv/keg-apps` on Linux), shares it with its own machine, and keeps the app's files there. You can still choose another folder.
-- **Keg can run an app's tests from the start.** A tick beside "Build it" turns Keg's checks on. It is set at first, and you can take it away.
-- **An app's first account is made in the console.** Where an app has sign-in and nobody has an account, its page offers to make one. It took a terminal before.
+- **The Keg Cloud plugins have the same version as Keg.** They had numbers of their own.
+- **The plugins for Claude and Cursor can now build an app from an idea**, as the one for ChatGPT does. Until now they could only test a project and open a private preview.
 
-### Fixed
-
-- **"Build it" says that the app is being got ready**, which can take half a minute the first time.
-- **A finished app that runs on this computer ends with a button to open it.** Its page said "It was not to be deployed anywhere".
-- **Agents are told how a sign-in works in Safari on this computer.** This is for apps made from now on.
+Keg itself works as in 0.15.48.
 
 Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
 
 This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.48/Keg-0.15.48.zip" length="58794746" type="application/octet-stream" sparkle:edSignature="OVVatJaA88UQnwdlG+fWZP1bOV1x6WE8/Er9BSe4nyC7zOqHX/pnh2rcRZRjl7NgmPRtWzRAwMzTuAUMdOhiCw==" />
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.49/Keg-0.15.49.zip" length="58790662" type="application/octet-stream" sparkle:edSignature="UnHepOjV5XbnDiPhonDAho1hwX7/LufrEv7GvZIKzoDi88h6AWp7wLWCyQHVrD0EcmMmszax5AmmZuT/7Y/dAA==" />
     </item>
   </channel>
 </rss>
