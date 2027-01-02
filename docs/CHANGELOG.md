@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.50] — 2027-01-02
+
+- **Storage shows what each app and service keeps.** Check disk use and backup status in the Mac app and web console. Configure, verify and restore whole-computer Keg backups from a folder or S3. Daily backups and S3 uploads are experimental.
+- **Resume backups after losing a Mac.** Export an encrypted recovery kit and keep its passphrase separately. After restoring to an empty Keg computer, keep the original offline and choose **Reconnect S3 with kit** in Storage to resume scheduled uploads. Keep separate backups of your Mac files, workspaces and machines.
+
+- **Skipped checks are visible before approval.** When project checks did not run, the command shows “waiting, checks skipped” for a pending release. `keg needs` and the list of changes name them too.
+
+- **Fewer commands for an app of several services.** `keg vault secret make --env prod DB_PASSWORD:postgres,chat KEY_BASE:chat` has Keg make passwords that nobody is shown, and asks you once. `keg vault secret set MAIL_KEY --env prod --service chat --service watch` gives one value to several services. Each is done whole or not at all. Agents are told to ask for all secrets in one message, and to leave plain settings out of them.
+- **A secret that several services share is not changed unsaid.** `keg vault secret set` for one of them changed it for all. It now names the others and asks; a script has to say `--shared`. A secret of one service is set as before, and where it takes the place of a shared one, that is said first.
+- **A refused release names every secret that is missing**, and no longer one at each try.
+- **A release says what was hidden before you say yes.** A first release now names its command, its port or that it runs on this server's own network, its variables, its lasting folder and database, and its secrets with who else is given the same ones. A secret replaced while a release waits makes it a new question, so an old yes does nothing. A later release that gets on this server's own network, or a secret that was granted anew, is said too.
+- **You can read the whole keg.yaml of a release that waits**, on its page in the console or with `keg needs file ID`. Keg checks that it is the one you are asked about. An agent cannot read it.
+- **What an agent wrote cannot pass for what Keg says.** Its commands and names stand in quotation marks on one line, hidden characters are written out, and what is cut is said to be cut.
+- **The console checks the whole group again before sending the first approval.** If any release changed or disappeared while you were reading, nothing is sent. During deployment, the console stops at the first missing or mismatched answer or failed release and names the releases it did not send.
+- **A service that fills its writable layer leaves space for others.** Keg reserves disk space before making it available to a service. A full host disk no longer leaves the layer writing directory entries into unallocated space. `keg needs` and `keg ps` identify the service. A service can reuse space after deleting files. The node recovers the reservation when the container is removed.
+
 ## [0.15.49] — 2026-12-30
 
 The Keg Cloud plugins for ChatGPT, Claude and Cursor are one set again, and have Keg's own version.
