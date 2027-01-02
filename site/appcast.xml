@@ -3,27 +3,32 @@
   <channel>
     <title>Keg</title>
     <item>
-      <title>0.15.49</title>
-      <pubDate>Wed, 30 Dec 2026 03:43:34 GMT</pubDate>
+      <title>0.15.50</title>
+      <pubDate>Sat, 02 Jan 2027 12:24:19 GMT</pubDate>
       <link>https://runkeg.com/</link>
-      <sparkle:version>110</sparkle:version>
-      <sparkle:shortVersionString>0.15.49</sparkle:shortVersionString>
+      <sparkle:version>113</sparkle:version>
+      <sparkle:shortVersionString>0.15.50</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.49</sparkle:fullReleaseNotesLink>
-      <description sparkle:format="markdown">## One set of plugins, with Keg's own version
+      <sparkle:fullReleaseNotesLink>https://github.com/rahult/keg/releases/tag/v0.15.50</sparkle:fullReleaseNotesLink>
+      <description sparkle:format="markdown">## Back up your Keg apps and review releases
 
 ### New
 
-- **The Keg Cloud plugins have the same version as Keg.** They had numbers of their own.
-- **The plugins for Claude and Cursor can now build an app from an idea**, as the one for ChatGPT does. Until now they could only test a project and open a private preview.
+- Open Storage in the Mac app or web console to see what each app and service keeps, how much space it uses and when it was backed up.
+- Set up, verify and restore whole-computer Keg backups. Daily backups and S3 uploads are experimental. Keep an encrypted recovery kit and its passphrase separately. After restoring, keep the original computer offline and choose **Reconnect S3 with kit** to resume uploads.
 
-Keg itself works as in 0.15.48.
+- Review a pending release’s command, network, data and shared secrets. Read its full configuration in the console or with `keg needs file ID`.
+- Set a secret once for several services. Keg names the services that share it before you replace it and lists all missing secrets together.
 
-Everything else is in the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md).
+### Fixed
 
-This release includes the Mac app, CLI and Linux runtime.</description>
-      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.49/Keg-0.15.49.zip" length="58790662" type="application/octet-stream" sparkle:edSignature="UnHepOjV5XbnDiPhonDAho1hwX7/LufrEv7GvZIKzoDi88h6AWp7wLWCyQHVrD0EcmMmszax5AmmZuT/7Y/dAA==" />
+- If a project check did not run, a waiting release says “waiting, checks skipped”. See the skipped checks in `keg needs` and the list of changes.
+- The console rechecks a group of releases before sending the first approval. If anything changed, review the group again.
+- Keg reserves disk space for writable layers. If a service fills its layer, `keg needs` and `keg ps` identify it so you can free space.
+
+See the [changelog](https://github.com/rahult/keg/blob/main/docs/CHANGELOG.md) for details.</description>
+      <enclosure url="https://github.com/rahult/keg/releases/download/v0.15.50/Keg-0.15.50.zip" length="59681838" type="application/octet-stream" sparkle:edSignature="z2S0CNilNbAo7RpJe1rAxPMY0eeckuKf1+vZWegNXfSSuTlpRcnJYcjwwHKwn3PDKrsFf4DPECSweZ0iqzaGDQ==" />
     </item>
   </channel>
 </rss>
